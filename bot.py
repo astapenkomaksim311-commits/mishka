@@ -66,9 +66,10 @@ CRASH_BETS = {}
 MINES_CELL = 25
 MINES_BET_MIN = 1
 MINES_BET_MAX = 500
-MINES_GRIDS = {"3": (9, 1, 3), "5": (25, 3, 10), "7": (49, 5, 20)}
-MINES_EDGE = 0.05
-MINES_MAX_X = 1000
+MINES_GRIDS = {"3": (9, 1, 8), "5": (25, 3, 24), "7": (49, 5, 48)}
+MINES_EDGE = 0.15
+MINES_MAX_X = 50
+MINES_CAPS = {9: 8.0, 25: 20.0, 49: 50.0}
 MINES_STATE_FILE = "/data/mines_state.json"
 MINES_LOG_FILE = "/data/mines_log.jsonl"
 MINES_GAMES = {}
@@ -540,7 +541,7 @@ def mn_mult_of(mines, picks, cells=MINES_CELL):
     for i in range(1, k + 1):
         r *= (cells + 1 - i) / (safe_total + 1 - i)
     m = (1.0 - MINES_EDGE) * r
-    m = min(m, MINES_MAX_X)
+    m = min(m, MINES_CAPS.get(cells, MINES_MAX_X))
     return math.floor(m * 10000) / 10000.0
 
 
