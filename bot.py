@@ -64,11 +64,13 @@ CRASH_MAX_AMT = 500
 CRASH_BETS = {}
 
 MINES_CELL = 25
-MINES_MIN = 1
-MINES_MAX = 24
 MINES_BET_MIN = 1
 MINES_BET_MAX = 500
-MINES_GRIDS = {"3": (9, 8), "5": (25, 24), "7": (49, 48)}
+MINES_GRIDS = {"3": (9, 1, 3), "5": (25, 3, 10), "7": (49, 5, 20)}
+MINES_EDGE = 0.05
+MINES_MAX_X = 1000
+MINES_STATE_FILE = "/data/mines_state.json"
+MINES_LOG_FILE = "/data/mines_log.jsonl"
 MINES_GAMES = {}
 # ===== АПГРЕЙД v2 =====
 UPG_MIN = 1
@@ -522,7 +524,7 @@ def mn_positions(seed, n_mines, cells=MINES_CELL):
     pos = []
     k = 0
     while len(pos) < n_mines and arr:
-        h = int(hashlib.sha256(f"{seed}:{k}".encode()).hexdigest()[:12], 16)
+        h = int(hashlib.sha256(f"{seed}:{cells}:{k}".encode()).hexdigest()[:12], 16)
         c = h % len(arr)
         pos.append(arr.pop(c))
         k += 1
@@ -530,14 +532,57 @@ def mn_positions(seed, n_mines, cells=MINES_CELL):
 
 
 def mn_mult_of(mines, picks, cells=MINES_CELL):
-    if picks <= 0:
-        return 1.0
     safe_total = cells - mines
-    if safe_total <= 0:
-        return float(mines) * 10.0
     k = min(int(picks), safe_total)
-    m = 10.0 * mines * k / safe_total
+    if k <= 0:
+        return 1.0
+    r = 1.0
+    for i in range(1, k + 1):
+        r *= (cells + 1 - i) / (safe_total + 1 - i)
+    m = (1.0 - MINES_EDGE) * r
+    m = min(m, MINES_MAX_X)
     return math.floor(m * 10000) / 10000.0
+
+
+def mn_log(ev, uid, **kw):
+    try:
+        rec = {"t": time.time(), "ev": ev, "uid": uid}
+        rec.update(kw)
+        with open(MINES_LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception as e:
+        print("mines log error:", e)
+
+
+def mn_save_state():
+    try:
+        with LOCK:
+            snap = {u: dict(g) for u, g in MINES_GAMES.items()}
+        save_json(MINES_STATE_FILE, snap)
+    except Exception as e:
+        print("mn save error:", e)
+
+
+def mn_load_state():
+    snap = load_json(MINES_STATE_FILE, {})
+    now = time.time()
+    restored = 0
+    with LOCK:
+        for u, g in snap.items():
+            if now - float(g.get("created", 0) or 0) > 900:
+                p = PLAYERS.get(u)
+                if p:
+                    p["stars"] = int(p.get("stars", 0) or 0) + int(g.get("bet", 0) or 0)
+                    mn_log("stale_refund", u, bet=g.get("bet"), reason="restart")
+                continue
+            MINES_GAMES[u] = g
+            restored += 1
+    if restored:
+        save_players()
+    try:
+        os.remove(MINES_STATE_FILE)
+    except Exception:
+        pass
 
 
 def player_level(p):
@@ -853,7 +898,7 @@ def got_payment(message):
         notify_admin(f"💰 ПОКУПКА! Игрок {esc(name)} купил {esc(item_id)}.")
         markup = InlineKeyboardMarkup()
         markup.add(InlineKeyboardButton("🎮 Открыть игру",
-                                        url=f"https://t.me/{BOT_USERNAME}/{APP_SHORT_NAME}?startapp=menu&v=24"))
+                                        url=f"https://t.me/{BOT_USERNAME}/{APP_SHORT_NAME}?startapp=menu&v=25"))
         bot.send_message(message.chat.id, text, reply_markup=markup)
         return
 
@@ -861,7 +906,7 @@ def got_payment(message):
     notify_admin(f"💰 ПОПОЛНЕНИЕ! Игрок {esc(name)} купил {amount} звёзд — начислено на сервере.")
     markup = InlineKeyboardMarkup()
     markup.add(InlineKeyboardButton("🎮 Открыть игру",
-                                    url=f"https://t.me/{BOT_USERNAME}/{APP_SHORT_NAME}?startapp=menu&v=24"))
+                                    url=f"https://t.me/{BOT_USERNAME}/{APP_SHORT_NAME}?startapp=menu&v=25"))
     bot.send_message(message.chat.id,
                      f"✅ Оплата прошла! {amount} ⭐ уже зачислены.\n"
                      "Открой игру — звёзды будут на месте (перезайди, если она уже открыта):",
@@ -1285,6 +1330,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                 mines_active = None
                 if mg:
                     mines_active = {"id": uid, "mines": mg["mines"], "bet": mg["bet"],
+                                    "cells": mg.get("cells", MINES_CELL),
                                     "picked": mg["picked"], "hash": mg["hash"]}
                 payload = {"ok": True,
                            "you": {"id": rec["id"], "name": rec["name"], "stars": rec["stars"],
@@ -1481,8 +1527,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                     grid = str(data.get("grid") or "5")
                 except Exception:
                     mines, bet, grid = 0, 0, "5"
-                cells, gmax = MINES_GRIDS.get(grid, MINES_GRIDS["5"])
-                if not (1 <= mines <= gmax):
+                cells, gmin, gmax = MINES_GRIDS.get(grid, MINES_GRIDS["5"])
+                if not (gmin <= mines <= gmax):
                     self._reply(200, b'{"ok": false, "error": "range"}')
                     return
                 if bet < MINES_BET_MIN or bet > MINES_BET_MAX:
@@ -1498,6 +1544,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                         me["stars"] = int(me.get("stars", 0) or 0) + int(stale.get("bet", 0) or 0)
                         MINES_GAMES.pop(uid, None)
                         save_players()
+                        mn_log("stale_refund", uid, bet=stale.get("bet"), reason="timeout")
+                        mn_save_state()
                     if uid in MINES_GAMES:
                         self._reply(200, b'{"ok": false, "error": "busy"}')
                         return
@@ -1512,6 +1560,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                 ghash = hashlib.sha256(seed.encode()).hexdigest()
                 MINES_GAMES[uid] = {"mines": mines, "bet": bet, "seed": seed, "cells": cells,
                                     "hash": ghash, "picked": [], "created": time.time()}
+                mn_save_state()
+                mn_log("start", uid, mines=mines, bet=bet, grid=grid, hash=ghash)
                 self._reply(200, json.dumps({"ok": True, "stars": stars,
                                              "game": {"id": uid, "mines": mines, "bet": bet, "cells": cells,
                                                       "hash": ghash}}).encode("utf-8"))
@@ -1544,19 +1594,21 @@ class ApiHandler(BaseHTTPRequestHandler):
                         ghash = g["hash"]
                         mmines, mbet = g["mines"], g["bet"]
                         MINES_GAMES.pop(uid, None)
+                        mn_save_state()
+                        mn_log("boom", uid, mines=mmines, bet=mbet, cell=cell, seed=seed)
                         self._reply(200, json.dumps({"ok": True, "boom": True,
                                                      "seed": seed, "hash": ghash,
-                                                     "minesN": mmines, "bet": mbet}).encode("utf-8"))
+                                                     "mines": mines, "minesN": mmines, "bet": mbet}).encode("utf-8"))
                         return
                     g["picked"].append(cell)
                     cells_n = g.get("cells", MINES_CELL)
                     safe_total = cells_n - g["mines"]
                     mult = mn_mult_of(g["mines"], len(g["picked"]), cells_n)
+                    mn_log("pick", uid, cell=cell, picks=len(g["picked"]), mult=mult)
                     if len(g["picked"]) >= safe_total:
-                        mult = round(float(g["mines"]) * 10.0, 4)
                         win = int(g["bet"] * mult)
                         pos = mn_positions(g["seed"], g["mines"], cells_n)
-                        seed, ghash = g["seed"], g["hash"]
+                        seed, ghash, gmines, gbet = g["seed"], g["hash"], g["mines"], g["bet"]
                         me = PLAYERS.get(uid)
                         if me:
                             me["stars"] = int(me.get("stars", 0) or 0) + win
@@ -1567,9 +1619,11 @@ class ApiHandler(BaseHTTPRequestHandler):
                             stars = None
                         qprog(uid, "mines", 1)
                         MINES_GAMES.pop(uid, None)
+                        mn_save_state()
+                        mn_log("win_all", uid, mines=gmines, bet=gbet, mult=mult, win=win, seed=seed)
                         self._reply(200, json.dumps({"ok": True, "mult": mult, "win": win,
                                                      "mines": pos, "seed": seed, "hash": ghash,
-                                                     "stars": stars, "auto": True}).encode("utf-8"))
+                                                     "stars": stars}).encode("utf-8"))
                         return
                     self._reply(200, json.dumps({"ok": True, "mult": mult}).encode("utf-8"))
                     return
@@ -1591,10 +1645,12 @@ class ApiHandler(BaseHTTPRequestHandler):
                     mult = mn_mult_of(g["mines"], len(g["picked"]), g.get("cells", MINES_CELL))
                     win = int(g["bet"] * mult)
                     pos = mn_positions(g["seed"], g["mines"], g.get("cells", MINES_CELL))
-                    seed, ghash = g["seed"], g["hash"]
+                    seed, ghash, gmines, gbet = g["seed"], g["hash"], g["mines"], g["bet"]
+                    gpid = len(g["picked"])
                     me = PLAYERS.get(uid)
                     if not me:
                         MINES_GAMES.pop(uid, None)
+                        mn_save_state()
                         self._reply(200, b'{"ok": false, "error": "nouser"}')
                         return
                     me["stars"] = int(me.get("stars", 0) or 0) + win
@@ -1603,10 +1659,11 @@ class ApiHandler(BaseHTTPRequestHandler):
                     stars = me["stars"]
                     qprog(uid, "mines", 1)
                     MINES_GAMES.pop(uid, None)
-                self._reply(200, json.dumps({"ok": True, "win": win, "mult": mult,
-                                             "mines": pos, "seed": seed, "hash": ghash,
-                                             "stars": stars}).encode("utf-8"))
-
+                    mn_save_state()
+                    mn_log("cashout", uid, mines=gmines, bet=gbet, picks=gpid, mult=mult, win=win, seed=seed)
+                    self._reply(200, json.dumps({"ok": True, "win": win, "mult": mult,
+                                                 "mines": pos, "seed": seed, "hash": ghash,
+                                                 "stars": stars}).encode("utf-8"))
             elif self.path.startswith("/api/mines/state"):
                 user = validate_init_data(data.get("initData", ""))
                 if not user:
@@ -2076,7 +2133,7 @@ def cmd_start(message):
     markup = InlineKeyboardMarkup()
     markup.add(InlineKeyboardButton(
         "🎮 Открыть игру",
-        url=f"https://t.me/{BOT_USERNAME}/{APP_SHORT_NAME}?v=24"
+        url=f"https://t.me/{BOT_USERNAME}/{APP_SHORT_NAME}?v=25"
     ))
 
     bot.send_message(
@@ -2192,6 +2249,7 @@ def run_bot():
 
 if __name__ == "__main__":
     load_all()
+    mn_load_state()
     ensure_season()
     threading.Thread(target=crash_auto_loop, daemon=True).start()
     threading.Thread(target=arena_loop, daemon=True).start()
