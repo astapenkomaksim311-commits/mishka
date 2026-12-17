@@ -1698,8 +1698,8 @@ let mnLock=false;
 let mnCells=25;
 let mnGrid=5;
 const MN_MIN_BET=1,MN_MAX_BET=500;
-const MN_GRIDS={3:{cells:9,min:1,max:3},5:{cells:25,min:3,max:10},7:{cells:49,min:5,max:20}};
-const MN_EDGE=0.05,MN_MAX_X=1000;
+const MN_GRIDS={3:{cells:9,min:1,max:8},5:{cells:25,min:3,max:24},7:{cells:49,min:5,max:48}};
+const MN_EDGE=0.15,MN_MAX_X=50,MN_CAPS={9:8,25:20,49:50};
 
 function mnMult(mines,picks,cells){
 cells=cells||25;
@@ -1709,7 +1709,7 @@ if(safe<=0)return 0;
 var k=Math.min(picks,safe);
 var r=1;
 for(var i=1;i<=k;i++)r=r*(cells+1-i)/(safe+1-i);
-return Math.floor(Math.min((1-MN_EDGE)*r,MN_MAX_X)*10000)/10000}
+return Math.floor(Math.min((1-MN_EDGE)*r,MN_CAPS[cells]||MN_MAX_X)*10000)/10000}
 
 async function sha256hex(s){const b=new TextEncoder().encode(s);
 const h=await crypto.subtle.digest('SHA-256',b);
