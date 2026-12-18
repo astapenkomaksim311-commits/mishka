@@ -1703,6 +1703,7 @@ let twGame=null;
 let twLock=false;
 let twEnding=false;
 let twFairLast=null;
+async function sha256hex(s){const b=new TextEncoder().encode(s);const d=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 function twMoney(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
 function openTower(){sfx('click');
 $('menu').style.display='none';$('tower-screen').style.display='flex';
@@ -1822,6 +1823,7 @@ if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=
 if(info)info.innerText=`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`;
 state.twHist=state.twHist||[];state.twHist.unshift({ok:true,mult:r.mult,win:r.win});
 if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
+if(r&&r.seed)twFairLast={hash:r.hash,seed:r.seed,floor:g2.floor,bet:g2.bet};
 toast(`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`);sfx('cash');haptic('success');confetti(50);
 setTimeout(()=>{twEnding=false;renderTowerIdle()},1500)}
 else{const er=r&&r.error;
