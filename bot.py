@@ -63,11 +63,11 @@ CRASH_MIN_AMT = 1
 CRASH_MAX_AMT = 500
 CRASH_BETS = {}
 
-TOWER_FLOORS = 8
+TOWER_FLOORS = 9
 TOWER_BET_MIN = 1
 TOWER_BET_MAX = 500
 TOWER_EDGE = 0.15
-TOWER_MULTS = [1.28, 1.91, 2.87, 4.30, 6.46, 9.68, 14.52, 21.78]
+TOWER_MULTS = [2.55, 7.65, 22.95, 68.85, 206.55, 619.65, 1858.95, 5576.85, 16730.55]
 TOWER_STATE_FILE = "/data/tower_state.json"
 TOWER_LOG_FILE = "/data/tower_log.jsonl"
 TOWER_GAMES = {}
@@ -518,7 +518,7 @@ def cr_state_response(user, ms):
             "start": start, "schedule": sched}
 
 
-def tw_door(seed, floor):
+def tw_safe(seed, floor):
     h = int(hashlib.sha256(f"{seed}:{floor}".encode()).hexdigest()[:12], 16)
     return h % 3
 
@@ -553,7 +553,13 @@ def tw_load_state():
                     p["stars"] = int(p.get("stars", 0) or 0) + int(g.get("bet", 0) or 0)
                     tw_log("stale_refund", u, bet=g.get("bet"), reason="restart")
                 continue
-            TOWER_GAMES[u] = g
+                if "path" not in g:
+                    p = PLAYERS.get(u)
+                    if p:
+                        p["stars"] = int(p.get("stars", 0) or 0) + int(g.get("bet", 0) or 0)
+                        tw_log("stale_refund", u, bet=g.get("bet"), reason="old_format")
+                    continue
+                TOWER_GAMES[u] = g
     save_players()
     try:
         os.remove(TOWER_STATE_FILE)
@@ -1527,7 +1533,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                 seed = f"{uid}:{int(time.time() * 1000)}:{os.urandom(8).hex()}"
                 ghash = hashlib.sha256(seed.encode()).hexdigest()
                 TOWER_GAMES[uid] = {"bet": bet, "seed": seed, "hash": ghash,
-                                    "floor": 0, "created": time.time()}
+                                    "floor": 0, "path": [], "created": time.time()}
                 tw_save_state()
                 tw_log("start", uid, bet=bet, hash=ghash)
                 self._reply(200, json.dumps({"ok": True, "stars": stars,
@@ -1559,19 +1565,20 @@ class ApiHandler(BaseHTTPRequestHandler):
                     if me:
                         me["ts"] = time.time()
                         save_players()
-                    if door == tw_door(g["seed"], floor):
+                    if door != tw_safe(g["seed"], floor):
                         seed, ghash, tbet = g["seed"], g["hash"], g["bet"]
-                        empty = door
+                        safe = tw_safe(g["seed"], floor)
                         tfloor = floor
                         TOWER_GAMES.pop(uid, None)
                         tw_save_state()
                         tw_log("boom", uid, bet=tbet, floor=tfloor, door=door, seed=seed)
-                        self._reply(200, json.dumps({"ok": True, "boom": True, "empty": empty,
+                        self._reply(200, json.dumps({"ok": True, "boom": True, "safe": safe,
                                                      "floor": tfloor, "bet": tbet,
                                                      "seed": seed, "hash": ghash}).encode("utf-8"))
                         return
                     floor += 1
                     g["floor"] = floor
+                    g.setdefault("path", []).append(door)
                     mult = TOWER_MULTS[floor - 1]
                     tw_save_state()
                     tw_log("pick", uid, door=door, floor=floor, mult=mult)
@@ -1642,7 +1649,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                         self._reply(200, b'{"ok": false, "game": false}')
                         return
                     out = {"ok": True, "game": {"bet": g["bet"], "floor": g["floor"],
-                                                "hash": g["hash"]}}
+                                                "hash": g["hash"], "path": g.get("path", [])}}
                 self._reply(200, json.dumps(out).encode("utf-8"))
 
             elif self.path.startswith("/api/arena/state"):
