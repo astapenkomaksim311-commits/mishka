@@ -1706,13 +1706,15 @@ let twFairLast=null;
 async function sha256hex(s){const b=new TextEncoder().encode(s);const d=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 function twMoney(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
 function openTower(){sfx('click');
+twGame=null;twLock=false;twEnding=false;
 $('menu').style.display='none';$('tower-screen').style.display='flex';
 isTower=true;setMusic('tower');updateHUD();
 renderTowerIdle();renderTowerHist();
 apiPost('/api/tower/state',{initData:tg.initData||''}).then(r=>{
   if(r&&r.ok&&r.game){twGame={bet:r.game.bet,floor:r.game.floor,hash:r.game.hash,path:r.game.path||[]};renderTowerActive()}
+  else{twGame=null;renderTowerIdle()}
 }).catch(()=>{})}
-function exitTower(){isTower=false;
+function exitTower(){isTower=false;twLock=false;twEnding=false;
 $('tower-screen').style.display='none';$('menu').style.display='flex';setMusic('menu')}
 function renderTowerIdle(){const g=$('tw-tower');if(g){
 let h='<div class="tw-floor cur" data-floor="1"><div class="tw-fl">1</div>';
