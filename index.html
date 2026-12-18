@@ -147,7 +147,7 @@ h1{color:#7fd4ff;font-size:30px;margin:0 0 4px;animation:glowPulse 2.6s ease-in-
 #tw-fair{background:#2a2140;border:1px solid #5a3a8a;color:#d9b8ff;border-radius:12px;padding:8px 10px;font-weight:bold;font-size:11px;pointer-events:auto;transition:transform .1s}
 #tw-fair:active{transform:scale(.93)}
 #tw-bal{margin-left:auto;background:#242418;border:1px solid #4a4a2a;color:#f1c40f;border-radius:14px;padding:8px 12px;font-weight:bold;font-size:14px}
-#tw-ladder{width:100%;max-width:420px;margin:0 auto 6px;text-align:center;color:#c9b8ff;font-size:11px;background:rgba(20,16,40,.6);border:1px solid #3a2a60;border-radius:12px;padding:7px 8px}
+#tw-ladder{width:100%;max-width:420px;margin:0 auto 6px;text-align:center;color:#c9b8ff;font-size:10px;background:rgba(20,16,40,.6);border:1px solid #3a2a60;border-radius:12px;padding:6px 8px}
 #tw-ladder b{color:#ffd76a}
 #tw-betline{display:flex;gap:6px;justify-content:center;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 #tw-bet{background:#1a1a20;border:2px solid #3a3a3e;border-radius:12px;color:#fff;font-size:18px;font-weight:900;text-align:center;outline:none;width:110px;padding:8px;pointer-events:auto}
@@ -157,21 +157,26 @@ h1{color:#7fd4ff;font-size:30px;margin:0 0 4px;animation:glowPulse 2.6s ease-in-
 .tw-chip:active{transform:scale(.9)}
 #tw-start{background:linear-gradient(135deg,#8a5cf6,#5a2fd4);color:#fff;border:none;padding:13px 22px;border-radius:14px;font-size:15px;font-weight:900;box-shadow:0 5px 0 #3a1a8a;pointer-events:auto;transition:transform .1s}
 #tw-start:active{transform:translateY(3px) scale(.97)}
-#tw-start:disabled{opacity:.4;box-shadow:none;transform:none}
-#tw-tower{display:flex;flex-direction:column-reverse;gap:5px;max-width:340px;width:100%;margin:0 auto}
-.tw-floor{display:flex;gap:6px;align-items:stretch;opacity:.45;transition:opacity .3s}
+#tw-start:disabled{opacity:.45;box-shadow:none;transform:none}
+#tw-tower{display:flex;flex-direction:column-reverse;gap:4px;max-width:340px;width:100%;margin:0 auto}
+.tw-floor{display:flex;gap:5px;align-items:stretch;opacity:.35;transition:opacity .3s}
 .tw-floor.cur,.tw-floor.passed{opacity:1}
-.tw-fl{width:22px;display:flex;align-items:center;justify-content:center;color:#8a7ab0;font-weight:900;font-size:11px}
-.tw-door{flex:1;aspect-ratio:2.6;border-radius:12px;background:linear-gradient(145deg,#3a2f60,#241d45);border:1px solid #5a4a8a;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:20px;gap:2px;pointer-events:auto;transition:transform .12s,box-shadow .2s;color:#e8ddff}
-.tw-door span{font-size:10px;font-weight:900;color:#ffd76a}
+.tw-fl{width:20px;display:flex;align-items:center;justify-content:center;color:#8a7ab0;font-weight:900;font-size:10px}
+.tw-door{flex:1;height:34px;border-radius:10px;background:linear-gradient(145deg,#3a2f60,#241d45);border:1px solid #5a4a8a;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:16px;gap:0;pointer-events:auto;transition:transform .15s,box-shadow .25s,background .35s;color:#e8ddff;overflow:hidden}
+.tw-door span{font-size:9px;font-weight:900;color:#ffd76a;line-height:1}
 .tw-floor.cur .tw-door{animation:twGlow 1.8s ease-in-out infinite}
-.tw-door:active{transform:scale(.92)}
-.tw-door.tw-pass{background:linear-gradient(145deg,#1e5c38,#0f3a22);border-color:#27ae60;opacity:1}
-.tw-door.tw-empty{background:linear-gradient(145deg,#5a2030,#2a0f18);border-color:#e74c3c;animation:twShake .4s ease}
-.tw-door.tw-locked{opacity:.35;pointer-events:none}
-.tw-door.tw-demo{opacity:.55}
-@keyframes twGlow{0%,100%{box-shadow:0 0 8px rgba(138,92,246,.3)}50%{box-shadow:0 0 20px rgba(138,92,246,.6)}}
-@keyframes twShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.tw-door:active{transform:scale(.93)}
+.tw-pass{background:linear-gradient(145deg,#1e5c38,#0f3a22)!important;border-color:#27ae60!important;animation:twPop .5s cubic-bezier(.2,1.3,.4,1)}
+.tw-safeok{background:linear-gradient(145deg,#173a54,#0d2233)!important;border-color:#2f7fd4!important;opacity:.85}
+.tw-dim{background:#1a1626!important;border-color:#2a2240!important;opacity:.3;pointer-events:none}
+.tw-boom{background:linear-gradient(145deg,#7a1f1f,#3a0d0d)!important;border-color:#ff5a3a!important;animation:twBoom .7s ease-out}
+.tw-locked{opacity:.3;pointer-events:none}
+.tw-demo{opacity:.55}
+.tw-quake{animation:twQuake .45s ease}
+@keyframes twGlow{0%,100%{box-shadow:0 0 6px rgba(138,92,246,.25)}50%{box-shadow:0 0 16px rgba(138,92,246,.55)}}
+@keyframes twPop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes twBoom{0%{transform:scale(1)}30%{transform:scale(1.28);box-shadow:0 0 26px rgba(255,90,58,.9)}100%{transform:scale(1)}}
+@keyframes twQuake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 #tw-status{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
 #tw-info{color:#d9b8ff;font-weight:bold;font-size:13px;flex:1;text-align:center}
 #tw-cash{background:linear-gradient(135deg,#f1c40f,#e8a020);color:#111;border:none;padding:13px 20px;border-radius:14px;font-size:15px;font-weight:900;box-shadow:0 5px 0 #9c6a06;pointer-events:auto;transition:transform .1s;white-space:nowrap}
@@ -1690,12 +1695,13 @@ for(let x=0;x<=W;x+=70)ctx.lineTo(x,H*.8-Math.sin(x*.008+mT*.002)*26);
 ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
 ctx.fillStyle='#16213a';ctx.fillRect(0,H-26,W,26)}
 
-// ===== БАШНЯ · 8 этажей · 3 двери · ставки 1–500 ⭐ =====
-const TOWER_BET_MIN=1,TOWER_BET_MAX=500;
-const TOWER_MULTS=[1.28,1.91,2.87,4.30,6.46,9.68,14.52,21.78];
+// ===== БАШНЯ · 9 этажей · 3 двери (2 ловушки, 1 проход) · ставки 1–500 ⭐ =====
+const TOWER_FLOORS=9,TOWER_BET_MIN=1,TOWER_BET_MAX=500;
+const TOWER_MULTS=[2.55,7.65,22.95,68.85,206.55,619.65,1858.95,5576.85,16730.55];
 let isTower=false;
 let twGame=null;
 let twLock=false;
+let twEnding=false;
 let twFairLast=null;
 function twMoney(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
 function openTower(){sfx('click');
@@ -1703,7 +1709,7 @@ $('menu').style.display='none';$('tower-screen').style.display='flex';
 isTower=true;setMusic('tower');updateHUD();
 renderTowerIdle();renderTowerHist();
 apiPost('/api/tower/state',{initData:tg.initData||''}).then(r=>{
-  if(r&&r.ok&&r.game){twGame={bet:r.game.bet,floor:r.game.floor,hash:r.game.hash};renderTowerActive()}
+  if(r&&r.ok&&r.game){twGame={bet:r.game.bet,floor:r.game.floor,hash:r.game.hash,path:r.game.path||[]};renderTowerActive()}
 }).catch(()=>{})}
 function exitTower(){isTower=false;
 $('tower-screen').style.display='none';$('menu').style.display='flex';setMusic('menu')}
@@ -1711,101 +1717,121 @@ function renderTowerIdle(){const g=$('tw-tower');if(g){
 let h='<div class="tw-floor cur" data-floor="1"><div class="tw-fl">1</div>';
 for(let d=0;d<3;d++)h+='<button class="tw-door tw-demo" onclick="toast(\'Сначала сделай ставку 🎄\',true)">🚪</button>';
 h+='</div>';
-for(let i=2;i<=8;i++)h+=`<div class="tw-floor" data-floor="${i}"><div class="tw-fl">${i}</div><div class="tw-door tw-locked">🔒</div><div class="tw-door tw-locked">🔒</div><div class="tw-door tw-locked">🔒</div></div>`;
+for(let i=2;i<=TOWER_FLOORS;i++)h+=`<div class="tw-floor" data-floor="${i}"><div class="tw-fl">${i}</div><div class="tw-door tw-locked">🔒</div><div class="tw-door tw-locked">🔒</div><div class="tw-door tw-locked">🔒</div></div>`;
 g.innerHTML=h}
-const ld=$('tw-ladder');if(ld)ld.innerHTML='<b>Подъём:</b> x1.28 · x1.91 · x2.87 · x4.30 · x6.46 · x9.68 · x14.52 · <b>вершина x21.78</b>';
+const ld=$('tw-ladder');if(ld)ld.innerHTML='<b>Лестница:</b> x2.55 → x7.65 → x22.95 → x68.85 → x206.55 → x619.65 → x1858.95 → x5576.85 → <b>джекпот x16730.55</b>';
 const info=$('tw-info');if(info)info.innerText='Сделай ставку и выбери дверь на 1-м этаже';
-const cw=$('tw-cash');if(cw){cw.disabled=true;cw.style.display='none'}}
+const cw=$('tw-cash');if(cw){cw.disabled=true;cw.style.display='none'}
+const st=$('tw-start');if(st){st.disabled=false;st.innerText='Играть 🎄'}
+const bi=$('tw-bet');if(bi)bi.disabled=false}
 function renderTowerActive(){const g=$('tw-tower');if(!g||!twGame)return;
 let h='';
-for(let i=1;i<=8;i++){
-  const passed=i<=twGame.floor,cur=i===twGame.floor+1;
+for(let i=1;i<=TOWER_FLOORS;i++){
+  const passed=i<=twGame.floor,cur=(i===twGame.floor+1&&twGame.floor<TOWER_FLOORS);
   h+=`<div class="tw-floor${passed?' passed':''}${cur?' cur':''}" data-floor="${i}"><div class="tw-fl">${i}</div>`;
-  if(passed)h+=`<div class="tw-door tw-pass">✅<span>x${TOWER_MULTS[i-1].toFixed(2)}</span></div>`;
+  if(passed){const pk=(twGame.path&&twGame.path[i-1]!=null)?twGame.path[i-1]:1;
+    for(let d=0;d<3;d++)h+=(d===pk)?`<div class="tw-door tw-pass">✅<span>x${TOWER_MULTS[i-1].toFixed(2)}</span></div>`:'<div class="tw-door tw-dim"></div>'}
   else if(cur){for(let d=0;d<3;d++)h+=`<button class="tw-door" onclick="twPick(${d})">🚪</button>`}
   else h+='<div class="tw-door tw-locked">🔒</div><div class="tw-door tw-locked">🔒</div><div class="tw-door tw-locked">🔒</div>';
   h+='</div>'}
 g.innerHTML=h;
 const mult=twGame.floor>0?TOWER_MULTS[twGame.floor-1]:0;
 const cw=$('tw-cash');
-if(cw){if(twGame.floor>0){cw.disabled=false;cw.style.display='';cw.innerText=`Забрать ${Math.floor(twGame.bet*mult)} ⭐`}else{cw.disabled=true;cw.style.display='none'}}
-const info=$('tw-info');if(info)info.innerText=twGame.floor>0?`Этаж ${twGame.floor}/8 пройден · след. x${TOWER_MULTS[twGame.floor].toFixed(2)}`:'Выбери дверь на 1-м этаже'}
+if(cw){if(twGame.floor>0){cw.disabled=false;cw.style.display='';cw.innerText=`Забрать ${twMoney(Math.floor(twGame.bet*mult))} ⭐`}else{cw.disabled=true;cw.style.display='none'}}
+const st=$('tw-start');if(st){st.disabled=true;st.innerText='Раунд идёт...'}
+const info=$('tw-info');if(info)info.innerText=twGame.floor>0?`Этаж ${twGame.floor}/9 пройден · след. x${TOWER_MULTS[twGame.floor].toFixed(2)}`:'Выбери дверь на 1-м этаже'}
 function renderTowerHist(){const h=$('tw-hist');if(!h)return;
 const arr=state.twHist||[];
 if(!arr.length){h.innerHTML='<div class="tw-hchip dim">Пока пусто — поднимись по башне 🏰</div>';return}
-h.innerHTML=arr.slice(0,12).map(x=>x.ok?`<div class="tw-hchip">🏰 x${Number(x.mult).toFixed(2)} · +${x.win}</div>`:`<div class="tw-hchip lost">💥 −${x.bet}</div>`).join('')}
-async function twStart(){if(twGame||twLock)return;
+h.innerHTML=arr.slice(0,12).map(x=>x.ok?`<div class="tw-hchip">🏰 x${Number(x.mult).toFixed(2)} · +${x.win}</div>`:`<div class="tw-hchip lost">💣 −${x.bet}</div>`).join('')}
+async function twStart(){
+if(twEnding){toast('Раунд ещё завершается — секундочку ⏳',true);return}
+if(twGame){toast('Ты уже в раунде — выбирай дверь 🚪',true);return}
+if(twLock)return;
 const bet=parseInt($('tw-bet').value,10)||0;
 if(bet<TOWER_BET_MIN||bet>TOWER_BET_MAX){toast(`Ставка от ${TOWER_BET_MIN} до ${TOWER_BET_MAX} ⭐`,true);return}
 twLock=true;
 const info=$('tw-info');if(info)info.innerText='Открываю раунд...';
 const bi=$('tw-bet');if(bi)bi.disabled=true;
-const st=$('tw-start');if(st)st.disabled=true;
+const st=$('tw-start');if(st){st.disabled=true;st.innerText='Раунд идёт...'}
 try{
 let r=await apiPost('/api/tower/start',{initData:tg.initData||'',bet:bet});
 if(r&&r.error==='busy'){const s=await apiPost('/api/tower/state',{initData:tg.initData||''});
- if(s&&s.ok&&s.game){twGame={bet:s.game.bet,floor:s.game.floor,hash:s.game.hash};renderTowerActive();twLock=false;if(bi)bi.disabled=false;if(st){st.disabled=false;st.innerText='Играть 🎄'}sfx('go');return}
+ if(s&&s.ok&&s.game){twGame={bet:s.game.bet,floor:s.game.floor,hash:s.game.hash,path:s.game.path||[]};renderTowerActive();twLock=false;sfx('go');return}
  r=await apiPost('/api/tower/start',{initData:tg.initData||'',bet:bet})}
-if(r&&r.ok){twGame={bet:bet,floor:0,hash:r.game.hash};
+if(r&&r.ok){twGame={bet:bet,floor:0,path:[],hash:r.game.hash};
  if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars)}
  renderTowerActive();sfx('go');haptic('light')}
-else{toast({stars:'Не хватает звёзд',range:'Неверная ставка',busy:'Раунд уже идёт'}[(r&&r.error)]||'Сервер недоступен',true)}
-}catch(e){console.error(e);toast('Сервер недоступен',true)}
+else{toast({stars:'Не хватает звёзд',range:'Неверная ставка',busy:'Ты уже в раунде — доиграй его 🏰'}[(r&&r.error)]||'Сервер недоступен',true);
+ twLock=false;if(info)info.innerText='Сделай ставку и выбери дверь на 1-м этаже';
+ if(st){st.disabled=false;st.innerText='Играть 🎄'}if(bi)bi.disabled=false;return}
+}catch(e){console.error(e);toast('Сервер недоступен',true);twLock=false;
+ if(info)info.innerText='Сервер недоступен';
+ if(st){st.disabled=false;st.innerText='Играть 🎄'}if(bi)bi.disabled=false;return}
 twLock=false;
-if(bi)bi.disabled=false;if(st){st.disabled=false;st.innerText='Играть 🎄'}}
-async function twPick(door){if(!twGame||twLock)return;twLock=true;
+if(bi)bi.disabled=false}
+async function twPick(door){if(!twGame||twLock||twEnding)return;twLock=true;
 const info=$('tw-info');if(info)info.innerText='Открываю дверь...';
 try{
 const r=await apiPost('/api/tower/pick',{initData:tg.initData||'',door:door});
-if(!(r&&r.ok)){toast('Сервер недоступен',true);haptic('heavy');twLock=false;if(info)info.innerText='Сервер недоступен';return}
+if(!(r&&r.ok)){
+ if(r&&r.error==='top'){twGame.floor=TOWER_FLOORS;twFinishTop({});return}
+ if(r&&r.error==='nogame'){twGame=null;renderTowerIdle();return}
+ toast('Сервер недоступен',true);haptic('heavy');twLock=false;if(info)info.innerText='Сервер недоступен';return}
 if(r.boom){const tb=twGame.bet,tf=r.floor;
 twFairLast={hash:r.hash,seed:r.seed,floor:tf,bet:tb};
 const row=document.querySelector(`#tw-tower .tw-floor[data-floor="${tf+1}"]`);
-if(row){const ds=row.querySelectorAll('.tw-door');ds.forEach((el,idx)=>{if(idx===r.empty){el.classList.add('tw-empty');el.textContent='🕳'}else{el.classList.add('tw-locked')}})}
+if(row){const ds=row.querySelectorAll('.tw-door');
+ ds.forEach((el,idx)=>{
+   if(idx===door){el.classList.add('tw-boom');el.innerHTML='💣'}
+   else if(idx===r.safe){el.classList.add('tw-safeok');el.innerHTML='✅'}
+   else{el.classList.add('tw-locked')}})}
+const tw=$('tw-tower');if(tw){tw.classList.add('tw-quake');setTimeout(()=>tw.classList.remove('tw-quake'),500)}
 sfx('boom');haptic('heavy');
-if(info)info.innerText=`🚪 Пустая дверь на ${tf+1}-м этаже! Раунд проигран`;
+if(info)info.innerText=`💣 Бомба на ${tf+1}-м этаже! Раунд проигран`;
 state.twHist=state.twHist||[];state.twHist.unshift({ok:false,bet:tb});
 if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
-twGame=null;const cw=$('tw-cash');if(cw){cw.disabled=true;cw.style.display='none'}
-twLock=false;setTimeout(renderTowerIdle,1600);return}
-if(r.top){const tb=twGame.bet;twGame=null;
-twFairLast={hash:r.hash,seed:r.seed,floor:8,bet:tb};
-state.twHist=state.twHist||[];state.twHist.unshift({ok:true,mult:r.mult,win:r.win});
-if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
-if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars)}
-if(info)info.innerText=`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`;
-confetti(80);sfx('cash');haptic('success');
+twGame=null;twEnding=true;
 const cw=$('tw-cash');if(cw){cw.disabled=true;cw.style.display='none'}
-twLock=false;setTimeout(renderTowerIdle,2500);return}
-twGame.floor=r.floor;
-if(info)info.innerText=`✅ Этаж ${r.floor} пройден · x${Number(r.mult).toFixed(2)}`;
+setTimeout(()=>{twEnding=false;renderTowerIdle()},1700);return}
+if(r.top){twFinishTop(r);return}
+twGame.floor=r.floor;(twGame.path=twGame.path||[]).push(door);
+if(info)info.innerText=`✅ Этаж ${r.floor} из 9 пройден · x${Number(r.mult).toFixed(2)}`;
 sfx('jump');haptic('light');
-setTimeout(()=>{renderTowerActive();twLock=false},380)
-}catch(e){console.error(e);toast('Сервер недоступен',true);twLock=false}}
-async function twCashout(){if(!twGame||twLock)return;twLock=true;
+setTimeout(()=>{renderTowerActive();twLock=false},420)
+}catch(e){console.error(e);toast('Сервер недоступен',true);twLock=false;if(info)info.innerText='Сервер недоступен'}}
+function twFinishTop(r){const tb=twGame?twGame.bet:0;
+twGame=null;twEnding=true;
+if(r&&r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars)}
+const mult=(r&&r.mult)||TOWER_MULTS[TOWER_FLOORS-1];
+const win=(r&&r.win)||Math.floor(tb*mult);
+state.twHist=state.twHist||[];state.twHist.unshift({ok:true,mult:mult,win:win});
+if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
+if(r&&r.seed)twFairLast={hash:r.hash,seed:r.seed,floor:TOWER_FLOORS,bet:tb};
+const info=$('tw-info');if(info)info.innerText=`🎉 Забрал джекпот x${Number(mult).toFixed(2)} · +${win} ⭐`;
+const cw=$('tw-cash');if(cw){cw.disabled=true;cw.style.display='none'}
+confetti(100);sfx('cash');haptic('success');
+setTimeout(()=>{twEnding=false;renderTowerIdle()},2600)}
+async function twCashout(){if(!twGame||twLock||twEnding)return;twLock=true;
 const g2=twGame;
 const info=$('tw-info');
 try{
 const r=await apiPost('/api/tower/cashout',{initData:tg.initData||''});
-if(r&&r.ok){twFairLast={hash:r.hash,seed:r.seed,floor:g2.floor,bet:g2.bet};
-twGame=null;
-state.twHist=state.twHist||[];state.twHist.unshift({ok:true,mult:r.mult,win:r.win});
-if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
+if(r&&r.ok){twGame=null;twEnding=true;
 if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars)}
 if(info)info.innerText=`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`;
 toast(`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`);sfx('cash');haptic('success');confetti(50);
-updateHUD();setTimeout(renderTowerIdle,1500)}
+setTimeout(()=>{twEnding=false;renderTowerIdle()},1500)}
 else{const er=r&&r.error;
 if(er==='nogame'){const s=await apiPost('/api/tower/state',{initData:tg.initData||''});
  if(!(s&&s.ok&&s.game)){twGame=null;renderTowerIdle()}}
 else{toast('Не удалось забрать — сервер недоступен',true);haptic('heavy')}}
 }catch(e){toast('Сервер недоступен',true)}
 twLock=false}
-function twSetBet(n){if(twGame||twLock){return}
+function twSetBet(n){if(twGame||twLock||twEnding){return}
 $('tw-bet').value=n;sfx('click')}
-function twAddBet(n){if(twGame||twLock){return}
+function twAddBet(n){if(twGame||twLock||twEnding){return}
 let v=parseInt($('tw-bet').value,10)||0;v=Math.min(TOWER_BET_MAX,v+n);$('tw-bet').value=v;sfx('click')}
-async function sha256hex(s){const b=new TextEncoder().encode(s);const d=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function openFair(){sfx('click');
 const b=$('fair-box');
 if(!twGame&&!twFairLast){b.innerHTML='<div style="color:#8899bb">Пока нет раундов. Начни игру — хэш появится здесь до первого подъёма.</div>';$('fair').style.display='flex';return}
@@ -2027,7 +2053,7 @@ if(twI){var twLast="";new MutationObserver(function(){
   var m;
   if(t.indexOf("Открываю")===0){var v=parseInt((q("#tw-bet")||{}).value,10);if(v>0)pend.tower=v}
   else if(t.indexOf("🎉 Забрал")===0){m=t.match(/\+(\d+)/);if(m)addH("🏰 Башня",parseInt(m[1],10),(t.match(/x[\d.]+/)||[""])[0]);pend.tower=0}
-  else if(t.indexOf("Пустая дверь")>=0){if(pend.tower>0)addH("🏰 Башня",-pend.tower,"");pend.tower=0}
+  else if(t.indexOf("Бомба")>=0){if(pend.tower>0)addH("🏰 Башня",-pend.tower,"");pend.tower=0}
   else if(t.indexOf("Сервер недоступен")>=0)pend.tower=0;
 }).observe(twI,{childList:true,characterData:true,subtree:true})}
 
