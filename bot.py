@@ -752,7 +752,9 @@ def cr_settle_auto(idx, ms):
         if changed:
             save_players()
     for u, nm, amt, mx2, wn in fed:
-        feed_win("🚀 <b>Краш</b>", u, nm, amt, mx2, wn, img="crash")
+        cap_x = f"×{cr_mult_of(idx):.2f}".replace(".", ",")
+        feed_win("🚀 <b>Краш</b>", u, nm, amt, mx2, wn, img="crash",
+                 meta={"auto": True, "crash_at": cap_x})
 
 
 def crash_auto_loop():
@@ -1394,7 +1396,8 @@ def arena_draw(r):
                                 "chance": round(100.0 * pl["stake"] / total, 2)}
                                for pl in r["players"]]}
     feed_win("🏟 <b>Арена</b>", winner["uid"], winner["name"], int(winner["stake"]), float(mx), int(win),
-             extra=f"🏦 Банк: {feed_money(total)} ⭐ · Игроков: {len(r['players'])}", img="arena")
+             extra=f"🏦 Банк: {feed_money(total)} ⭐ · Игроков: {len(r['players'])}", img="arena",
+             meta={"chance": round(100.0 * winner["stake"] / total, 1), "bank": total})
 
 
 def arena_loop():
@@ -1970,7 +1973,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                     if win >= FEED_MIN_WIN:
                         feed_win("🏰 <b>Башня</b>", uid, me.get("name") or "Игрок",
                                  int(tbet), float(mult), int(win),
-                                 extra=f"📍 Этаж {tfloor}/9", img="tower")
+                                 extra=f"📍 Этаж {tfloor}/9", img="tower",
+                                 meta={"floor_txt": f"Этаж {tfloor} из 9"})
                     self._reply(200, json.dumps({"ok": True, "win": win, "mult": mult,
                                                  "stars": stars, "seed": seed, "hash": ghash}).encode("utf-8"))
 
@@ -2097,9 +2101,11 @@ class ApiHandler(BaseHTTPRequestHandler):
                     stars = me["stars"]
                 qprog(uid, "case", 1)
                 if win >= FEED_MIN_WIN:
+                    t_names = {"basic": "Обычный", "rare": "Редкий", "legend": "Легендарный"}
                     feed_win("📦 <b>Кейс</b>", uid, display_name(user), int(price),
                              round(win / max(1, price), 2), int(win),
-                             extra="👑 <b>ДЖЕКПОТ!</b>" if win >= 500 else "", img="case")
+                             extra="👑 <b>ДЖЕКПОТ!</b>" if win >= 500 else "", img="case",
+                             meta={"tier_name": t_names.get(tier, tier)})
                 self._reply(200, json.dumps({"ok": True, "win": win, "stars": stars}).encode("utf-8"))
             elif self.path.startswith("/api/upgrade/roll"):
                 user = validate_init_data(data.get("initData", ""))
@@ -2139,13 +2145,10 @@ class ApiHandler(BaseHTTPRequestHandler):
                     stars = me["stars"]
                     ghash = hashlib.sha256(seed.encode()).hexdigest()
                 if win:
-                    _feed_send('🧸 <b>MISHKA · Прямой эфир</b>\n\n'
-                               '⬆️ <b>Апгрейд</b>\n'
-                               f'👤 <a href="tg://user?id={int(uid)}">{esc(display_name(user))}</a>\n'
-                               f'🎁 Подарок: <b>{esc(g["emoji"])} {esc(g["name"])}</b>\n'
-                               f'💵 Ставка: <b>{feed_money(stake)} ⭐</b>\n'
-                               f'📈 Шанс: <b>{round(chance * 100, 2)}%</b>\n'
-                                '🏆 <b>УСПЕХ!</b> Подарок в инвентаре', img="upgrade")
+                    feed_win("⬆️ <b>Апгрейд</b>", uid, display_name(user), int(stake),
+                             round(g["price"] / stake, 2), int(g["price"]),
+                             extra=f"🎁 Подарок: <b>{esc(g['name'])}</b>", img="upgrade",
+                             meta={"chance": round(chance * 100, 1)})
                 self._reply(200, json.dumps({"ok": True, "win": win,
                                              "chance": round(chance * 100, 2),
                                              "mult": round(g["price"] / stake, 2),
@@ -2365,8 +2368,10 @@ class ApiHandler(BaseHTTPRequestHandler):
                         qprog(uid, "crashx2", 1)
                     stars = me["stars"]
                     if win >= FEED_MIN_WIN:
+                        cap_x = f"×{cr_mult_of(idx):.2f}".replace(".", ",")
                         feed_win("🚀 <b>Краш</b>", uid, b.get("name") or "Игрок",
-                                 int(b["amt"]), float(mx), int(win), img="crash")
+                                 int(b["amt"]), float(mx), int(win), img="crash",
+                                 meta={"auto": False, "crash_at": cap_x})
                 self._reply(200, json.dumps({"ok": True, "win": win, "mult": mx,
                                              "stars": stars}).encode("utf-8"))
 
