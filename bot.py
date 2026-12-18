@@ -271,6 +271,51 @@ def save_json(path, obj):
             json.dump(obj, f, ensure_ascii=False)
     except Exception as e:
         print("save error:", path, e)
+        
+
+# ===== ПРЯМОЙ ЭФИР · ЛЕНТА ВЫИГРЫШЕЙ =====
+WIN_FEED_FILE = "/data/feed.json"
+WIN_FEED = {"id": 0, "title": ""}
+FEED_MIN_WIN = 10
+
+
+def feed_money(n):
+    return f"{int(n):,}".replace(",", " ")
+
+
+def _feed_send(txt):
+    cid = WIN_FEED.get("id")
+    if not cid:
+        return
+
+    def _go():
+        try:
+            bot.send_message(int(cid), txt, parse_mode="HTML", disable_web_page_preview=True)
+        except Exception as e:
+            print("feed error:", e)
+
+    threading.Thread(target=_go, daemon=True).start()
+
+
+def feed_win(mode, uid, name, bet, mult, win, extra=""):
+    if int(win) < FEED_MIN_WIN:
+        return
+    hot = " 🔥" if (float(mult) >= 10 or int(win) >= 500) else ""
+    link = f'<a href="tg://user?id={int(uid)}">{esc(name)}</a>' if uid else esc(name)
+    txt = (f"🧸 <b>MISHKA · Прямой эфир</b>\n\n"
+           f"{mode}{hot}\n"
+           f"👤 {link}\n"
+           f"💵 Ставка: <b>{feed_money(bet)} ⭐</b>\n"
+           f"📈 Икс: <b>x{float(mult):.2f}</b>\n"
+           f"🏆 Выигрыш: <b>+{feed_money(win)} ⭐</b>")
+    if extra:
+        txt += f"\n{extra}"
+    _feed_send(txt)
+
+
+def feed_load():
+    global WIN_FEED
+    WIN_FEED = load_json(WIN_FEED_FILE, {"id": 0, "title": ""})
 
 
 def load_all():
@@ -424,6 +469,7 @@ def cr_auto_cross_ms(idx, auto):
 
 
 def cr_settle_auto(idx, ms):
+    fed = []
     with LOCK:
         rd = CRASH_BETS.get(idx)
         if not rd:
@@ -451,8 +497,12 @@ def cr_settle_auto(idx, ms):
                     p["ts"] = time.time()
                 b["cash"] = mx
                 changed = True
+                if win >= FEED_MIN_WIN:
+                    fed.append((uid, b.get("name") or "Игрок", int(b["amt"]), mx, int(win)))
         if changed:
             save_players()
+    for u, nm, amt, mx2, wn in fed:
+        feed_win("🚀 <b>Краш</b>", u, nm, amt, mx2, wn)
 
 
 def crash_auto_loop():
@@ -798,6 +848,22 @@ def notify_admin_request(req):
         print("notify_admin_request error:", e)
 
 
+@bot.message_handler(commands=['setfeed'])
+@bot.channel_post_handler(commands=['setfeed'])
+def cmd_setfeed(message):
+    try:
+        is_channel = getattr(message.chat, "type", "") == "channel"
+        from_admin = bool(message.from_user and message.from_user.id == ADMIN_ID)
+        if not (is_channel or from_admin):
+            return
+        global WIN_FEED
+        WIN_FEED = {"id": message.chat.id, "title": message.chat.title or "канал"}
+        save_json(WIN_FEED_FILE, WIN_FEED)
+        bot.send_message(message.chat.id, "✅ Канал подключён! Сюда в прямом эфире полетят выигрыши игроков 🧸")
+    except Exception as e:
+        print("setfeed error:", e)
+
+
 @bot.message_handler(commands=['data'])
 def cmd_data(message):
     if message.from_user.id != ADMIN_ID:
@@ -1058,8 +1124,8 @@ def arena_draw(r):
                                 "stake": pl["stake"],
                                 "chance": round(100.0 * pl["stake"] / total, 2)}
                                for pl in r["players"]]}
-    notify_admin(f"🏟 Арена #{r['id']}: победил {esc(winner['name'])} "
-                 f"(ставка {winner['stake']} ⭐ из банка {total} ⭐, икс x{mx})")
+    feed_win("🏟 <b>Арена</b>", winner["uid"], winner["name"], int(winner["stake"]), float(mx), int(win),
+             extra=f"🏦 Банк: {feed_money(total)} ⭐ · Игроков: {len(r['players'])}")
 
 
 def arena_loop():
@@ -1592,6 +1658,9 @@ class ApiHandler(BaseHTTPRequestHandler):
                         TOWER_GAMES.pop(uid, None)
                         tw_save_state()
                         tw_log("top", uid, bet=tbet, mult=mult, win=win, seed=seed)
+                        feed_win("🏰 <b>Башня</b>", uid, (me.get("name") if me else None) or "Игрок",
+                                 int(tbet), float(mult), int(win),
+                                 extra="👑 <b>ДЖЕКПОТ!</b> Все 9 этажей пройдены")
                         self._reply(200, json.dumps({"ok": True, "top": True, "mult": mult, "win": win,
                                                      "stars": stars, "seed": seed, "hash": ghash}).encode("utf-8"))
                         return
@@ -1629,6 +1698,10 @@ class ApiHandler(BaseHTTPRequestHandler):
                     TOWER_GAMES.pop(uid, None)
                     tw_save_state()
                     tw_log("cashout", uid, bet=tbet, floor=tfloor, mult=mult, win=win, seed=seed)
+                    if win >= FEED_MIN_WIN:
+                        feed_win("🏰 <b>Башня</b>", uid, me.get("name") or "Игрок",
+                                 int(tbet), float(mult), int(win),
+                                 extra=f"📍 Этаж {tfloor}/9")
                     self._reply(200, json.dumps({"ok": True, "win": win, "mult": mult,
                                                  "stars": stars, "seed": seed, "hash": ghash}).encode("utf-8"))
 
@@ -1754,11 +1827,10 @@ class ApiHandler(BaseHTTPRequestHandler):
                     save_players()
                     stars = me["stars"]
                 qprog(uid, "case", 1)
-                if win >= 500:
-                    try:
-                        notify_admin(f"📦 Кейс {tier}: {esc(display_name(user))} — джекпот {win} ⭐ (взнос {price} ⭐)")
-                    except Exception:
-                        pass
+                if win >= FEED_MIN_WIN:
+                    feed_win("📦 <b>Кейс</b>", uid, display_name(user), int(price),
+                             round(win / max(1, price), 2), int(win),
+                             extra="👑 <b>ДЖЕКПОТ!</b>" if win >= 500 else "")
                 self._reply(200, json.dumps({"ok": True, "win": win, "stars": stars}).encode("utf-8"))
             elif self.path.startswith("/api/upgrade/roll"):
                 user = validate_init_data(data.get("initData", ""))
@@ -1798,11 +1870,13 @@ class ApiHandler(BaseHTTPRequestHandler):
                     stars = me["stars"]
                     ghash = hashlib.sha256(seed.encode()).hexdigest()
                 if win:
-                    try:
-                        notify_admin(f"⬆️ Апгрейд: {esc(display_name(user))} выиграл {g['name']} "
-                                     f"(ставка {stake} ⭐, шанс {round(chance*100,2)}%)")
-                    except Exception:
-                        pass
+                    _feed_send('🧸 <b>MISHKA · Прямой эфир</b>\n\n'
+                               '⬆️ <b>Апгрейд</b>\n'
+                               f'👤 <a href="tg://user?id={int(uid)}">{esc(display_name(user))}</a>\n'
+                               f'🎁 Подарок: <b>{esc(g["emoji"])} {esc(g["name"])}</b>\n'
+                               f'💵 Ставка: <b>{feed_money(stake)} ⭐</b>\n'
+                               f'📈 Шанс: <b>{round(chance * 100, 2)}%</b>\n'
+                               '🏆 <b>УСПЕХ!</b> Подарок в инвентаре')
                 self._reply(200, json.dumps({"ok": True, "win": win,
                                              "chance": round(chance * 100, 2),
                                              "mult": round(g["price"] / stake, 2),
@@ -1896,6 +1970,9 @@ class ApiHandler(BaseHTTPRequestHandler):
                         res = "lose"
                     save_players()
                     stars = me["stars"]
+                    if win >= FEED_MIN_WIN:
+                        feed_win("🎲 <b>Кости</b>", uid, me.get("name") or "Игрок",
+                                 int(bet), DICE_PAYOUT, int(win))
                 self._reply(200, json.dumps({"ok": True, "you": mine, "bot": bots,
                                              "result": res, "win": win, "stars": stars},
                                             ensure_ascii=False).encode("utf-8"))
@@ -2018,6 +2095,9 @@ class ApiHandler(BaseHTTPRequestHandler):
                     if mx >= 2:
                         qprog(uid, "crashx2", 1)
                     stars = me["stars"]
+                    if win >= FEED_MIN_WIN:
+                        feed_win("🚀 <b>Краш</b>", uid, b.get("name") or "Игрок",
+                                 int(b["amt"]), float(mx), int(win))
                 self._reply(200, json.dumps({"ok": True, "win": win, "mult": mx,
                                              "stars": stars}).encode("utf-8"))
 
@@ -2216,6 +2296,7 @@ def run_bot():
 
 if __name__ == "__main__":
     load_all()
+    feed_load()
     tw_load_state()
     ensure_season()
     threading.Thread(target=crash_auto_loop, daemon=True).start()
