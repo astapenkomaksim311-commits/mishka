@@ -1490,23 +1490,17 @@ class ApiHandler(BaseHTTPRequestHandler):
                     notify_admin_request(req)
                 self._reply(200, json.dumps({"ok": True, "id": rid}, ensure_ascii=False).encode("utf-8"))
 
-            elif self.path.startswith("/api/mines/start"):
+            elif self.path.startswith("/api/tower/start"):
                 user = validate_init_data(data.get("initData", ""))
                 if not user:
                     self._reply(401, b'{"ok": false, "error": "auth"}')
                     return
                 uid = str(user.get("id", ""))
                 try:
-                    mines = int(data.get("mines") or 0)
                     bet = int(data.get("bet") or 0)
-                    grid = str(data.get("grid") or "5")
                 except Exception:
-                    mines, bet, grid = 0, 0, "5"
-                cells, gmin, gmax = MINES_GRIDS.get(grid, MINES_GRIDS["5"])
-                if not (gmin <= mines <= gmax):
-                    self._reply(200, b'{"ok": false, "error": "range"}')
-                    return
-                if bet < MINES_BET_MIN or bet > MINES_BET_MAX:
+                    bet = 0
+                if bet < TOWER_BET_MIN or bet > TOWER_BET_MAX:
                     self._reply(200, b'{"ok": false, "error": "range"}')
                     return
                 with LOCK:
@@ -1514,14 +1508,13 @@ class ApiHandler(BaseHTTPRequestHandler):
                     if not me:
                         self._reply(200, b'{"ok": false, "error": "nouser"}')
                         return
-                    stale = MINES_GAMES.get(uid)
+                    stale = TOWER_GAMES.get(uid)
                     if stale and time.time() - stale.get("created", 0) > 900:
                         me["stars"] = int(me.get("stars", 0) or 0) + int(stale.get("bet", 0) or 0)
-                        MINES_GAMES.pop(uid, None)
+                        TOWER_GAMES.pop(uid, None)
                         save_players()
-                        mn_log("stale_refund", uid, bet=stale.get("bet"), reason="timeout")
-                        mn_save_state()
-                    if uid in MINES_GAMES:
+                        tw_log("stale_refund", uid, bet=stale.get("bet"), reason="timeout")
+                    if uid in TOWER_GAMES:
                         self._reply(200, b'{"ok": false, "error": "busy"}')
                         return
                     if int(me.get("stars", 0) or 0) < bet:
@@ -1533,57 +1526,58 @@ class ApiHandler(BaseHTTPRequestHandler):
                     stars = me["stars"]
                 seed = f"{uid}:{int(time.time() * 1000)}:{os.urandom(8).hex()}"
                 ghash = hashlib.sha256(seed.encode()).hexdigest()
-                MINES_GAMES[uid] = {"mines": mines, "bet": bet, "seed": seed, "cells": cells,
-                                    "hash": ghash, "picked": [], "created": time.time()}
-                mn_save_state()
-                mn_log("start", uid, mines=mines, bet=bet, grid=grid, hash=ghash)
+                TOWER_GAMES[uid] = {"bet": bet, "seed": seed, "hash": ghash,
+                                    "floor": 0, "created": time.time()}
+                tw_save_state()
+                tw_log("start", uid, bet=bet, hash=ghash)
                 self._reply(200, json.dumps({"ok": True, "stars": stars,
-                                             "game": {"id": uid, "mines": mines, "bet": bet, "cells": cells,
-                                                      "hash": ghash}}).encode("utf-8"))
+                                             "game": {"bet": bet, "floor": 0, "hash": ghash}}).encode("utf-8"))
 
-            elif self.path.startswith("/api/mines/pick"):
+            elif self.path.startswith("/api/tower/pick"):
                 user = validate_init_data(data.get("initData", ""))
                 if not user:
                     self._reply(401, b'{"ok": false, "error": "auth"}')
                     return
                 uid = str(user.get("id", ""))
                 try:
-                    cell = int(data.get("cell", -1))
+                    door = int(data.get("door", -1))
                 except Exception:
-                    cell = -1
+                    door = -1
                 with LOCK:
-                    g = MINES_GAMES.get(uid)
+                    g = TOWER_GAMES.get(uid)
                     if not g:
                         self._reply(200, b'{"ok": false, "error": "nogame"}')
                         return
-                    if cell < 0 or cell >= g.get("cells", MINES_CELL) or cell in g["picked"]:
+                    if door < 0 or door > 2:
                         self._reply(200, b'{"ok": false, "error": "bad"}')
                         return
-                    mines = mn_positions(g["seed"], g["mines"], g.get("cells", MINES_CELL))
+                    floor = int(g["floor"])
+                    if floor >= TOWER_FLOORS:
+                        self._reply(200, b'{"ok": false, "error": "top"}')
+                        return
                     me = PLAYERS.get(uid)
                     if me:
                         me["ts"] = time.time()
                         save_players()
-                    if cell in mines:
-                        seed = g["seed"]
-                        ghash = g["hash"]
-                        mmines, mbet = g["mines"], g["bet"]
-                        MINES_GAMES.pop(uid, None)
-                        mn_save_state()
-                        mn_log("boom", uid, mines=mmines, bet=mbet, cell=cell, seed=seed)
-                        self._reply(200, json.dumps({"ok": True, "boom": True,
-                                                     "seed": seed, "hash": ghash,
-                                                     "mines": mines, "minesN": mmines, "bet": mbet}).encode("utf-8"))
+                    if door == tw_door(g["seed"], floor):
+                        seed, ghash, tbet = g["seed"], g["hash"], g["bet"]
+                        empty = door
+                        tfloor = floor
+                        TOWER_GAMES.pop(uid, None)
+                        tw_save_state()
+                        tw_log("boom", uid, bet=tbet, floor=tfloor, door=door, seed=seed)
+                        self._reply(200, json.dumps({"ok": True, "boom": True, "empty": empty,
+                                                     "floor": tfloor, "bet": tbet,
+                                                     "seed": seed, "hash": ghash}).encode("utf-8"))
                         return
-                    g["picked"].append(cell)
-                    cells_n = g.get("cells", MINES_CELL)
-                    safe_total = cells_n - g["mines"]
-                    mult = mn_mult_of(g["mines"], len(g["picked"]), cells_n)
-                    mn_log("pick", uid, cell=cell, picks=len(g["picked"]), mult=mult)
-                    if len(g["picked"]) >= safe_total:
+                    floor += 1
+                    g["floor"] = floor
+                    mult = TOWER_MULTS[floor - 1]
+                    tw_save_state()
+                    tw_log("pick", uid, door=door, floor=floor, mult=mult)
+                    if floor >= TOWER_FLOORS:
                         win = int(g["bet"] * mult)
-                        pos = mn_positions(g["seed"], g["mines"], cells_n)
-                        seed, ghash, gmines, gbet = g["seed"], g["hash"], g["mines"], g["bet"]
+                        seed, ghash, tbet = g["seed"], g["hash"], g["bet"]
                         me = PLAYERS.get(uid)
                         if me:
                             me["stars"] = int(me.get("stars", 0) or 0) + win
@@ -1592,67 +1586,63 @@ class ApiHandler(BaseHTTPRequestHandler):
                             stars = me["stars"]
                         else:
                             stars = None
-                        qprog(uid, "mines", 1)
-                        MINES_GAMES.pop(uid, None)
-                        mn_save_state()
-                        mn_log("win_all", uid, mines=gmines, bet=gbet, mult=mult, win=win, seed=seed)
-                        self._reply(200, json.dumps({"ok": True, "mult": mult, "win": win,
-                                                     "mines": pos, "seed": seed, "hash": ghash,
-                                                     "stars": stars}).encode("utf-8"))
+                        qprog(uid, "tower", 1)
+                        TOWER_GAMES.pop(uid, None)
+                        tw_save_state()
+                        tw_log("top", uid, bet=tbet, mult=mult, win=win, seed=seed)
+                        self._reply(200, json.dumps({"ok": True, "top": True, "mult": mult, "win": win,
+                                                     "stars": stars, "seed": seed, "hash": ghash}).encode("utf-8"))
                         return
-                    self._reply(200, json.dumps({"ok": True, "mult": mult}).encode("utf-8"))
-                    return
+                    self._reply(200, json.dumps({"ok": True, "floor": floor, "mult": mult}).encode("utf-8"))
 
-            elif self.path.startswith("/api/mines/cashout"):
+            elif self.path.startswith("/api/tower/cashout"):
                 user = validate_init_data(data.get("initData", ""))
                 if not user:
                     self._reply(401, b'{"ok": false, "error": "auth"}')
                     return
                 uid = str(user.get("id", ""))
                 with LOCK:
-                    g = MINES_GAMES.get(uid)
+                    g = TOWER_GAMES.get(uid)
                     if not g:
                         self._reply(200, b'{"ok": false, "error": "nogame"}')
                         return
-                    if not g["picked"]:
+                    if int(g["floor"]) < 1:
                         self._reply(200, b'{"ok": false, "error": "nopick"}')
                         return
-                    mult = mn_mult_of(g["mines"], len(g["picked"]), g.get("cells", MINES_CELL))
+                    mult = TOWER_MULTS[int(g["floor"]) - 1]
                     win = int(g["bet"] * mult)
-                    pos = mn_positions(g["seed"], g["mines"], g.get("cells", MINES_CELL))
-                    seed, ghash, gmines, gbet = g["seed"], g["hash"], g["mines"], g["bet"]
-                    gpid = len(g["picked"])
+                    seed, ghash, tbet = g["seed"], g["hash"], g["bet"]
+                    tfloor = int(g["floor"])
                     me = PLAYERS.get(uid)
                     if not me:
-                        MINES_GAMES.pop(uid, None)
-                        mn_save_state()
+                        TOWER_GAMES.pop(uid, None)
+                        tw_save_state()
                         self._reply(200, b'{"ok": false, "error": "nouser"}')
                         return
                     me["stars"] = int(me.get("stars", 0) or 0) + win
                     me["ts"] = time.time()
                     save_players()
                     stars = me["stars"]
-                    qprog(uid, "mines", 1)
-                    MINES_GAMES.pop(uid, None)
-                    mn_save_state()
-                    mn_log("cashout", uid, mines=gmines, bet=gbet, picks=gpid, mult=mult, win=win, seed=seed)
+                    qprog(uid, "tower", 1)
+                    TOWER_GAMES.pop(uid, None)
+                    tw_save_state()
+                    tw_log("cashout", uid, bet=tbet, floor=tfloor, mult=mult, win=win, seed=seed)
                     self._reply(200, json.dumps({"ok": True, "win": win, "mult": mult,
-                                                 "mines": pos, "seed": seed, "hash": ghash,
-                                                 "stars": stars}).encode("utf-8"))
-            elif self.path.startswith("/api/mines/state"):
+                                                 "stars": stars, "seed": seed, "hash": ghash}).encode("utf-8"))
+
+            elif self.path.startswith("/api/tower/state"):
                 user = validate_init_data(data.get("initData", ""))
                 if not user:
                     self._reply(401, b'{"ok": false, "error": "auth"}')
                     return
                 uid = str(user.get("id", ""))
                 with LOCK:
-                    g = MINES_GAMES.get(uid)
+                    g = TOWER_GAMES.get(uid)
                     if not g:
                         self._reply(200, b'{"ok": false, "game": false}')
                         return
-                    out = {"ok": True, "game": {"id": uid, "mines": g["mines"], "bet": g["bet"],
-                                                "cells": g.get("cells", MINES_CELL),
-                                                "picked": g["picked"], "hash": g["hash"]}}
+                    out = {"ok": True, "game": {"bet": g["bet"], "floor": g["floor"],
+                                                "hash": g["hash"]}}
                 self._reply(200, json.dumps(out).encode("utf-8"))
 
             elif self.path.startswith("/api/arena/state"):
@@ -2146,7 +2136,7 @@ QUEST_POOL = [
     ("run400",  "Набери 400 очков за один забег",  "runbest", 400, 4),
     ("crash3",  "Сделай 3 ставки в краше",         "crash",   3,   3),
     ("crashx2", "Забери x2.00 или выше в краше",   "crashx2", 1,   4),
-    ("mines2",  "Забери выигрыш в минах 2 раза",   "mines",   2,   4),
+    ("tower2",  "Забери выигрыш в Башне 2 раза",   "tower",   2,   4),
     ("case1",   "Вскрой 1 кейс",                   "case",    1,   3),
     ("arena1",  "Сыграй раунд в арене",            "arena",   1,   3),
     ("dice1",   "Выиграй дуэль в костях",       "dice",    1,   4),
@@ -2224,7 +2214,7 @@ def run_bot():
 
 if __name__ == "__main__":
     load_all()
-    mn_load_state()
+    tw_load_state()
     ensure_season()
     threading.Thread(target=crash_auto_loop, daemon=True).start()
     threading.Thread(target=arena_loop, daemon=True).start()
