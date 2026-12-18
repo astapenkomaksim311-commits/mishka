@@ -404,12 +404,26 @@ def _render_live_card(mode_key, mode_title, player_name, sub_status, bet, mult, 
         draw.line(pts, fill=glow_col, width=14)
         draw.line(pts, fill=line_col, width=6)
 
-        # Огонёк и ракета на конце кривой
-        draw.ellipse([ex - 16, ey - 10, ex + 6, ey + 12], fill="#f97316")
-        draw.ellipse([ex - 10, ey - 6, ex + 4, ey + 8], fill="#fde047")
-        draw.polygon([(ex + 28, ey - 18), (ex - 4, ey - 12), (ex + 6, ey + 12)], fill="#e2e8f0")
-        draw.polygon([(ex + 28, ey - 18), (ex + 14, ey - 15), (ex + 19, ey - 5)], fill="#ef4444")
-        draw.ellipse([ex + 4, ey - 8, ex + 14, ey + 2], fill="#38bdf8")
+        # Ледяная зимняя ракета с золотым носом на острие кривой (по касательной)
+        ang = math.atan2(ey - cy_ctrl, ex - cx_ctrl)
+        ca, sa = math.cos(ang), math.sin(ang)
+
+        def _r_pt(lx, ly):
+            return (ex + lx * ca - ly * sa, ey + lx * sa + ly * ca)
+
+        # Реактивное ледяное пламя из сопла
+        draw.polygon([_r_pt(-14, -6), _r_pt(-44, 0), _r_pt(-14, 6)], fill="#38bdf8")
+        draw.polygon([_r_pt(-14, -3.5), _r_pt(-30, 0), _r_pt(-14, 3.5)], fill="#fef08a")
+        # Синие стабилизаторы (крылышки)
+        draw.polygon([_r_pt(-8, -6), _r_pt(-20, -16), _r_pt(-15, -5)], fill="#2563eb")
+        draw.polygon([_r_pt(-8, 6), _r_pt(-20, 16), _r_pt(-15, 5)], fill="#2563eb")
+        # Ледяной бело-голубой корпус
+        draw.polygon([_r_pt(-15, -7), _r_pt(6, -8), _r_pt(18, 0), _r_pt(6, 8), _r_pt(-15, 7)], fill="#e0f2fe")
+        # Золотой нос
+        draw.polygon([_r_pt(12, -4.5), _r_pt(26, 0), _r_pt(12, 4.5)], fill="#fbbf24")
+        # Иллюминатор-льдинка
+        ix, iy = _r_pt(2, 0)
+        draw.ellipse([ix - 4.5, iy - 4.5, ix + 4.5, iy + 4.5], fill="#0f172a", outline="#ffffff", width=2)
 
         # Яркая плашка с точным иксом слева от ракеты
         mult_str = f"×{m_val:.2f}".replace(".", ",")
