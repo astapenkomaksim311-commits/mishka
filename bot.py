@@ -578,8 +578,7 @@ def mn_load_state():
                 continue
             MINES_GAMES[u] = g
             restored += 1
-    if restored:
-        save_players()
+    save_players()
     try:
         os.remove(MINES_STATE_FILE)
     except Exception:
