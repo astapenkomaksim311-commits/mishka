@@ -502,7 +502,7 @@ def cr_settle_auto(idx, ms):
         if changed:
             save_players()
     for u, nm, amt, mx2, wn in fed:
-        feed_win("🚀 <b>Краш</b>", u, nm, amt, mx2, wn)
+        feed_win("🚀 <b>Краш</b>", u, nm, amt, mx2, wn, img="crash")
 
 
 def crash_auto_loop():
@@ -1144,7 +1144,7 @@ def arena_draw(r):
                                 "chance": round(100.0 * pl["stake"] / total, 2)}
                                for pl in r["players"]]}
     feed_win("🏟 <b>Арена</b>", winner["uid"], winner["name"], int(winner["stake"]), float(mx), int(win),
-             extra=f"🏦 Банк: {feed_money(total)} ⭐ · Игроков: {len(r['players'])}")
+             extra=f"🏦 Банк: {feed_money(total)} ⭐ · Игроков: {len(r['players'])}", img="arena")
 
 
 def arena_loop():
