@@ -285,9 +285,10 @@ _FONT_CACHE = {}
 
 def _ensure_fonts():
     os.makedirs("/data", exist_ok=True)
+    _gh = "https://" + "https://githubusercontent.com"
     targets = {
-        "bold": ("/data/Inter-Bold.ttf", "https://github.com"),
-        "reg": ("/data/Inter-Regular.ttf", "https://github.com"),
+        "bold": ("/data/Inter-Bold.ttf", _gh + "DejaVuSans-Bold.ttf"),
+        "reg": ("/data/Inter-Regular.ttf", _gh + "DejaVuSans.ttf"),
     }
     for kind, (local_p, url) in targets.items():
         if not os.path.exists(local_p) or os.path.getsize(local_p) < 10000:
@@ -575,7 +576,7 @@ def _feed_send_card(photo_buf, caption):
             markup = InlineKeyboardMarkup()
             markup.add(InlineKeyboardButton(
                 "🎮 Играть",
-                url=f"https://t.me{BOT_USERNAME}/{APP_SHORT_NAME}?startapp=menu"
+                url="https://" + "t.me/" + BOT_USERNAME + "/" + APP_SHORT_NAME + "?startapp=menu"
             ))
             bot.send_photo(int(cid), photo_buf, caption=caption, parse_mode="HTML", reply_markup=markup)
         except Exception as e:
