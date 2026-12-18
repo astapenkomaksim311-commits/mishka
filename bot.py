@@ -279,7 +279,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 WIN_FEED_FILE = "/data/feed.json"
 WIN_FEED = {"id": 0, "title": ""}
-FEED_MIN_WIN = 10
+FEED_MIN_WIN = 1
 
 def _get_font(size, bold=False):
     paths = [
