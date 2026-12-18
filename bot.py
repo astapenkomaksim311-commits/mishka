@@ -1964,19 +1964,22 @@ class ApiHandler(BaseHTTPRequestHandler):
                         return
                     me["stars"] = int(me.get("stars", 0) or 0) + win
                     me["ts"] = time.time()
+                    pname = me.get("name") or "Игрок"
                     save_players()
                     stars = me["stars"]
                     qprog(uid, "tower", 1)
                     TOWER_GAMES.pop(uid, None)
                     tw_save_state()
                     tw_log("cashout", uid, bet=tbet, floor=tfloor, mult=mult, win=win, seed=seed)
-                    if win >= FEED_MIN_WIN:
-                        feed_win("🏰 <b>Башня</b>", uid, me.get("name") or "Игрок",
-                                 int(tbet), float(mult), int(win),
-                                 extra=f"📍 Этаж {tfloor}/9", img="tower",
-                                 meta={"floor_txt": f"Этаж {tfloor} из 9"})
-                    self._reply(200, json.dumps({"ok": True, "win": win, "mult": mult,
-                                                 "stars": stars, "seed": seed, "hash": ghash}).encode("utf-8"))
+                if win >= FEED_MIN_WIN:
+                    threading.Thread(
+                        target=feed_win,
+                        args=("🏰 <b>Башня</b>", uid, pname, int(tbet), float(mult), int(win)),
+                        kwargs={"extra": f"📍 Этаж {tfloor}/9", "img": "tower", "meta": {"floor_txt": f"Этаж {tfloor} из 9"}},
+                        daemon=True
+                    ).start()
+                self._reply(200, json.dumps({"ok": True, "win": win, "mult": mult,
+                                             "stars": stars, "seed": seed, "hash": ghash}).encode("utf-8"))
 
             elif self.path.startswith("/api/tower/state"):
                 user = validate_init_data(data.get("initData", ""))
