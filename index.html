@@ -1818,6 +1818,10 @@ const info=$('tw-info');
 try{
 const r=await apiPost('/api/tower/cashout',{initData:tg.initData||''});
 if(r&&r.ok){twGame=null;twEnding=true;
+if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars);updateHUD()}
+if(info)info.innerText=`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`;
+state.twHist=state.twHist||[];state.twHist.unshift({ok:true,mult:r.mult,win:r.win});
+if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
 toast(`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`);sfx('cash');haptic('success');confetti(50);
 setTimeout(()=>{twEnding=false;renderTowerIdle()},1500)}
 else{const er=r&&r.error;
