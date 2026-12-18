@@ -1802,6 +1802,7 @@ function twSetBet(n){if(twGame||twLock){return}
 $('tw-bet').value=n;sfx('click')}
 function twAddBet(n){if(twGame||twLock){return}
 let v=parseInt($('tw-bet').value,10)||0;v=Math.min(TOWER_BET_MAX,v+n);$('tw-bet').value=v;sfx('click')}
+async function sha256hex(s){const b=new TextEncoder().encode(s);const d=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function openFair(){sfx('click');
 const b=$('fair-box');
 if(!twGame&&!twFairLast){b.innerHTML='<div style="color:#8899bb">Пока нет раундов. Начни игру — хэш появится здесь до первого подъёма.</div>';$('fair').style.display='flex';return}
@@ -1883,12 +1884,6 @@ if(toast){new MutationObserver(function(){
   if(toast.classList.contains("err")){document.body.classList.remove("m-shake");void document.body.offsetWidth;document.body.classList.add("m-shake");setTimeout(function(){document.body.classList.remove("m-shake")},450)}
   else maybeConfetti(toast.textContent);
 }).observe(toast,{attributes:true,attributeFilter:["style","class"]})}
-var mnInfo=q("#mn-info");
-if(mnInfo){var mnConfLast=0;new MutationObserver(function(){
-  var t=mnInfo.textContent||"";
-  if(t.indexOf("🎉")!==0&&t.indexOf("Забрал")!==0)return;
-  var cn=Date.now();if(cn-mnConfLast<5000)return;mnConfLast=cn;confetti(40)
-}).observe(mnInfo,{childList:true,characterData:true,subtree:true})}
 var arRole=q("#ar-res-role");
 if(arRole){var arConfLast=0;new MutationObserver(function(){
   if((arRole.textContent||"").indexOf("это ты")<0)return;
@@ -2637,7 +2632,7 @@ function q(s){return document.querySelector(s)}
 var flyLast=0;
 function starFly(){
   var now=Date.now();if(now-flyLast<700)return;flyLast=now;
-  var ids=["#stars","#cb-wallet","#ar-stars","#mn-stars"],tgt=null;
+  var ids=["#stars","#cb-wallet","#ar-stars","#tw-stars"],tgt=null;
   for(var i=0;i<ids.length;i++){var el=q(ids[i]);if(el&&el.offsetParent!==null){tgt=el;break}}
   if(!tgt)return;
   var tr=tgt.getBoundingClientRect();
@@ -2705,7 +2700,7 @@ if(window.updateHUD&&!window.__mHudPatched){
     rollTo(q("#stars"),state.stars||0);
     rollTo(q("#cb-wallet"),state.stars||0);
     rollTo(q("#ar-stars"),state.stars||0);
-    rollTo(q("#mn-stars"),state.stars||0);
+    rollTo(q("#tw-stars"),state.stars||0);
   };
 }
 
@@ -2931,8 +2926,8 @@ if(_olb){
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 10 (исправленный) ===== -->
 <!-- ===== MISHKA UPGRADES · ПАКЕТ КРОСС-ПЛАТФОРМ ===== -->
 <style>
-.btn,.card-btn,.bet-chip,.ar-chip,.mn-mchip,.mn-cell,.stepper-btn,#cr-action,#ar-action,#mn-start,#mn-cash,#bet-submit{touch-action:manipulation}
-.modal,#cr-bets,#ar-players,#mn-hist{touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.btn,.card-btn,.bet-chip,.ar-chip,.tw-chip,.tw-door,.stepper-btn,#cr-action,#ar-action,#tw-start,#tw-cash,#bet-submit{touch-action:manipulation}
+.modal,#cr-bets,#ar-players,#tw-hist{touch-action:pan-y;-webkit-overflow-scrolling:touch}
 </style>
 <script>
 (function(){
@@ -3330,17 +3325,8 @@ addBtn();setInterval(addBtn,1500);
 .card.me{border-color:#ffd54a!important;background:#2c2610!important}
 .rec-line{color:#ffd54a!important}
 .stat-row b{color:#ffd54a!important}
-.mn-cell{background:linear-gradient(145deg,#32419c,#1e2760)!important;border-color:#5468c8!important;
-  box-shadow:0 3px 0 #141a44,0 0 16px rgba(90,120,255,.35)!important}
-.mn-cell.safe{background:linear-gradient(145deg,#1f9a54,#0f5c30)!important;border-color:#2ecc71!important;
-  box-shadow:0 3px 0 #0a3d1e,0 0 16px rgba(60,220,120,.4)!important}
-.mn-cell.bomb{background:linear-gradient(145deg,#b0293f,#5a1224)!important;border-color:#ff5b6b!important}
-.mn-hchip{color:#3ddc84!important}
-.mn-hchip.lost{color:#ff7a8a!important}
 .ar-seg{filter:saturate(1.4) brightness(1.1)}
 .ar-chip.sel{background:#ffd54a!important;box-shadow:0 0 18px rgba(255,210,70,.7)}
-#mn-cash{box-shadow:0 5px 0 #a87406,0 0 18px rgba(255,200,60,.5)!important}
-#mn-start{box-shadow:0 5px 0 #0b5d2c,0 0 16px rgba(50,210,110,.45)!important}
 #ar-total{border-color:rgba(255,220,110,.45)!important;box-shadow:0 0 18px rgba(255,210,90,.25)}
 #ar-ball{box-shadow:0 4px 18px rgba(0,0,0,.6),0 0 26px rgba(255,210,80,.75)!important}
 #cr-action.cash{background:#ffd54a!important;box-shadow:0 6px 26px rgba(255,210,70,.55)!important}
