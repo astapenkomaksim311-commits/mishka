@@ -857,9 +857,28 @@ def cmd_setfeed(message):
         if not (is_channel or from_admin):
             return
         global WIN_FEED
-        WIN_FEED = {"id": message.chat.id, "title": message.chat.title or "канал"}
+        parts = (message.text or "").split(maxsplit=1)
+        if from_admin and not is_channel and len(parts) == 2 and parts[1].strip():
+            try:
+                ch = bot.get_chat(parts[1].strip())
+                WIN_FEED = {"id": ch.id, "title": ch.title or "канал"}
+            except Exception as e:
+                bot.send_message(message.chat.id,
+                                 f"❌ Не нашёл канал {parts[1].strip()}: {e}\n"
+                                 "Проверь, что бот добавлен в канал админом, и попробуй ещё раз.")
+                return
+        else:
+            WIN_FEED = {"id": message.chat.id, "title": message.chat.title or "канал"}
         save_json(WIN_FEED_FILE, WIN_FEED)
-        bot.send_message(message.chat.id, "✅ Канал подключён! Сюда в прямом эфире полетят выигрыши игроков 🧸")
+        try:
+            bot.send_message(int(WIN_FEED["id"]),
+                             "✅ Канал подключён! Сюда в прямом эфире полетят выигрыши игроков 🧸")
+        except Exception as e:
+            bot.send_message(message.chat.id,
+                             f"⚠️ Канал сохранён (id {WIN_FEED['id']}), но тест не прошёл: {e}\n"
+                             "Добавь бота админом канала с правом «Публикация сообщений».")
+        if not is_channel:
+            bot.send_message(message.chat.id, "✅ Канал подключён!")
     except Exception as e:
         print("setfeed error:", e)
 
