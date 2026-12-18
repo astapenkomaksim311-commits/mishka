@@ -1796,7 +1796,7 @@ state.twHist=state.twHist||[];state.twHist.unshift({ok:false,bet:tb});
 if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
 twGame=null;twEnding=true;
 const cw=$('tw-cash');if(cw){cw.disabled=true;cw.style.display='none'}
-twLock=false;setTimeout(()=>{twEnding=false;renderTowerIdle()},1700);return}
+twLock=false;setTimeout(()=>{twEnding=false;renderTowerIdle()},1000);return}
 if(r.top){twFinishTop(r);return}
 twGame.floor=r.floor;(twGame.path=twGame.path||[]).push(door);
 if(info)info.innerText=`✅ Этаж ${r.floor} из 9 пройден · x${Number(r.mult).toFixed(2)}`;
@@ -1813,8 +1813,8 @@ if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
 if(r&&r.seed)twFairLast={hash:r.hash,seed:r.seed,floor:TOWER_FLOORS,bet:tb};
 const info=$('tw-info');if(info)info.innerText=`🎉 Забрал джекпот x${Number(mult).toFixed(2)} · +${win} ⭐`;
 const cw=$('tw-cash');if(cw){cw.disabled=true;cw.style.display='none'}
-confetti(100);sfx('cash');haptic('success');
-setTimeout(()=>{twEnding=false;renderTowerIdle()},2600)}
+if(window.mConfetti)mConfetti(100);sfx('cash');haptic('success');
+setTimeout(()=>{twEnding=false;renderTowerIdle()},1000)}
 async function twCashout(){if(!twGame||twLock||twEnding)return;twLock=true;
 const g2=twGame;
 const info=$('tw-info');
@@ -1826,8 +1826,8 @@ if(info)info.innerText=`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.
 state.twHist=state.twHist||[];state.twHist.unshift({ok:true,mult:r.mult,win:r.win});
 if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
 if(r&&r.seed)twFairLast={hash:r.hash,seed:r.seed,floor:g2.floor,bet:g2.bet};
-toast(`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`);sfx('cash');haptic('success');confetti(50);
-setTimeout(()=>{twEnding=false;renderTowerIdle()},1500)}
+toast(`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`);sfx('cash');haptic('success');if(window.mConfetti)mConfetti(50);
+setTimeout(()=>{twEnding=false;renderTowerIdle()},1000)}
 else{const er=r&&r.error;
 if(er==='nogame'){const s=await apiPost('/api/tower/state',{initData:tg.initData||''});
  if(!(s&&s.ok&&s.game)){twGame=null;renderTowerIdle()}}
@@ -5214,5 +5214,151 @@ setInterval(function(){wake();ensureMusic()},400);
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 107 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 108 · ЖИВОЙ ГРАФИК-ДУГА И СЕТКА ИКСОВ В КРАШЕ ===== -->
+<script>
+(function(){
+"use strict";
+if(window.__p108)return;window.__p108=1;
+
+function drawCrashGridAndCurve(c,w,h,rx,ry,mult,flying,ended){
+  if(!c||w<40||h<40)return;
+  var mVal=Math.max(1.01,Number(mult)||1.01);
+
+  // 1. Динамическая шкала иксов (автоматически расширяется с ростом полёта)
+  var topScale=2.5;
+  if(mVal>15.0)topScale=Math.ceil(mVal*1.25);
+  else if(mVal>5.0)topScale=18.0;
+  else if(mVal>2.0)topScale=6.0;
+  var midScale=Number((topScale/2).toFixed(1));
+
+  var padL=46,padR=16,padT=28,padB=24;
+  var gx1=padL,gx2=w-padR,gy1=padT,gy2=h-padB;
+
+  c.save();
+
+  // 2. Тонкая сетка и метки шкалы слева (×1, ×mid, ×top)
+  c.font="700 11px Segoe UI, sans-serif";
+  c.textAlign="right";
+  c.textBaseline="middle";
+
+  var levels=[
+    {y:gy2,lbl:"×1"},
+    {y:(gy1+gy2)/2,lbl:"×"+String(midScale).replace(".",",")},
+    {y:gy1,lbl:"×"+String(topScale).replace(".",",")}
+  ];
+
+  levels.forEach(function(lv){
+    c.strokeStyle="rgba(160,210,255,0.14)";
+    c.lineWidth=1;
+    c.setLineDash([4,4]);
+    c.beginPath();
+    c.moveTo(gx1,lv.y);
+    c.lineTo(gx2,lv.y);
+    c.stroke();
+    c.setLineDash([]);
+
+    c.fillStyle="rgba(195,225,255,0.65)";
+    c.fillText(lv.lbl,gx1-7,lv.y);
+  });
+
+  // Вертикальные направляющие сетки
+  var cols=4;
+  for(var i=0;i<=cols;i++){
+    var vx=gx1+(gx2-gx1)*(i/cols);
+    c.strokeStyle="rgba(160,210,255,0.08)";
+    c.lineWidth=1;
+    c.beginPath();
+    c.moveTo(vx,gy1);
+    c.lineTo(vx,gy2);
+    c.stroke();
+  }
+
+  // 3. Цвет дуги меняется в зависимости от текущего икса
+  var lineCol="#38bdf8",glowCol="rgba(56,189,248,0.35)",fillTop="rgba(56,189,248,0.22)";
+  if(ended){
+    lineCol="#ff6b6b";glowCol="rgba(255,107,107,0.38)";fillTop="rgba(255,107,107,0.18)";
+  }else if(mVal>=15.0){
+    lineCol="#f43f5e";glowCol="rgba(244,63,94,0.42)";fillTop="rgba(244,63,94,0.25)";
+  }else if(mVal>=5.0){
+    lineCol="#fbbf24";glowCol="rgba(251,191,36,0.40)";fillTop="rgba(251,191,36,0.24)";
+  }else if(mVal>=2.0){
+    lineCol="#4ade80";glowCol="rgba(74,222,128,0.40)";fillTop="rgba(74,222,128,0.24)";
+  }
+
+  // 4. Светящаяся кривая траектории от точки старта до ракеты
+  if(flying||ended){
+    var sx=w*0.20,sy=h*0.86;
+    var ex=Math.max(sx+8,rx-10),ey=ry+6;
+    var cxCtrl=sx+(ex-sx)*0.56;
+    var cyCtrl=sy-(sy-ey)*0.14;
+
+    // Градиентная заливка под кривой
+    var areaGrad=c.createLinearGradient(0,ey,0,sy);
+    areaGrad.addColorStop(0,fillTop);
+    areaGrad.addColorStop(1,"rgba(10,24,52,0)");
+    c.fillStyle=areaGrad;
+    c.beginPath();
+    c.moveTo(sx,sy);
+    c.quadraticCurveTo(cxCtrl,cyCtrl,ex,ey);
+    c.lineTo(ex,sy);
+    c.closePath();
+    c.fill();
+
+    // Внешнее свечение дуги
+    c.save();
+    c.strokeStyle=glowCol;
+    c.lineWidth=11;
+    c.lineCap="round";
+    c.beginPath();
+    c.moveTo(sx,sy);
+    c.quadraticCurveTo(cxCtrl,cyCtrl,ex,ey);
+    c.stroke();
+
+    // Основная яркая линия траектории
+    c.strokeStyle=lineCol;
+    c.lineWidth=4;
+    c.beginPath();
+    c.moveTo(sx,sy);
+    c.quadraticCurveTo(cxCtrl,cyCtrl,ex,ey);
+    c.stroke();
+    c.restore();
+
+    // Светящаяся точка на конце дуги (если ракета уже улетела)
+    if(ended){
+      c.fillStyle=lineCol;
+      c.beginPath();
+      c.arc(ex,ey,6,0,6.28);
+      c.fill();
+    }
+  }
+
+  c.restore();
+}
+
+// Подключаем отрисовку графика поверх фона, но под самой ракетой с Мишкой
+function hookDrawCrash(){
+  if(typeof window.drawCrash!=="function"||window.drawCrash.__p108)return;
+  var origDraw=window.drawCrash;
+  window.drawCrash=function(){
+    origDraw.apply(this,arguments);
+    try{
+      if(typeof cctx==="undefined"||!cctx)return;
+      var flying=(typeof crPhase!=="undefined"&&crPhase==="fly"&&(!crBoomAnim||crBoomAnim<=0));
+      var ended=(typeof crBoomAnim!=="undefined"&&crBoomAnim>0);
+      var mNow=ended?(Number(crBoomX)||1.01):(Number(crMult)||1.01);
+      var rx=(typeof crRocketX!=="undefined")?crRocketX:cW*0.27;
+      var ry=(typeof crRocketY!=="undefined")?crRocketY:cH*0.86;
+      drawCrashGridAndCurve(cctx,cW,cH,rx,ry,mNow,flying,ended);
+    }catch(e){}
+  };
+  window.drawCrash.__p108=1;
+}
+
+hookDrawCrash();
+setTimeout(hookDrawCrash,300);
+setTimeout(hookDrawCrash,1200);
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 108 ===== -->
 </body>
 </html>
