@@ -1,4 +1,4 @@
-import telebot о
+import telebot
 import json
 import os
 import math
