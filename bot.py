@@ -277,27 +277,48 @@ def save_json(path, obj):
 WIN_FEED_FILE = "/data/feed.json"
 WIN_FEED = {"id": 0, "title": ""}
 FEED_MIN_WIN = 10
+FEED_IMG = {
+    "crash": "feed_crash.png",
+    "tower": "feed_tower.png",
+    "arena": "feed_arena.png",
+    "case": "feed_case.png",
+    "upgrade": "feed_upgrade.png",
+    "dice": "feed_dice.png",
+    "mines": "feed_mines.png",
+}
 
 
 def feed_money(n):
     return f"{int(n):,}".replace(",", " ")
 
 
-def _feed_send(txt):
+def _feed_send(txt, img=""):
     cid = WIN_FEED.get("id")
     if not cid:
         return
 
     def _go():
         try:
-            bot.send_message(int(cid), txt, parse_mode="HTML", disable_web_page_preview=True)
+            sent = False
+            if img:
+                ph = os.path.join(os.path.dirname(os.path.abspath(__file__)), FEED_IMG.get(img, ""))
+                if ph and os.path.isfile(ph):
+                    with open(ph, "rb") as f:
+                        bot.send_photo(int(cid), f, caption=txt, parse_mode="HTML")
+                    sent = True
+            if not sent:
+                bot.send_message(int(cid), txt, parse_mode="HTML", disable_web_page_preview=True)
         except Exception as e:
             print("feed error:", e)
+            try:
+                bot.send_message(int(cid), txt, parse_mode="HTML", disable_web_page_preview=True)
+            except Exception as e2:
+                print("feed fallback error:", e2)
 
     threading.Thread(target=_go, daemon=True).start()
 
 
-def feed_win(mode, uid, name, bet, mult, win, extra=""):
+def feed_win(mode, uid, name, bet, mult, win, extra="", img=""):
     if int(win) < FEED_MIN_WIN:
         return
     hot = " 🔥" if (float(mult) >= 10 or int(win) >= 500) else ""
@@ -310,7 +331,7 @@ def feed_win(mode, uid, name, bet, mult, win, extra=""):
            f"🏆 Выигрыш: <b>+{feed_money(win)} ⭐</b>")
     if extra:
         txt += f"\n{extra}"
-    _feed_send(txt)
+    _feed_send(txt, img)
 
 
 def feed_load():
@@ -1679,7 +1700,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                         tw_log("top", uid, bet=tbet, mult=mult, win=win, seed=seed)
                         feed_win("🏰 <b>Башня</b>", uid, (me.get("name") if me else None) or "Игрок",
                                  int(tbet), float(mult), int(win),
-                                 extra="👑 <b>ДЖЕКПОТ!</b> Все 9 этажей пройдены")
+                                 extra="👑 <b>ДЖЕКПОТ!</b> Все 9 этажей пройдены", img="tower")
                         self._reply(200, json.dumps({"ok": True, "top": True, "mult": mult, "win": win,
                                                      "stars": stars, "seed": seed, "hash": ghash}).encode("utf-8"))
                         return
@@ -1720,7 +1741,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                     if win >= FEED_MIN_WIN:
                         feed_win("🏰 <b>Башня</b>", uid, me.get("name") or "Игрок",
                                  int(tbet), float(mult), int(win),
-                                 extra=f"📍 Этаж {tfloor}/9")
+                                 extra=f"📍 Этаж {tfloor}/9", img="tower")
                     self._reply(200, json.dumps({"ok": True, "win": win, "mult": mult,
                                                  "stars": stars, "seed": seed, "hash": ghash}).encode("utf-8"))
 
@@ -1849,7 +1870,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                 if win >= FEED_MIN_WIN:
                     feed_win("📦 <b>Кейс</b>", uid, display_name(user), int(price),
                              round(win / max(1, price), 2), int(win),
-                             extra="👑 <b>ДЖЕКПОТ!</b>" if win >= 500 else "")
+                             extra="👑 <b>ДЖЕКПОТ!</b>" if win >= 500 else "", img="case")
                 self._reply(200, json.dumps({"ok": True, "win": win, "stars": stars}).encode("utf-8"))
             elif self.path.startswith("/api/upgrade/roll"):
                 user = validate_init_data(data.get("initData", ""))
@@ -1895,7 +1916,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                                f'🎁 Подарок: <b>{esc(g["emoji"])} {esc(g["name"])}</b>\n'
                                f'💵 Ставка: <b>{feed_money(stake)} ⭐</b>\n'
                                f'📈 Шанс: <b>{round(chance * 100, 2)}%</b>\n'
-                               '🏆 <b>УСПЕХ!</b> Подарок в инвентаре')
+                                '🏆 <b>УСПЕХ!</b> Подарок в инвентаре', img="upgrade")
                 self._reply(200, json.dumps({"ok": True, "win": win,
                                              "chance": round(chance * 100, 2),
                                              "mult": round(g["price"] / stake, 2),
@@ -1991,7 +2012,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                     stars = me["stars"]
                     if win >= FEED_MIN_WIN:
                         feed_win("🎲 <b>Кости</b>", uid, me.get("name") or "Игрок",
-                                 int(bet), DICE_PAYOUT, int(win))
+                                 int(bet), DICE_PAYOUT, int(win), img="dice")
                 self._reply(200, json.dumps({"ok": True, "you": mine, "bot": bots,
                                              "result": res, "win": win, "stars": stars},
                                             ensure_ascii=False).encode("utf-8"))
@@ -2116,7 +2137,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                     stars = me["stars"]
                     if win >= FEED_MIN_WIN:
                         feed_win("🚀 <b>Краш</b>", uid, b.get("name") or "Игрок",
-                                 int(b["amt"]), float(mx), int(win))
+                                 int(b["amt"]), float(mx), int(win), img="crash")
                 self._reply(200, json.dumps({"ok": True, "win": win, "mult": mx,
                                              "stars": stars}).encode("utf-8"))
 
