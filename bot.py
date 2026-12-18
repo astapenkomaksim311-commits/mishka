@@ -286,8 +286,8 @@ _FONT_CACHE = {}
 def _ensure_fonts():
     os.makedirs("/data", exist_ok=True)
     targets = {
-        "bold": ("/data/Inter-Bold.ttf", "https://githubusercontent.com"),
-        "reg": ("/data/Inter-Regular.ttf", "https://githubusercontent.com"),
+        "bold": ("/data/Inter-Bold.ttf", "https://github.com"),
+        "reg": ("/data/Inter-Regular.ttf", "https://github.com"),
     }
     for kind, (local_p, url) in targets.items():
         if not os.path.exists(local_p) or os.path.getsize(local_p) < 10000:
@@ -2618,10 +2618,10 @@ DICE_PAYOUT = 1.9
 def run_bot():
     bot.infinity_polling(timeout=25, long_polling_timeout=25)
 
-
 if __name__ == "__main__":
     load_all()
     feed_load()
+    threading.Thread(target=_ensure_fonts, daemon=True).start()
     tw_load_state()
     ensure_season()
     threading.Thread(target=crash_auto_loop, daemon=True).start()
