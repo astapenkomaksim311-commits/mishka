@@ -1699,7 +1699,7 @@ let mnCells=25;
 let mnGrid=5;
 const MN_MIN_BET=1,MN_MAX_BET=500;
 const MN_GRIDS={3:{cells:9,min:1,max:8},5:{cells:25,min:3,max:24},7:{cells:49,min:5,max:48}};
-const MN_EDGE=0.15,MN_MAX_X=50,MN_CAPS={9:8,25:20,49:50};
+const MN_EDGE=0.05,MN_MAX_X=50,MN_CAPS={9:8,25:20,49:50};
 
 function mnMult(mines,picks,cells){
 cells=cells||25;
@@ -1781,6 +1781,7 @@ const safe=(mnGame.cells||25)-mnGame.mines;
 const m=k>0?mnGame.mult:mnMult(mnGame.mines,1,mnGame.cells||25);
 const nx=mnMult(mnGame.mines,Math.min(k+1,safe),mnGame.cells||25);
 if(k===0)$('mn-info').innerText=`1-я клетка: x${nx.toFixed(2)} → забрать ${Math.floor(mnGame.bet*nx)} ⭐ · осталось ${safe} клеток`;
+else if(nx<=m)$('mn-info').innerText=`🏆 Потолок x${m.toFixed(2)} (${Math.floor(mnGame.bet*m)} ⭐) — забирай, дальше риска нет смысла`;
 else $('mn-info').innerText=`Сейчас x${m.toFixed(2)} (${Math.floor(mnGame.bet*m)} ⭐) · след. клетка x${nx.toFixed(2)} · осталось ${safe-k}`;
 const cb=$('mn-cash');
 if(k>0){cb.style.display='block';cb.disabled=false;
@@ -1820,11 +1821,13 @@ toast('Сервер недоступен',true);haptic('heavy')}}}
 
 function mnPick(i){if(!mnGame||mnLock)return;
 if(mnGame.picked.includes(i))return;
+mnLock=true;
 const cells=$('mn-grid').children;
 const cell=cells[i];
 if(cell){cell.classList.add('safe');cell.style.opacity='.55'}
 haptic('light');
 apiPost('/api/mines/pick',{initData:tg.initData||'',gameId:mnGame.id,cell:i}).then(r=>{
+mnLock=false;
 if(!mnGame)return;
 if(r&&r.ok&&!r.boom){
 if(r.win){sfx('win');haptic('success');
@@ -1897,7 +1900,10 @@ $('mn-cash').style.display='none';
 const bi=$('mn-bet');if(bi)bi.disabled=false;
 const st=$('mn-start');if(st){st.disabled=false;st.innerText='Играть 🎄'}
 renderMinesHist();updateHUD()}
-else{toast('Не удалось забрать — сервер недоступен',true);haptic('heavy')}}
+else{const er=r&&r.error;
+if(er==='nogame'){const s=await apiPost('/api/mines/state',{initData:tg.initData||''});
+if(!(s&&s.ok&&s.game)){mnGame=null;renderMinesIdle()}}
+else toast('Не удалось забрать — сервер недоступен',true);haptic('heavy')}}
 
 let mnFairLast=null;
 async function openFair(){sfx('click');
@@ -4916,16 +4922,16 @@ if(P&&(P.__own55||P.__own64||P.__own65))fr.remove()}catch(e){}});
 })();
 </script>
 <script>
-// ПАКЕТ 71: лимиты мин по сеткам 1-3 / 3-10 / 5-20
+// ПАКЕТ 71: лимиты мин по сеткам 1-8 / 3-24 / 5-48
 (function(){
 "use strict";
 if(window.__p71)return;window.__p71=1;
-var RANGES={"3":[1,3],"5":[3,10],"7":[5,20]};
+var RANGES={"3":[1,8],"5":[3,24],"7":[5,48]};
 var of=window.fetch;
 window.fetch=function(u,o){
  var isStart=typeof u==='string'&&u.indexOf('/api/mines/start')>-1&&o&&typeof o.body==='string';
  if(isStart){try{var d=JSON.parse(o.body);
-   if(d){var rr=RANGES[String(d.grid||d.size||"5")]||[3,10];
+   if(d){var rr=RANGES[String(d.grid||d.size||"5")]||[3,24];
      var m=parseInt(d.mines,10);
      if(isNaN(m)||m<rr[0])d.mines=rr[0];else if(m>rr[1])d.mines=rr[1];
      o.body=JSON.stringify(d)}}catch(e){}}
