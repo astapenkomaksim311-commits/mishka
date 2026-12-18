@@ -1706,7 +1706,7 @@ apiPost('/api/tower/state',{initData:tg.initData||''}).then(r=>{
   if(r&&r.ok&&r.game){twGame={bet:r.game.bet,floor:r.game.floor,hash:r.game.hash};renderTowerActive()}
 }).catch(()=>{})}
 function exitTower(){isTower=false;
-$('tower-screen').style.display='none';$('menu').style.display='flex'}
+$('tower-screen').style.display='none';$('menu').style.display='flex';setMusic('menu')}
 function renderTowerIdle(){const g=$('tw-tower');if(g){
 let h='<div class="tw-floor cur" data-floor="1"><div class="tw-fl">1</div>';
 for(let d=0;d<3;d++)h+='<button class="tw-door tw-demo" onclick="toast(\'Сначала сделай ставку 🎄\',true)">🚪</button>';
@@ -1779,6 +1779,7 @@ const cw=$('tw-cash');if(cw){cw.disabled=true;cw.style.display='none'}
 twLock=false;setTimeout(renderTowerIdle,2500);return}
 twGame.floor=r.floor;
 if(info)info.innerText=`✅ Этаж ${r.floor} пройден · x${Number(r.mult).toFixed(2)}`;
+sfx('jump');haptic('light');
 setTimeout(()=>{renderTowerActive();twLock=false},380)
 }catch(e){console.error(e);toast('Сервер недоступен',true);twLock=false}}
 async function twCashout(){if(!twGame||twLock)return;twLock=true;
@@ -1793,7 +1794,7 @@ if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
 if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars)}
 if(info)info.innerText=`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`;
 toast(`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`);sfx('cash');haptic('success');confetti(50);
-renderTowerIdle();updateHUD()}
+updateHUD();setTimeout(renderTowerIdle,1500)}
 else{const er=r&&r.error;
 if(er==='nogame'){const s=await apiPost('/api/tower/state',{initData:tg.initData||''});
  if(!(s&&s.ok&&s.game)){twGame=null;renderTowerIdle()}}
