@@ -1802,7 +1802,7 @@ setTimeout(()=>{renderTowerActive();twLock=false},420)
 }catch(e){console.error(e);toast('Сервер недоступен',true);twLock=false;if(info)info.innerText='Сервер недоступен'}}
 function twFinishTop(r){const tb=twGame?twGame.bet:0;
 twGame=null;twEnding=true;twLock=false;
-if(r&&r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars)}
+if(r&&r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars);updateHUD()}
 const mult=(r&&r.mult)||TOWER_MULTS[TOWER_FLOORS-1];
 const win=(r&&r.win)||Math.floor(tb*mult);
 state.twHist=state.twHist||[];state.twHist.unshift({ok:true,mult:mult,win:win});
@@ -1818,9 +1818,6 @@ const info=$('tw-info');
 try{
 const r=await apiPost('/api/tower/cashout',{initData:tg.initData||''});
 if(r&&r.ok){twGame=null;twEnding=true;
-
-if(infoif(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars);updateHUD()}
-if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars);updateHUD()}
 toast(`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`);sfx('cash');haptic('success');confetti(50);
 setTimeout(()=>{twEnding=false;renderTowerIdle()},1500)}
 else{const er=r&&r.error;
