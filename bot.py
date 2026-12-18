@@ -286,8 +286,8 @@ _FONT_CACHE = {}
 def _ensure_fonts():
     os.makedirs("/data", exist_ok=True)
     targets = {
-        "bold": ("/data/Inter-Bold.ttf", "https://github.com"),
-        "reg": ("/data/Inter-Regular.ttf", "https://github.com"),
+        "bold": ("/data/Inter-Bold.ttf", "https://githubusercontent.com"),
+        "reg": ("/data/Inter-Regular.ttf", "https://githubusercontent.com"),
     }
     for kind, (local_p, url) in targets.items():
         if not os.path.exists(local_p) or os.path.getsize(local_p) < 10000:
