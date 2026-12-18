@@ -809,7 +809,7 @@ def cmd_data(message):
            f"С юзернеймом: <b>{named}</b>\n"
            f"Онлайн (посл. {ONLINE_SEC // 60} мин): <b>{online}</b>\n"
            f"Заявок на вывод: <b>{len(REQUESTS)}</b>\n"
-           f"Активных раундов мин: <b>{len(MINES_GAMES)}</b>\n"
+           f"Активных башен: <b>{len(TOWER_GAMES)}</b>\n"
            f"Раунд Арены: <b>{'идёт #' + str(ARENA['round']['id']) if ARENA.get('round') else 'нет'}</b>\n"
            f"Сезон: <b>{SEASON.get('num', '—')}</b>")
     bot.send_message(message.chat.id, txt, parse_mode="HTML")
@@ -1302,12 +1302,11 @@ class ApiHandler(BaseHTTPRequestHandler):
                 with LOCK:
                     online = sum(1 for p in PLAYERS.values()
                                  if now - float(p.get("ts", 0) or 0) < ONLINE_SEC)
-                mg = MINES_GAMES.get(uid)
-                mines_active = None
-                if mg:
-                    mines_active = {"id": uid, "mines": mg["mines"], "bet": mg["bet"],
-                                    "cells": mg.get("cells", MINES_CELL),
-                                    "picked": mg["picked"], "hash": mg["hash"]}
+                tg = TOWER_GAMES.get(uid)
+                tower_active = None
+                if tg:
+                    tower_active = {"id": uid, "bet": tg["bet"], "floor": tg["floor"],
+                                    "hash": tg["hash"]}
                 payload = {"ok": True,
                            "you": {"id": rec["id"], "name": rec["name"], "stars": rec["stars"],
                                    "best": rec["best"], "inv": rec.get("inv", []),
@@ -1315,7 +1314,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                                    "avatar": rec.get("avatar") or "snow",
                                    "boostUntil": rec.get("boostUntil", 0), "level": lvl,
                                    "seasonPts": rec.get("seasonPts", 0)},
-                           "minesActive": mines_active,
+                                   "towerActive": tower_active,
                            "grant": [],
                            "online": online, "total": len(PLAYERS),
                            "week": SEASON.get("num", "")}
