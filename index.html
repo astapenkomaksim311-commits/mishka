@@ -1760,7 +1760,7 @@ if(r&&r.error==='busy'){const s=await apiPost('/api/tower/state',{initData:tg.in
  if(s&&s.ok&&s.game){twGame={bet:s.game.bet,floor:s.game.floor,hash:s.game.hash,path:s.game.path||[]};renderTowerActive();twLock=false;sfx('go');return}
  r=await apiPost('/api/tower/start',{initData:tg.initData||'',bet:bet})}
 if(r&&r.ok){twGame={bet:bet,floor:0,path:[],hash:r.game.hash};
- if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars)}
+ if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars);updateHUD()}
  renderTowerActive();sfx('go');haptic('light')}
 else{toast({stars:'Не хватает звёзд',range:'Неверная ставка',busy:'Ты уже в раунде — доиграй его 🏰'}[(r&&r.error)]||'Сервер недоступен',true);
  twLock=false;if(info)info.innerText='Сделай ставку и выбери дверь на 1-м этаже';
@@ -1793,7 +1793,7 @@ state.twHist=state.twHist||[];state.twHist.unshift({ok:false,bet:tb});
 if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
 twGame=null;twEnding=true;
 const cw=$('tw-cash');if(cw){cw.disabled=true;cw.style.display='none'}
-setTimeout(()=>{twEnding=false;renderTowerIdle()},1700);return}
+twLock=false;setTimeout(()=>{twEnding=false;renderTowerIdle()},1700);return}
 if(r.top){twFinishTop(r);return}
 twGame.floor=r.floor;(twGame.path=twGame.path||[]).push(door);
 if(info)info.innerText=`✅ Этаж ${r.floor} из 9 пройден · x${Number(r.mult).toFixed(2)}`;
@@ -1801,7 +1801,7 @@ sfx('jump');haptic('light');
 setTimeout(()=>{renderTowerActive();twLock=false},420)
 }catch(e){console.error(e);toast('Сервер недоступен',true);twLock=false;if(info)info.innerText='Сервер недоступен'}}
 function twFinishTop(r){const tb=twGame?twGame.bet:0;
-twGame=null;twEnding=true;
+twGame=null;twEnding=true;twLock=false;
 if(r&&r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars)}
 const mult=(r&&r.mult)||TOWER_MULTS[TOWER_FLOORS-1];
 const win=(r&&r.win)||Math.floor(tb*mult);
@@ -1818,8 +1818,9 @@ const info=$('tw-info');
 try{
 const r=await apiPost('/api/tower/cashout',{initData:tg.initData||''});
 if(r&&r.ok){twGame=null;twEnding=true;
-if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars)}
-if(info)info.innerText=`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`;
+
+if(infoif(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars);updateHUD()}
+if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars);updateHUD()}
 toast(`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`);sfx('cash');haptic('success');confetti(50);
 setTimeout(()=>{twEnding=false;renderTowerIdle()},1500)}
 else{const er=r&&r.error;
@@ -1833,6 +1834,8 @@ $('tw-bet').value=n;sfx('click')}
 function twAddBet(n){if(twGame||twLock||twEnding){return}
 let v=parseInt($('tw-bet').value,10)||0;v=Math.min(TOWER_BET_MAX,v+n);$('tw-bet').value=v;sfx('click')}
 async function openFair(){sfx('click');
+
+async function sha256hex(s){const b=new TextEncoder().encode(s);const d=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,'0')).join('')}                         
 const b=$('fair-box');
 if(!twGame&&!twFairLast){b.innerHTML='<div style="color:#8899bb">Пока нет раундов. Начни игру — хэш появится здесь до первого подъёма.</div>';$('fair').style.display='flex';return}
 let html='';
