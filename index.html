@@ -5290,10 +5290,11 @@ function drawCrashGridAndCurve(c,w,h,rx,ry,mult,flying,ended){
     lineCol="#4ade80";glowCol="rgba(74,222,128,0.40)";fillTop="rgba(74,222,128,0.24)";
   }
 
-  // 4. Светящаяся кривая траектории от точки старта до ракеты
+  // 4. Светящаяся кривая траектории от точки старта до хвоста ракеты
   if(flying||ended){
-    var sx=w*0.20,sy=h*0.86;
-    var ex=Math.max(sx+8,rx-10),ey=ry+6;
+    var sx=w*0.18,sy=h*0.86;
+    var ex=ended?rx:Math.max(sx+8,rx-26);
+    var ey=ended?ry:(ry+10);
     var cxCtrl=sx+(ex-sx)*0.56;
     var cyCtrl=sy-(sy-ey)*0.14;
 
@@ -5324,13 +5325,6 @@ function drawCrashGridAndCurve(c,w,h,rx,ry,mult,flying,ended){
     c.quadraticCurveTo(cxCtrl,cyCtrl,ex,ey);
     c.stroke();
     c.restore();
-
-    if(ended){
-      c.fillStyle=lineCol;
-      c.beginPath();
-      c.arc(ex,ey,6,0,6.28);
-      c.fill();
-    }
   }
 
   // 5. Горизонтальная пунктирная линия цели автовывода
@@ -5387,8 +5381,8 @@ function hookDrawCrash(){
       var flying=(typeof crPhase!=="undefined"&&crPhase==="fly"&&(!crBoomAnim||crBoomAnim<=0));
       var ended=(typeof crBoomAnim!=="undefined"&&crBoomAnim>0);
       var mNow=ended?(Number(crBoomX)||1.01):(Number(crMult)||1.01);
-      var rx=(typeof crRocketX!=="undefined")?crRocketX:cW*0.27;
-      var ry=(typeof crRocketY!=="undefined")?crRocketY:cH*0.86;
+      var rx=ended?((typeof crBoomPX!=="undefined"&&crBoomPX)?crBoomPX:crRocketX):((typeof crRocketX!=="undefined")?crRocketX:cW*0.27);
+      var ry=ended?((typeof crBoomPY!=="undefined"&&crBoomPY)?crBoomPY:crRocketY):((typeof crRocketY!=="undefined")?crRocketY:cH*0.86);
       drawCrashGridAndCurve(cctx,cW,cH,rx,ry,mNow,flying,ended);
     }catch(e){}
   };
