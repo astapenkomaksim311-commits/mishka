@@ -142,47 +142,47 @@ h1{color:#7fd4ff;font-size:30px;margin:0 0 4px;animation:glowPulse 2.6s ease-in-
 #ar-res-row{background:#26262a;border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:14px}
 #ar-res-mult{background:#2ecc71;color:#fff;border-radius:10px;padding:4px 10px;font-weight:900;font-size:14px;display:inline-block}
 #ar-res-close{background:#fff;color:#111;border:none;padding:15px;border-radius:16px;font-size:16px;font-weight:900;width:100%}
-#mines-screen{background:radial-gradient(ellipse at 50% 20%,#141c33 0%,#0a0a0f 60%,#070a10 100%);align-items:stretch;z-index:26}
-#mn-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-#mn-fair{background:#1a2a4d;border:1px solid #2f4a86;color:#9fd4ff;border-radius:12px;padding:8px 10px;font-weight:bold;font-size:11px;pointer-events:auto;transition:transform .1s}
-#mn-fair:active{transform:scale(.93)}
-#mn-bal{margin-left:auto;background:#242418;border:1px solid #4a4a2a;color:#f1c40f;border-radius:14px;padding:8px 12px;font-weight:bold;font-size:14px}
-#mn-setup{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
-.mn-mchip{background:#1a2a4d;border:1px solid #2f4a86;color:#9fd4ff;font-weight:bold;font-size:13px;padding:8px 12px;border-radius:12px;pointer-events:auto;transition:transform .1s,background .15s}
-.mn-mchip:active{transform:scale(.9)}
-.mn-mchip.on{background:#2f7fd4;color:#fff;border-color:#2f7fd4}
-#mn-betline{display:flex;gap:6px;justify-content:center;align-items:center;margin-bottom:8px;flex-wrap:wrap}
-#mn-bet{background:#1a1a20;border:2px solid #3a3a3e;border-radius:12px;color:#fff;font-size:18px;font-weight:900;text-align:center;outline:none;width:110px;padding:8px;pointer-events:auto}
-#mn-bet:focus{border-color:#f1c40f}
-#mn-bet:disabled{opacity:.4}
-#mn-start{background:linear-gradient(135deg,#27ae60,#1e8449);color:#fff;border:none;padding:13px 22px;border-radius:14px;font-size:15px;font-weight:900;box-shadow:0 5px 0 #0b4d28;pointer-events:auto;transition:transform .1s}
-#mn-start:active{transform:translateY(3px) scale(.97)}
-#mn-start:disabled{opacity:.4;box-shadow:none;transform:none}
-#mn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:400px;width:100%;margin:0 auto}
-.mn-cell{aspect-ratio:1;border-radius:12px;background:linear-gradient(145deg,#232c52,#171e3c);border:1px solid #35406e;display:flex;align-items:center;justify-content:center;font-size:20px;pointer-events:auto;transition:transform .12s,background .2s;box-shadow:0 3px 0 #10152e}
-.mn-cell:active{transform:scale(.9)}
-.mn-cell.safe{background:linear-gradient(145deg,#1e5c38,#0f3a22);border-color:#27ae60}
-.mn-cell.bomb{background:linear-gradient(145deg,#7a2030,#3d0f18);border-color:#e74c3c;animation:cellShake .4s ease}
-.mn-cell.reveal-mine{background:#3d0f18;border-color:#7a2030}
-#mn-slider{display:flex;align-items:center;gap:10px;width:100%;max-width:400px;margin:2px auto 4px}
-#mn-range{-webkit-appearance:none;appearance:none;flex:1;height:10px;border-radius:8px;background:linear-gradient(90deg,#2f7fd4,#1a2a4d);outline:none;pointer-events:auto}
-#mn-range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#f1c40f;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.6);cursor:pointer}
-#mn-range::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#f1c40f;border:3px solid #fff;cursor:pointer}
-#mn-ms{background:#1a2a4d;border:1px solid #2f4a86;color:#f1c40f;font-weight:900;font-size:15px;border-radius:12px;padding:8px 12px;min-width:74px;text-align:center;flex-shrink:0}
-#mn-ladder{width:100%;text-align:center;color:#9fd4ff;font-size:11px;margin-top:4px}
-.mn-cell.dim{opacity:.45;pointer-events:none}
-@keyframes cellPop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
-@keyframes cellShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
-#mn-status{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
-#mn-info{color:#9fd4ff;font-weight:bold;font-size:13px;flex:1;text-align:center}
-#mn-cash{background:linear-gradient(135deg,#f1c40f,#e8a020);color:#111;border:none;padding:13px 20px;border-radius:14px;font-size:15px;font-weight:900;box-shadow:0 5px 0 #9c6a06;pointer-events:auto;transition:transform .1s}
-#mn-cash:active{transform:translateY(3px) scale(.97)}
-#mn-cash:disabled{opacity:.4;box-shadow:none}
-#mn-hist-wrap{margin-top:8px;width:100%;max-width:400px}
-#mn-hist-title{color:#8a97c0;font-size:12px;font-weight:bold;margin:2px 4px 4px}
-#mn-hist{display:flex;flex-direction:column;gap:4px;max-height:170px;overflow-y:auto;padding:6px 2px;border:1px solid #232c52;border-radius:12px;background:rgba(10,12,26,.6)}
-.mn-hchip{background:#1a2a4d;border:1px solid #2f4a86;color:#2ecc71;font-weight:bold;font-size:12px;padding:5px 10px;border-radius:10px;flex-shrink:0;align-self:flex-start}
-.mn-hchip.lost{color:#ff8a8a}
+#tower-screen{background:radial-gradient(ellipse at 50% 12%,#1d2748 0%,#0a0a0f 62%,#070a10 100%);align-items:stretch;z-index:26}
+#tw-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#tw-fair{background:#2a2140;border:1px solid #5a3a8a;color:#d9b8ff;border-radius:12px;padding:8px 10px;font-weight:bold;font-size:11px;pointer-events:auto;transition:transform .1s}
+#tw-fair:active{transform:scale(.93)}
+#tw-bal{margin-left:auto;background:#242418;border:1px solid #4a4a2a;color:#f1c40f;border-radius:14px;padding:8px 12px;font-weight:bold;font-size:14px}
+#tw-ladder{width:100%;max-width:420px;margin:0 auto 6px;text-align:center;color:#c9b8ff;font-size:11px;background:rgba(20,16,40,.6);border:1px solid #3a2a60;border-radius:12px;padding:7px 8px}
+#tw-ladder b{color:#ffd76a}
+#tw-betline{display:flex;gap:6px;justify-content:center;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+#tw-bet{background:#1a1a20;border:2px solid #3a3a3e;border-radius:12px;color:#fff;font-size:18px;font-weight:900;text-align:center;outline:none;width:110px;padding:8px;pointer-events:auto}
+#tw-bet:focus{border-color:#f1c40f}
+#tw-bet:disabled{opacity:.4}
+.tw-chip{background:#2a2140;border:1px solid #5a3a8a;color:#d9b8ff;font-weight:bold;font-size:13px;padding:8px 12px;border-radius:12px;pointer-events:auto;transition:transform .1s}
+.tw-chip:active{transform:scale(.9)}
+#tw-start{background:linear-gradient(135deg,#8a5cf6,#5a2fd4);color:#fff;border:none;padding:13px 22px;border-radius:14px;font-size:15px;font-weight:900;box-shadow:0 5px 0 #3a1a8a;pointer-events:auto;transition:transform .1s}
+#tw-start:active{transform:translateY(3px) scale(.97)}
+#tw-start:disabled{opacity:.4;box-shadow:none;transform:none}
+#tw-tower{display:flex;flex-direction:column-reverse;gap:5px;max-width:340px;width:100%;margin:0 auto}
+.tw-floor{display:flex;gap:6px;align-items:stretch;opacity:.45;transition:opacity .3s}
+.tw-floor.cur,.tw-floor.passed{opacity:1}
+.tw-fl{width:22px;display:flex;align-items:center;justify-content:center;color:#8a7ab0;font-weight:900;font-size:11px}
+.tw-door{flex:1;aspect-ratio:2.6;border-radius:12px;background:linear-gradient(145deg,#3a2f60,#241d45);border:1px solid #5a4a8a;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:20px;gap:2px;pointer-events:auto;transition:transform .12s,box-shadow .2s;color:#e8ddff}
+.tw-door span{font-size:10px;font-weight:900;color:#ffd76a}
+.tw-floor.cur .tw-door{animation:twGlow 1.8s ease-in-out infinite}
+.tw-door:active{transform:scale(.92)}
+.tw-door.tw-pass{background:linear-gradient(145deg,#1e5c38,#0f3a22);border-color:#27ae60;opacity:1}
+.tw-door.tw-empty{background:linear-gradient(145deg,#5a2030,#2a0f18);border-color:#e74c3c;animation:twShake .4s ease}
+.tw-door.tw-locked{opacity:.35;pointer-events:none}
+.tw-door.tw-demo{opacity:.55}
+@keyframes twGlow{0%,100%{box-shadow:0 0 8px rgba(138,92,246,.3)}50%{box-shadow:0 0 20px rgba(138,92,246,.6)}}
+@keyframes twShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+#tw-status{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+#tw-info{color:#d9b8ff;font-weight:bold;font-size:13px;flex:1;text-align:center}
+#tw-cash{background:linear-gradient(135deg,#f1c40f,#e8a020);color:#111;border:none;padding:13px 20px;border-radius:14px;font-size:15px;font-weight:900;box-shadow:0 5px 0 #9c6a06;pointer-events:auto;transition:transform .1s;white-space:nowrap}
+#tw-cash:active{transform:translateY(3px) scale(.97)}
+#tw-cash:disabled{opacity:.4;box-shadow:none}
+#tw-hist-wrap{margin-top:8px;width:100%;max-width:420px}
+#tw-hist-title{color:#8a97c0;font-size:12px;font-weight:bold;margin:2px 4px 4px}
+#tw-hist{display:flex;flex-wrap:wrap;gap:4px;max-height:140px;overflow-y:auto;padding:6px;border:1px solid #3a2a60;border-radius:12px;background:rgba(10,12,26,.6)}
+.tw-hchip{background:#2a2140;border:1px solid #5a3a8a;color:#2ecc71;font-weight:bold;font-size:12px;padding:5px 10px;border-radius:10px;flex-shrink:0}
+.tw-hchip.lost{color:#ff8a8a}
+.tw-hchip.dim{color:#667;opacity:.7}
 #fair-box{background:#16161d;border:1px solid #2c3760;border-radius:14px;padding:12px;width:100%;max-width:360px;font-size:12px;color:#b8c8ee;word-break:break-all;margin-bottom:8px}
 #fair-box b{color:#f1c40f}
 #wd-input{width:170px;background:#1a1a20;border:2px solid #3a3a3e;border-radius:12px;color:#fff;font-size:24px;font-weight:900;text-align:center;outline:none;padding:10px;pointer-events:auto}
@@ -191,7 +191,7 @@ h1{color:#7fd4ff;font-size:30px;margin:0 0 4px;animation:glowPulse 2.6s ease-in-
 #promo-input:focus{border-color:#ff7ad9}
 .btn-runner{background:linear-gradient(135deg,#4db2ff,#1f5fd0)}
 .btn-crash{background:linear-gradient(135deg,#3ddc84,#128a52)}
-.btn-mines{background:linear-gradient(135deg,#ffb340,#e8720c)}
+.btn-tower{background:linear-gradient(135deg,#8a5cf6,#5a2fd4)}
 .btn{position:relative}
 .btn::after{content:'';position:absolute;top:2px;left:3px;right:3px;height:38%;border-radius:12px 12px 40% 40%;background:rgba(255,255,255,.16);pointer-events:none}
 .ava{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:20px;position:relative;flex-shrink:0;background:#16161d;vertical-align:middle}
@@ -271,11 +271,11 @@ h1{color:#7fd4ff;font-size:30px;margin:0 0 4px;animation:glowPulse 2.6s ease-in-
 
 <div id="menu">
   <h1>🐻 Mishka</h1>
-  <div class="tagline">Раннер 3D · краш · мины · арена · v35</div>
+  <div class="tagline">Раннер 3D · краш · башня · арена · v36</div>
   <div class="rec-line" id="rec-line">Рекорд забега: 0</div>
   <button class="btn btn-runner" onclick="startRunner()">🏂 Раннер — 3D зимние трассы</button>
   <button class="btn btn-crash" onclick="openCrash()">🚀 Краш</button>
-  <button class="btn btn-mines" onclick="openMines()">💣 Мины</button>
+  <button class="btn btn-tower" onclick="openTower()">🏰 Башня</button>
   <button class="btn btn-arena" onclick="openArena()">🏟 Арена</button>
   <div class="btn-row">
     <button class="btn btn-dark2" onclick="renderAvatars()">✨ Аватарки</button>
@@ -442,25 +442,25 @@ h1{color:#7fd4ff;font-size:30px;margin:0 0 4px;animation:glowPulse 2.6s ease-in-
   <div id="lb-container" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
 </div>
 
-<div id="mines-screen" class="modal">
-  <button class="close-modal" onclick="exitMines()">✕</button>
-  <div id="mn-top">
-    <button id="mn-fair" onclick="openFair()">🔍 Проверка честности</button>
-    <div id="mn-bal">⭐ <span id="mn-stars">0</span></div>
+<div id="tower-screen" class="modal">
+  <button class="close-modal" onclick="exitTower()">✕</button>
+  <div id="tw-top">
+    <button id="tw-fair" onclick="openFair()">🔍 Проверка честности</button>
+    <div id="tw-bal">⭐ <span id="tw-stars">0</span></div>
   </div>
-  <div id="mn-setup"></div>
-  <div id="mn-betline">
-    <input id="mn-bet" inputmode="numeric" value="10">
-    <button class="mn-mchip" onclick="mnSetBet(10)">10</button>
-    <button class="mn-mchip" onclick="mnAddBet(100)">+100</button>
-    <button class="mn-mchip" onclick="mnAddBet(500)">+500</button>
-    <button id="mn-start" onclick="mnStart()">Играть 🎄</button>
+  <div id="tw-ladder"></div>
+  <div id="tw-betline">
+    <input id="tw-bet" inputmode="numeric" value="10">
+    <button class="tw-chip" onclick="twSetBet(10)">10</button>
+    <button class="tw-chip" onclick="twAddBet(100)">+100</button>
+    <button class="tw-chip" onclick="twAddBet(500)">+500</button>
+    <button id="tw-start" onclick="twStart()">Играть 🎄</button>
   </div>
-  <div id="mn-grid"></div>
-  <div id="mn-status"><div id="mn-info">Выбери мины и сумму</div><button id="mn-cash" onclick="mnCashout()" disabled style="display:none">Забрать</button></div>
-  <div id="mn-hist-wrap">
-    <div id="mn-hist-title">📜 История раундов</div>
-    <div id="mn-hist"></div>
+  <div id="tw-tower"></div>
+  <div id="tw-status"><div id="tw-info">Сделай ставку и выбери дверь на 1-м этаже</div><button id="tw-cash" onclick="twCashout()" disabled style="display:none">Забрать</button></div>
+  <div id="tw-hist-wrap">
+    <div id="tw-hist-title">📜 История раундов</div>
+    <div id="tw-hist"></div>
   </div>
 </div>
 
@@ -474,7 +474,7 @@ h1{color:#7fd4ff;font-size:30px;margin:0 0 4px;animation:glowPulse 2.6s ease-in-
 <div id="avatars" class="modal">
   <button class="close-modal" onclick="closeModal('avatars')">✕</button>
   <div class="modal-header" style="color:#f1c40f">✨ Аватарки</div>
-  <div class="modal-sub">Выбранная аватарка живёт и видна всем: в краше, минах, арене и Лидерах.</div>
+  <div class="modal-sub">Выбранная аватарка живёт и видна всем: в краше, башне, арене и Лидерах.</div>
   <div id="av-container" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
 </div>
 
@@ -574,7 +574,7 @@ const MUSIC_CFG={
 menu:{step:260,chords:[[659,784,1046],[587,740,988],[523,659,880],[587,740,988]],lead:'triangle',lv:.05,ld:.5,kick:false},
 runner:{step:150,chords:[[659,659,784],[659,659,784],[659,784,1046],[587,740,988]],lead:'triangle',lv:.05,ld:.26,kick:true},
 crash:{step:170,chords:[[440,523,659],[494,587,740],[440,523,659],[392,494,587]],lead:'triangle',lv:.05,ld:.22,kick:true},
-mines:{step:280,chords:[[523,659,784],[440,523,659],[494,587,740],[523,659,784]],lead:'sine',lv:.04,ld:.4,kick:false},
+tower:{step:300,chords:[[392,494,587],[440,523,659],[494,587,740],[587,698,880]],lead:'sine',lv:.04,ld:.45,kick:false},
 arena:{step:160,chords:[[440,523,659],[523,587,740],[440,523,659],[392,494,587]],lead:'triangle',lv:.05,ld:.24,kick:true}};
 const sound={on:true},music={mode:null,timer:null,step:0};
 function musicTick(){try{const c=getAudio();if(!c||!sound.on||!music.mode)return;
@@ -780,7 +780,7 @@ $('stats').style.display='flex'}
 // ===== ПРИГЛАЩЕНИЕ =====
 function inviteFriend(){sfx('click');
 const link='https://t.me/'+BOT_USERNAME+'?start='+myUid();
-const txt='Заходи в Мишку 🐻 — краш, мины, арена!';
+const txt='Заходи в Мишку 🐻 — краш, башня, арена!';
 try{tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(txt))}
 catch(e){toast('Ссылка: '+link)}}
 
@@ -1690,239 +1690,129 @@ for(let x=0;x<=W;x+=70)ctx.lineTo(x,H*.8-Math.sin(x*.008+mT*.002)*26);
 ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
 ctx.fillStyle='#16213a';ctx.fillRect(0,H-26,W,26)}
 
-// ===== МИНЫ 3×3 / 5×5 / 7×7, ставки 1–500 ⭐ =====
-let isMines=false;
-let mnMines=3;
-let mnGame=null;
-let mnLock=false;
-let mnCells=25;
-let mnGrid=5;
-const MN_MIN_BET=1,MN_MAX_BET=500;
-const MN_GRIDS={3:{cells:9,min:1,max:8},5:{cells:25,min:3,max:24},7:{cells:49,min:5,max:48}};
-const MN_EDGE=0.05,MN_MAX_X=50,MN_CAPS={9:8,25:20,49:50};
-
-function mnMult(mines,picks,cells){
-cells=cells||25;
-if(picks<=0)return 1;
-var safe=cells-mines;
-if(safe<=0)return 0;
-var k=Math.min(picks,safe);
-var r=1;
-for(var i=1;i<=k;i++)r=r*(cells+1-i)/(safe+1-i);
-return Math.floor(Math.min((1-MN_EDGE)*r,MN_CAPS[cells]||MN_MAX_X)*10000)/10000}
-
-async function sha256hex(s){const b=new TextEncoder().encode(s);
-const h=await crypto.subtle.digest('SHA-256',b);
-return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-
-function mnRestore(g){if(!g)return;
-mnCells=g.cells||25;mnGrid=mnCells===9?3:(mnCells===49?7:5);
-const gd=MN_GRIDS[mnGrid]||MN_GRIDS[5];
-mnMines=Math.max(gd.min,Math.min(g.mines||gd.min,gd.max));
-mnGame={id:g.id,mines:mnMines,bet:g.bet,cells:mnCells,picked:g.picked||[],mult:mnMult(mnMines,(g.picked||[]).length,mnCells),hash:g.hash,seed:null};
-renderMinesActive()}
-
-function openMines(){sfx('click');
-$('menu').style.display='none';$('mines-screen').style.display='flex';
-isMines=true;setMusic('mines');updateHUD();
-renderMinesSetup();renderMinesHist();
-if(mnGame){renderMinesActive();return}
-renderMinesIdle();
-apiPost('/api/mines/state',{initData:tg.initData||''}).then(r=>{
-if(mnGame)return;
-if(r&&r.ok&&r.game){mnRestore(r.game);toast('↩️ Вернул твой незавершённый раунд')}})}
-function exitMines(){isMines=false;
-$('mines-screen').style.display='none';$('menu').style.display='flex';
-setMusic('menu');updateHUD();syncToServer()}
-
-function renderMinesSetup(){const c=$('mn-setup');if(!c)return;
-const gdef=MN_GRIDS[mnGrid]||MN_GRIDS[5];
-const safe=gdef.cells-mnMines;
-const shown=Math.min(3,safe);
-const ladder=[];
-for(let i=1;i<=shown;i++)ladder.push(`${i}-я клетка x${mnMult(mnMines,i,gdef.cells).toFixed(2)}`);
-if(safe>shown)ladder.push(`максимум x${mnMult(mnMines,safe,gdef.cells).toFixed(2)}`);
-const gbtns=[3,5,7].map(s=>`<button class="mn-mchip${s===mnGrid?' on':''}" onclick="mnSetGrid(${s})">${s}×${s}</button>`).join('');
-c.innerHTML=gbtns+
-`<div id="mn-slider"><input id="mn-range" type="range" min="${gdef.min}" max="${gdef.max}" step="1" value="${mnMines}" oninput="mnSetMines(this.value)"><div id="mn-ms">${mnMines} 💣</div></div>
-<div id="mn-ladder">При ${mnMines} мин: ${ladder.join(' · ')}</div>`}
-function mnSetGrid(s){if(mnGame||mnLock){return}
-mnGrid=s;mnCells=MN_GRIDS[s].cells;
-const gd=MN_GRIDS[s];mnMines=Math.max(gd.min,Math.min(mnMines,gd.max));
-sfx('click');haptic('light');renderMinesSetup();renderMinesIdle()}
-function mnSetMines(n){if(mnGame||mnLock){return}
-mnMines=Math.max(1,parseInt(n,10)||1);
-const ms=$('mn-ms');if(ms)ms.innerText=mnMines+' 💣';
-const gd=MN_GRIDS[mnGrid]||MN_GRIDS[5];
-const safe=gd.cells-mnMines;const shown=Math.min(3,safe);const lad=[];
-for(let i=1;i<=shown;i++)lad.push(`${i}-я клетка x${mnMult(mnMines,i,gd.cells).toFixed(2)}`);
-if(safe>shown)lad.push(`максимум x${mnMult(mnMines,safe,gd.cells).toFixed(2)}`);
-const ld=$('mn-ladder');if(ld)ld.innerText=`При ${mnMines} мин: ${lad.join(' · ')}`}
-
-function renderMinesIdle(){const g=$('mn-grid');if(!g)return;
-g.innerHTML='';g.style.gridTemplateColumns='repeat('+Math.round(Math.sqrt(mnCells))+',1fr)';
-for(let i=0;i<mnCells;i++){const d=document.createElement('div');
-d.className='mn-cell';d.style.opacity='.3';d.textContent='❄️';g.appendChild(d)}
-$('mn-info').innerText='Выбери мины и сумму';
-$('mn-cash').style.display='none';
-const bi=$('mn-bet');if(bi)bi.disabled=false;
-const st=$('mn-start');if(st){st.disabled=false;st.innerText='Играть 🎄'}}
-
-function renderMinesActive(){const g=$('mn-grid');if(!g)return;
-g.innerHTML='';g.style.gridTemplateColumns='repeat('+Math.round(Math.sqrt(mnCells))+',1fr)';
-for(let i=0;i<mnCells;i++){const d=document.createElement('div');
-const idx=mnGame.picked.indexOf(i);
-if(idx>=0){d.className='mn-cell safe';d.textContent='🐻';
-if(idx===mnGame.picked.length-1)d.style.animation='cellPop .3s ease'}
-else{d.className='mn-cell';d.textContent='❄️';d.setAttribute('onclick',`mnPick(${i})`)}
-g.appendChild(d)}
-const k=mnGame.picked.length;
-const safe=(mnGame.cells||25)-mnGame.mines;
-const m=k>0?mnGame.mult:mnMult(mnGame.mines,1,mnGame.cells||25);
-const nx=mnMult(mnGame.mines,Math.min(k+1,safe),mnGame.cells||25);
-if(k===0)$('mn-info').innerText=`1-я клетка: x${nx.toFixed(2)} → забрать ${Math.floor(mnGame.bet*nx)} ⭐ · осталось ${safe} клеток`;
-else if(nx<=m)$('mn-info').innerText=`🏆 Потолок x${m.toFixed(2)} (${Math.floor(mnGame.bet*m)} ⭐) — забирай, дальше риска нет смысла`;
-else $('mn-info').innerText=`Сейчас x${m.toFixed(2)} (${Math.floor(mnGame.bet*m)} ⭐) · след. клетка x${nx.toFixed(2)} · осталось ${safe-k}`;
-const cb=$('mn-cash');
-if(k>0){cb.style.display='block';cb.disabled=false;
-cb.innerText=`Забрать ${Math.floor(mnGame.bet*m)} ⭐`}
-else{cb.style.display='block';cb.disabled=true}
-const bi=$('mn-bet');if(bi)bi.disabled=true;
-const st=$('mn-start');if(st){st.disabled=true;st.innerText='Раунд идёт…'}}
-
-function renderMinesHist(){const h=$('mn-hist');if(!h)return;
-if(!Array.isArray(state.mnHist))state.mnHist=[];
-if(!state.mnHist.length){h.innerHTML='<div style="color:#55607a;font-size:12px;text-align:center;padding:4px">История пуста — сыграй первый раунд</div>';return}
-h.innerHTML=state.mnHist.map(x=>`<span class="mn-hchip${x.ok?'':' lost'}">${x.ok?'✓':'💥'} x${Number(x.m).toFixed(2)} · ${x.n}</span>`).join('');
-h.scrollTop=h.scrollHeight}
-
-function mnPush(ok,m,n){if(!Array.isArray(state.mnHist))state.mnHist=[];
-state.mnHist.push({ok:ok,m:m,n:n});
-if(state.mnHist.length>50)state.mnHist=state.mnHist.slice(-50);
-saveState();renderMinesHist()}
-
-async function mnStart(){if(mnGame||mnLock)return;
-let bet=parseInt($('mn-bet').value,10);
-if(isNaN(bet)||bet<MN_MIN_BET||bet>MN_MAX_BET){toast(`Ставка от ${MN_MIN_BET} до ${MN_MAX_BET} звёзд`,true);haptic('heavy');return}
-if(bet>state.stars){toast('Не хватает звёзд',true);haptic('heavy');return}
-$('mn-info').innerText='Открываю раунд…';
-let r=await apiPost('/api/mines/start',{initData:tg.initData||'',mines:mnMines,bet:bet,grid:mnGrid});
-if(r&&r.error==='busy'){
-const s=await apiPost('/api/mines/state',{initData:tg.initData||''});
-if(s&&s.ok&&s.game){mnRestore(s.game);return}
-r=await apiPost('/api/mines/start',{initData:tg.initData||'',mines:mnMines,bet:bet,grid:mnGrid})}
-if(r&&r.ok&&r.game){const ns=(r.stars!=null)?r.stars:r.wallet;if(ns!=null)state.stars=ns;saveState();
-mnGame={id:r.game.id,mines:r.game.mines,bet:bet,cells:r.game.cells||mnCells,picked:[],mult:1,hash:r.game.hash,seed:null};
-renderMinesActive();sfx('go');haptic('light')}
+// ===== БАШНЯ · 8 этажей · 3 двери · ставки 1–500 ⭐ =====
+const TOWER_BET_MIN=1,TOWER_BET_MAX=500;
+const TOWER_MULTS=[1.28,1.91,2.87,4.30,6.46,9.68,14.52,21.78];
+let isTower=false;
+let twGame=null;
+let twLock=false;
+let twFairLast=null;
+function twMoney(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+function openTower(){sfx('click');
+$('menu').style.display='none';$('tower-screen').style.display='flex';
+isTower=true;setMusic('tower');updateHUD();
+renderTowerIdle();renderTowerHist();
+apiPost('/api/tower/state',{initData:tg.initData||''}).then(r=>{
+  if(r&&r.ok&&r.game){twGame={bet:r.game.bet,floor:r.game.floor,hash:r.game.hash};renderTowerActive()}
+}).catch(()=>{})}
+function exitTower(){isTower=false;
+$('tower-screen').style.display='none';$('menu').style.display='flex'}
+function renderTowerIdle(){const g=$('tw-tower');if(g){
+let h='<div class="tw-floor cur" data-floor="1"><div class="tw-fl">1</div>';
+for(let d=0;d<3;d++)h+='<button class="tw-door tw-demo" onclick="toast(\'Сначала сделай ставку 🎄\',true)">🚪</button>';
+h+='</div>';
+for(let i=2;i<=8;i++)h+=`<div class="tw-floor" data-floor="${i}"><div class="tw-fl">${i}</div><div class="tw-door tw-locked">🔒</div><div class="tw-door tw-locked">🔒</div><div class="tw-door tw-locked">🔒</div></div>`;
+g.innerHTML=h}
+const ld=$('tw-ladder');if(ld)ld.innerHTML='<b>Подъём:</b> x1.28 · x1.91 · x2.87 · x4.30 · x6.46 · x9.68 · x14.52 · <b>вершина x21.78</b>';
+const info=$('tw-info');if(info)info.innerText='Сделай ставку и выбери дверь на 1-м этаже';
+const cw=$('tw-cash');if(cw){cw.disabled=true;cw.style.display='none'}}
+function renderTowerActive(){const g=$('tw-tower');if(!g||!twGame)return;
+let h='';
+for(let i=1;i<=8;i++){
+  const passed=i<=twGame.floor,cur=i===twGame.floor+1;
+  h+=`<div class="tw-floor${passed?' passed':''}${cur?' cur':''}" data-floor="${i}"><div class="tw-fl">${i}</div>`;
+  if(passed)h+=`<div class="tw-door tw-pass">✅<span>x${TOWER_MULTS[i-1].toFixed(2)}</span></div>`;
+  else if(cur){for(let d=0;d<3;d++)h+=`<button class="tw-door" onclick="twPick(${d})">🚪</button>`}
+  else h+='<div class="tw-door tw-locked">🔒</div><div class="tw-door tw-locked">🔒</div><div class="tw-door tw-locked">🔒</div>';
+  h+='</div>'}
+g.innerHTML=h;
+const mult=twGame.floor>0?TOWER_MULTS[twGame.floor-1]:0;
+const cw=$('tw-cash');
+if(cw){if(twGame.floor>0){cw.disabled=false;cw.style.display='';cw.innerText=`Забрать ${Math.floor(twGame.bet*mult)} ⭐`}else{cw.disabled=true;cw.style.display='none'}}
+const info=$('tw-info');if(info)info.innerText=twGame.floor>0?`Этаж ${twGame.floor}/8 пройден · след. x${TOWER_MULTS[twGame.floor].toFixed(2)}`:'Выбери дверь на 1-м этаже'}
+function renderTowerHist(){const h=$('tw-hist');if(!h)return;
+const arr=state.twHist||[];
+if(!arr.length){h.innerHTML='<div class="tw-hchip dim">Пока пусто — поднимись по башне 🏰</div>';return}
+h.innerHTML=arr.slice(0,12).map(x=>x.ok?`<div class="tw-hchip">🏰 x${Number(x.mult).toFixed(2)} · +${x.win}</div>`:`<div class="tw-hchip lost">💥 −${x.bet}</div>`).join('')}
+async function twStart(){if(twGame||twLock)return;
+const bet=parseInt($('tw-bet').value,10)||0;
+if(bet<TOWER_BET_MIN||bet>TOWER_BET_MAX){toast(`Ставка от ${TOWER_BET_MIN} до ${TOWER_BET_MAX} ⭐`,true);return}
+twLock=true;
+const info=$('tw-info');if(info)info.innerText='Открываю раунд...';
+const bi=$('tw-bet');if(bi)bi.disabled=true;
+const st=$('tw-start');if(st)st.disabled=true;
+try{
+let r=await apiPost('/api/tower/start',{initData:tg.initData||'',bet:bet});
+if(r&&r.error==='busy'){const s=await apiPost('/api/tower/state',{initData:tg.initData||''});
+ if(s&&s.ok&&s.game){twGame={bet:s.game.bet,floor:s.game.floor,hash:s.game.hash};renderTowerActive();twLock=false;if(bi)bi.disabled=false;if(st){st.disabled=false;st.innerText='Играть 🎄'}sfx('go');return}
+ r=await apiPost('/api/tower/start',{initData:tg.initData||'',bet:bet})}
+if(r&&r.ok){twGame={bet:bet,floor:0,hash:r.game.hash};
+ if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars)}
+ renderTowerActive();sfx('go');haptic('light')}
+else{toast({stars:'Не хватает звёзд',range:'Неверная ставка',busy:'Раунд уже идёт'}[(r&&r.error)]||'Сервер недоступен',true)}
+}catch(e){console.error(e);toast('Сервер недоступен',true)}
+twLock=false;
+if(bi)bi.disabled=false;if(st){st.disabled=false;st.innerText='Играть 🎄'}}
+async function twPick(door){if(!twGame||twLock)return;twLock=true;
+const info=$('tw-info');if(info)info.innerText='Открываю дверь...';
+try{
+const r=await apiPost('/api/tower/pick',{initData:tg.initData||'',door:door});
+if(!(r&&r.ok)){toast('Сервер недоступен',true);haptic('heavy');twLock=false;if(info)info.innerText='Сервер недоступен';return}
+if(r.boom){const tb=twGame.bet,tf=r.floor;
+twFairLast={hash:r.hash,seed:r.seed,floor:tf,bet:tb};
+const row=document.querySelector(`#tw-tower .tw-floor[data-floor="${tf+1}"]`);
+if(row){const ds=row.querySelectorAll('.tw-door');ds.forEach((el,idx)=>{if(idx===r.empty){el.classList.add('tw-empty');el.textContent='🕳'}else{el.classList.add('tw-locked')}})}
+sfx('boom');haptic('heavy');
+if(info)info.innerText=`🚪 Пустая дверь на ${tf+1}-м этаже! Раунд проигран`;
+state.twHist=state.twHist||[];state.twHist.unshift({ok:false,bet:tb});
+if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
+twGame=null;const cw=$('tw-cash');if(cw){cw.disabled=true;cw.style.display='none'}
+setTimeout(renderTowerIdle,1600);return}
+if(r.top){const tb=twGame.bet;twGame=null;
+twFairLast={hash:r.hash,seed:r.seed,floor:8,bet:tb};
+state.twHist=state.twHist||[];state.twHist.unshift({ok:true,mult:r.mult,win:r.win});
+if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
+if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars)}
+if(info)info.innerText=`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`;
+confetti(80);sfx('cash');haptic('success');
+const cw=$('tw-cash');if(cw){cw.disabled=true;cw.style.display='none'}
+setTimeout(renderTowerIdle,2500);return}
+twGame.floor=r.floor;
+if(info)info.innerText=`✅ Этаж ${r.floor} пройден · x${Number(r.mult).toFixed(2)}`;
+setTimeout(()=>{renderTowerActive();twLock=false},380)
+}catch(e){console.error(e);toast('Сервер недоступен',true);twLock=false}}
+async function twCashout(){if(!twGame||twLock)return;twLock=true;
+const g2=twGame;
+const info=$('tw-info');
+try{
+const r=await apiPost('/api/tower/cashout',{initData:tg.initData||''});
+if(r&&r.ok){twFairLast={hash:r.hash,seed:r.seed,floor:g2.floor,bet:g2.bet};
+twGame=null;
+if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars)}
+if(info)info.innerText=`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`;
+toast(`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`);sfx('cash');haptic('success');confetti(50);
+renderTowerIdle();updateHUD()}
 else{const er=r&&r.error;
-if(er==='stars'){$('mn-info').innerText='Не хватает звёзд (сервер)';toast('Не хватает звёзд',true)}
-else{$('mn-info').innerText='Сервер недоступен — попробуй ещё раз';
-toast('Сервер недоступен',true);haptic('heavy')}}}
-
-function mnPick(i){if(!mnGame||mnLock)return;
-if(mnGame.picked.includes(i))return;
-mnLock=true;
-const cells=$('mn-grid').children;
-const cell=cells[i];
-if(cell){cell.classList.add('safe');cell.style.opacity='.55'}
-haptic('light');
-apiPost('/api/mines/pick',{initData:tg.initData||'',gameId:mnGame.id,cell:i}).then(r=>{
-mnLock=false;
-if(!mnGame)return;
-if(r&&r.ok&&!r.boom){
-if(r.win){sfx('win');haptic('success');
-const ns=(r.stars!=null)?r.stars:r.wallet;if(ns!=null)state.stars=ns;saveState();
-mnGame.picked.push(i);mnGame.mult=r.mult;
-mnPush(true,r.mult,'+'+r.win);
-const cs=$('mn-grid').children;
-for(let j=0;j<cs.length;j++){const d=cs[j];
-d.removeAttribute('onclick');
-if(r.mines&&r.mines.indexOf(j)>=0){d.className='mn-cell reveal-mine';d.textContent='💣'}
-else if(mnGame.picked.indexOf(j)<0){d.className='mn-cell dim'}}
-mnFairLast={hash:r.hash,seed:r.seed,mines:mnGame.mines,bet:mnGame.bet};
-mnGame=null;
-$('mn-info').innerText=`🏆 Полное вскрытие x${r.mult.toFixed(2)} → +${r.win} ⭐`;
-$('mn-cash').style.display='none';
-const bi=$('mn-bet');if(bi)bi.disabled=false;
-const st=$('mn-start');if(st){st.disabled=false;st.innerText='Играть 🎄'}
-renderMinesHist();updateHUD();return}
-mnGame.picked.push(i);
-mnGame.mult=(r.mult!=null)?r.mult:mnMult(mnGame.mines,mnGame.picked.length,mnGame.cells||25);
-sfx('cellok');
-renderMinesActive()}
-else if(r&&r.ok&&r.boom){
-mnBoomReveal(r,i)}
-else{
-if(cell){cell.classList.remove('safe');cell.style.opacity=''}
-const er=r&&r.error;
-if(er==='nogame'){mnGame=null;renderMinesIdle();return}
-}})}
-
-function mnBoomReveal(r,hi){
-mnLock=true;
-const ml=(r&&r.mines)||[];
-const cells=$('mn-grid').children;
-for(let j=0;j<cells.length;j++){const d=cells[j];
-d.removeAttribute('onclick');
-if(j===hi){d.className='mn-cell bomb';d.textContent='💣'}
-else if(ml.indexOf(j)>=0){d.className='mn-cell reveal-mine';d.textContent='💣';d.style.animation='cellPop .25s ease'}
-else if(mnGame&&mnGame.picked.indexOf(j)>=0){d.className='mn-cell safe';d.textContent='🐻'}
-else{d.className='mn-cell';d.textContent='❄️';d.style.opacity='.3'}}
-sfx('cellboom');haptic('heavy');
-if(mnGame)mnPush(false,mnGame.mult,'-'+mnGame.bet);
-mnFairLast={hash:(r&&r.hash)||(mnGame&&mnGame.hash)||'',seed:r&&r.seed,mines:r&&r.minesN!=null?r.minesN:(mnGame&&mnGame.mines),bet:mnGame?mnGame.bet:0};
-mnGame=null;
-$('mn-info').innerText='💥 Мина! Раунд проигран';
-$('mn-cash').style.display='none';
-const st=$('mn-start');if(st){st.disabled=true;st.innerText='Вскрываем…'}
-setTimeout(()=>{
-mnLock=false;
-const st2=$('mn-start');if(st2){st2.disabled=false;st2.innerText='Играть 🎄'}
-renderMinesIdle()},1600)}
-
-async function mnCashout(){if(!mnGame||mnGame.picked.length===0)return;
-const g2=mnGame;
-const r=await apiPost('/api/mines/cashout',{initData:tg.initData||'',gameId:g2.id});
-if(r&&r.ok){
-sfx('win');haptic('success');
-const ns=(r.stars!=null)?r.stars:r.wallet;if(ns!=null)state.stars=ns;saveState();
-const m=r.mult||g2.mult;
-mnPush(true,m,'+'+r.win);
-const cells=$('mn-grid').children;
-for(let j=0;j<cells.length;j++){const d=cells[j];
-d.removeAttribute('onclick');
-if(r.mines&&r.mines.indexOf(j)>=0){d.className='mn-cell reveal-mine';d.textContent='💣'}
-else if(g2.picked.indexOf(j)<0){d.className='mn-cell dim'}}
-mnFairLast={hash:r.hash,seed:r.seed,mines:g2.mines,bet:g2.bet};
-mnGame=null;
-$('mn-info').innerText=`🎉 Забрал x${m.toFixed(2)} → +${r.win} ⭐`;
-$('mn-cash').style.display='none';
-const bi=$('mn-bet');if(bi)bi.disabled=false;
-const st=$('mn-start');if(st){st.disabled=false;st.innerText='Играть 🎄'}
-renderMinesHist();updateHUD()}
-else{const er=r&&r.error;
-if(er==='nogame'){const s=await apiPost('/api/mines/state',{initData:tg.initData||''});
-if(!(s&&s.ok&&s.game)){mnGame=null;renderMinesIdle()}}
-else toast('Не удалось забрать — сервер недоступен',true);haptic('heavy')}}
-
-let mnFairLast=null;
+if(er==='nogame'){const s=await apiPost('/api/tower/state',{initData:tg.initData||''});
+ if(!(s&&s.ok&&s.game)){twGame=null;renderTowerIdle()}}
+else{toast('Не удалось забрать — сервер недоступен',true);haptic('heavy')}}
+}catch(e){toast('Сервер недоступен',true)}
+twLock=false}
+function twSetBet(n){if(twGame||twLock){return}
+$('tw-bet').value=n;sfx('click')}
+function twAddBet(n){if(twGame||twLock){return}
+let v=parseInt($('tw-bet').value,10)||0;v=Math.min(TOWER_BET_MAX,v+n);$('tw-bet').value=v;sfx('click')}
 async function openFair(){sfx('click');
 const b=$('fair-box');
-if(!mnGame&&!mnFairLast){b.innerHTML='<div style="color:#8899bb">Пока нет раундов. Начни игру — хэш появится здесь до первого вскрытия.</div>';$('fair').style.display='flex';return}
+if(!twGame&&!twFairLast){b.innerHTML='<div style="color:#8899bb">Пока нет раундов. Начни игру — хэш появится здесь до первого подъёма.</div>';$('fair').style.display='flex';return}
 let html='';
-const g=mnGame||mnFairLast;
-if(g){html+=`<div><b>Мин:</b> ${g.mines} · <b>Ставка:</b> ${g.bet} ⭐<br><b>Хэш (был известен до вскрытия):</b><br>${g.hash}<br>`;
-if(g.seed){const calc=await sha256hex(g.seed);
-const ok=calc===g.hash;
-html+=`<br><b>Сид (раскрыт после раунда):</b><br>${g.seed}<br><br>Проверка: SHA-256(сид) = ${calc}<br>${ok?'<span style="color:#2ecc71">✅ Совпало — мины честные</span>':'<span style="color:#e74c3c">❌ Не совпало</span>'}`}
+const g=twGame||twFairLast;
+if(g){html+=`<div><b>Этаж:</b> ${g.floor} · <b>Ставка:</b> ${g.bet} ⭐<br><b>Хэш (был известен до подъёма):</b><br>${g.hash}<br>`;
+if(g.seed){const calc=await sha256hex(g.seed);const ok=calc===g.hash;
+html+=`<br><b>Сид (раскрыт после раунда):</b><br>${g.seed}<br><br>Проверка: SHA-256(сид) = ${calc}<br>${ok?'<span style="color:#2ecc71">✅ Совпало — башня честная</span>':'<span style="color:#e74c3c">❌ Несовпадение</span>'}`}
 else html+='<br>Сид раскроется, когда раунд закончится.';
 html+='</div>'}
 b.innerHTML=html;$('fair').style.display='flex'}
-
-function mnSetBet(n){if(mnGame||mnLock){return}
-$('mn-bet').value=n;sfx('click')}
-function mnAddBet(n){if(mnGame||mnLock){return}
-let v=parseInt($('mn-bet').value,10)||0;v=Math.min(MN_MAX_BET,v+n);$('mn-bet').value=v;sfx('click')}
 
 // ===== ОПРОС АРЕНЫ из главного цикла =====
 function arenaTick(){if(!isArena)return;
@@ -1985,7 +1875,6 @@ function boomAt(x,y){var bn=Date.now();if(bn-boomLast<1200)return;boomLast=bn;va
 var confLast=0;
 function maybeConfetti(t){
   if(screenOpen("#crash-screen"))return;
-  if(screenOpen("#mines-screen"))return;
   if(!/\+\d+/.test(t||""))return;
   var cn=Date.now();if(cn-confLast<4000)return;confLast=cn;confetti(40)}
 var toast=q("#toast");
@@ -2105,15 +1994,15 @@ function addH(mode,delta,extra){
   try{localStorage.setItem(HKEY,JSON.stringify(h))}catch(e){}
   renderHist();
 }
-var pend={crash:0,mines:0,arena:0};
-function clearPend(){pend.crash=0;pend.mines=0;pend.arena=0}
+var pend={crash:0,tower:0,arena:0};
+function clearPend(){pend.crash=0;pend.tower=0;pend.arena=0}
 
 /* сохранить ставку при подтверждении + запомнить для «повтора» */
 document.addEventListener("click",function(e){
   var b=e.target&&e.target.closest?e.target.closest("button"):null;if(!b)return;
   var id=b.id||"",v=0;
   if(id==="bet-submit"){v=parseInt((q("#bet-input")||{}).value,10);if(v>0){pend.crash=v;try{localStorage.setItem("mRepCrash",String(v))}catch(x){}}}
-  else if(id==="mn-start"){v=parseInt((q("#mn-bet")||{}).value,10);if(v>0){pend.mines=v;try{localStorage.setItem("mRepMines",String(v))}catch(x){}}}
+  else if(id==="tw-start"){v=parseInt((q("#tw-bet")||{}).value,10);if(v>0){pend.tower=v;try{localStorage.setItem("mRepTower",String(v))}catch(x){}}}
   else if(id==="ar-action"){v=parseInt((q("#ar-stake")||{}).value,10);if(v>0){pend.arena=v;try{localStorage.setItem("mRepArena",String(v))}catch(x){}}}
 },true);
 
@@ -2132,17 +2021,17 @@ if(toast){new MutationObserver(function(){
   else if(t.indexOf("Раунд полон")>=0||t.indexOf("Раунд уже идёт")>=0)pend.arena=0;
 }).observe(toast,{attributes:true,attributeFilter:["style","class"]})}
 
-/* мины */
-var mnI=q("#mn-info");
-if(mnI){var mnLast="";new MutationObserver(function(){
-  var t=mnI.textContent||"";
-  if(t===mnLast)return;mnLast=t;
+/* башня */
+var twI=q("#tw-info");
+if(twI){var twLast="";new MutationObserver(function(){
+  var t=twI.textContent||"";
+  if(t===twLast)return;twLast=t;
   var m;
-  if(t.indexOf("Открываю раунд")===0){var v=parseInt((q("#mn-bet")||{}).value,10);if(v>0)pend.mines=v}
-  else if(t.indexOf("🎉 Забрал")===0){m=t.match(/\+(\d+)/);if(m)addH("💣 Мины",parseInt(m[1],10),(t.match(/x[\d.]+/)||[""])[0]);pend.mines=0}
-  else if(t.indexOf("💥 Мина")===0){if(pend.mines>0)addH("💣 Мины",-pend.mines,"");pend.mines=0}
-  else if(t.indexOf("Сервер недоступен")>=0)pend.mines=0;
-}).observe(mnI,{childList:true,characterData:true,subtree:true})}
+  if(t.indexOf("Открываю")===0){var v=parseInt((q("#tw-bet")||{}).value,10);if(v>0)pend.tower=v}
+  else if(t.indexOf("🎉 Забрал")===0){m=t.match(/\+(\d+)/);if(m)addH("🏰 Башня",parseInt(m[1],10),(t.match(/x[\d.]+/)||[""])[0]);pend.tower=0}
+  else if(t.indexOf("Пустая дверь")>=0){if(pend.tower>0)addH("🏰 Башня",-pend.tower,"");pend.tower=0}
+  else if(t.indexOf("Сервер недоступен")>=0)pend.tower=0;
+}).observe(twI,{childList:true,characterData:true,subtree:true})}
 
 /* арена */
 var arRes=q("#ar-res"),arR=q("#ar-res-role"),arW=q("#ar-res-win");
@@ -2180,7 +2069,7 @@ function addRep(afterSel,inputSel,key){
   });
   after.insertAdjacentElement("afterend",b);
 }
-function wireRep(){addRep("#bet-amount","#bet-input","mRepCrash");addRep("#mn-betline","#mn-bet","mRepMines");addRep("#ar-chips","#ar-stake","mRepArena")}
+function wireRep(){addRep("#bet-amount","#bet-input","mRepCrash");addRep("#tw-betline","#tw-bet","mRepTower");addRep("#ar-chips","#ar-stake","mRepArena")}
 wireRep();setInterval(wireRep,2000);
 
 /* ===== 4. МОДАЛКИ ===== */
@@ -2204,7 +2093,7 @@ function esc(s){return String(s).replace(/[<>&]/g,function(c){return{"<":"&lt;",
 function renderHist(){
   var box=q("#m-hlist");if(!box)return;
   var h=hist();
-  if(!h.length){box.innerHTML='<p class="m-note">Пока пусто — сыграй в краш, мины или арену.</p>';return}
+  if(!h.length){box.innerHTML='<p class="m-note">Пока пусто — сыграй в краш, башню или арену.</p>';return}
   var out="";
   for(var i=0;i<h.length;i++){
     var e=h[i],d=new Date(e.t);
@@ -2472,7 +2361,7 @@ var ACH=[
  {id:"run1",ic:"🏂",t:"Первый забег",d:"Сыграть 1 забег",r:3,c:function(){return (state.stats.games||0)>=1}},
  {id:"crash1",ic:"💥",t:"Первый занос в краше",d:"Забрать ставку",r:5,c:function(){return (state.stats.crashWins||0)>=1}},
  {id:"arena1",ic:"🏟",t:"Первая победа в арене",d:"Выиграть раунд",r:5,c:function(){return (state.stats.arenaWins||0)>=1}},
- {id:"mines1",ic:"💣",t:"Первый кэшаут в минах",d:"Забрать до мины",r:5,c:function(){var h=state.mnHist||[];for(var i=0;i<h.length;i++)if(h[i].ok)return true;return false}},
+ {id:"tower1",ic:"🏰",t:"Первый кэшаут в Башне",d:"Забрать выигрыш",r:5,c:function(){var h=state.twHist||[];for(var i=0;i<h.length;i++)if(h[i].ok)return true;return false}},
  {id:"best1k",ic:"🏃",t:"Забег на 1000",d:"Рекорд ≥ 1000",r:10,c:function(){return (state.best||0)>=1000}},
  {id:"mult5",ic:"✈️",t:"Высший пилотаж",d:"x5.00 в краше",r:10,c:function(){return (state.stats.maxMult||0)>=5}},
  {id:"best3k",ic:"🏔",t:"Забег на 3000",d:"Рекорд ≥ 3000",r:15,c:function(){return (state.best||0)>=3000}},
@@ -3532,9 +3421,9 @@ try{
   MUSIC_CFG.crash.step=170;
   MUSIC_CFG.crash.chords=[[523,659,784],[587,698,880],[659,784,988],[494,587,740]];
   MUSIC_CFG.crash.lead="triangle";MUSIC_CFG.crash.lv=.05;MUSIC_CFG.crash.ld=.22;MUSIC_CFG.crash.kick=true;
-  MUSIC_CFG.mines.step=280;
-  MUSIC_CFG.mines.chords=[[523,659,784],[494,587,740],[523,659,784],[587,698,880]];
-  MUSIC_CFG.mines.lead="sine";MUSIC_CFG.mines.lv=.04;MUSIC_CFG.mines.ld=.4;MUSIC_CFG.mines.kick=false;
+  MUSIC_CFG.tower.step=300;
+  MUSIC_CFG.tower.chords=[[392,494,587],[440,523,659],[494,587,740],[587,698,880]];
+  MUSIC_CFG.tower.lead="sine";MUSIC_CFG.tower.lv=.04;MUSIC_CFG.tower.ld=.45;MUSIC_CFG.tower.kick=false;
   MUSIC_CFG.arena.step=160;
   MUSIC_CFG.arena.chords=[[440,523,659],[523,659,784],[587,698,880],[659,784,988]];
   MUSIC_CFG.arena.lead="triangle";MUSIC_CFG.arena.lv=.05;MUSIC_CFG.arena.ld=.24;MUSIC_CFG.arena.kick=true;
@@ -3595,7 +3484,7 @@ if(typeof window.musicTick==="function"&&!window.musicTick.__a25){
 function findBalanceEl(){
   try{
     if(typeof isCrash!=="undefined"&&isCrash){var a=q("#cb-wallet");if(a)return a}
-    if(typeof isMines!=="undefined"&&isMines){var b=q("#mn-stars");if(b)return b}
+    if(typeof isTower!=="undefined"&&isTower){var b=q("#tw-stars");if(b)return b}
     if(typeof isArena!=="undefined"&&isArena){var c=q("#ar-stars");if(c)return c}
   }catch(e){}
   return q("#stars");
@@ -4790,7 +4679,7 @@ var CHD={Am:{p:[57,60,64],r:45},F:{p:[53,57,60],r:41},C:{p:[55,60,64],r:48},
   var CHD_LO={Am:[45,48,52],F:[41,45,48],C:[43,48,52],G:[43,47,50],Dm:[38,41,45],Bb:[34,38,41],Em:[40,43,47],E:[40,44,47],Gm:[31,34,38]};
 var MCFG={
   menu:{bpm:52,seq:['Dm','Bb','F','C','Dm','Bb','Gm','E'],hat:false,bass8:false,pad:true,tab:1},
-  mines:{bpm:64,seq:['Dm','Bb','F','C','Dm','Bb','Gm','E'],hat:false,bass8:false,pad:true},
+  tower:{bpm:60,seq:['Am','F','C','G','Am','F','Dm','E'],hat:false,bass8:false,pad:true},
   crash:{bpm:64,seq:['Dm','Bb','F','C','Dm','Bb','Gm','E'],hat:false,bass8:false,pad:true},
   arena:{bpm:64,seq:['Dm','Bb','F','C','Dm','Bb','Gm','E'],hat:false,bass8:false,pad:true},
   runner:{bpm:64,seq:['Dm','Bb','F','C','Dm','Bb','Gm','E'],hat:false,bass8:false,pad:true},
@@ -4813,7 +4702,7 @@ function vis(id){var el=document.getElementById(id);if(!el)return false;
   try{return getComputedStyle(el).display!=='none'}catch(e){return true}}
 function detect(){var m=null;
   if(vis('crash-screen'))m='crash';
-  else if(vis('mines-screen'))m='mines';
+  else if(vis('tower-screen'))m='tower';
   else if(vis('arena-screen'))m='arena';
   else if(vis('upg2-screen'))m='upgrade';
   else if(vis('menu'))m='menu';
@@ -4919,23 +4808,6 @@ setTimeout(function(){var m=q('#menu');if(m)try{m.scrollTop=0}catch(e){}},1000);
 document.querySelectorAll('iframe').forEach(function(fr){
 try{var P=fr.contentWindow&&fr.contentWindow.AudioContext&&fr.contentWindow.AudioContext.prototype;
 if(P&&(P.__own55||P.__own64||P.__own65))fr.remove()}catch(e){}});
-})();
-</script>
-<script>
-// ПАКЕТ 71: лимиты мин по сеткам 1-8 / 3-24 / 5-48
-(function(){
-"use strict";
-if(window.__p71)return;window.__p71=1;
-var RANGES={"3":[1,8],"5":[3,24],"7":[5,48]};
-var of=window.fetch;
-window.fetch=function(u,o){
- var isStart=typeof u==='string'&&u.indexOf('/api/mines/start')>-1&&o&&typeof o.body==='string';
- if(isStart){try{var d=JSON.parse(o.body);
-   if(d){var rr=RANGES[String(d.grid||d.size||"5")]||[3,24];
-     var m=parseInt(d.mines,10);
-     if(isNaN(m)||m<rr[0])d.mines=rr[0];else if(m>rr[1])d.mines=rr[1];
-     o.body=JSON.stringify(d)}}catch(e){}}
- return of.apply(this,arguments)};
 })();
 </script>
 <!-- ===== MISHKA UPGRADES · ПАКЕТ 102 · АПГРЕЙД v2 · РЕАЛЬНЫЕ ПОДАРКИ ===== -->
@@ -5225,7 +5097,7 @@ function flash(){clearTimeout(tm);box.style.display='flex';void box.offsetWidth;
 setInterval(function(){
   var m=null;
   if(idvis('crash-screen'))m='crash';
-  else if(idvis('mines-screen'))m='mines';
+  else if(idvis('tower-screen'))m='tower';
   else if(idvis('arena-screen'))m='arena';
   else if(idvis('upg2-screen'))m='upgrade';
   else if(idvis('menu'))m='menu';
@@ -5292,7 +5164,7 @@ function switchMusic(){try{
   if(window.__detect67)window.__detect67();
   if(window.__pumpM67)window.__pumpM67();
 }catch(e){}}
-['openCrash','exitCrash','openMines','exitMines','openArena','exitArena','startRunner','exitRunner','openUpgrade','exitUpgrade'].forEach(function(n){
+['openCrash','exitCrash','openTower','exitTower','openArena','exitArena','startRunner','exitRunner','openUpgrade','exitUpgrade'].forEach(function(n){
   if(typeof window[n]!=='function')return;
   var f=window[n];
   window[n]=function(){try{flash()}catch(e){}
