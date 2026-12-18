@@ -284,8 +284,22 @@ FEED_IMG = {
     "case": "feed_case.png",
     "upgrade": "feed_upgrade.png",
     "dice": "feed_dice.png",
-    "mines": "feed_mines.png",
 }
+def _feed_file(fn):
+    if not fn:
+        return ""
+    base = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(base, fn)
+    if os.path.isfile(p):
+        return p
+    stem = os.path.splitext(fn)[0].lower()
+    try:
+        for nm in sorted(os.listdir(base)):
+            if nm.lower().startswith(stem + ".png"):
+                return os.path.join(base, nm)
+    except Exception:
+        pass
+    return ""
 
 
 def feed_money(n):
@@ -301,7 +315,7 @@ def _feed_send(txt, img=""):
         try:
             sent = False
             if img:
-                ph = os.path.join(os.path.dirname(os.path.abspath(__file__)), FEED_IMG.get(img, ""))
+                ph = _feed_file(FEED_IMG.get(img, ""))
                 if ph and os.path.isfile(ph):
                     with open(ph, "rb") as f:
                         bot.send_photo(int(cid), f, caption=txt, parse_mode="HTML")
