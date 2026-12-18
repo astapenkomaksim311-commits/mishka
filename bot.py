@@ -547,19 +547,14 @@ def tw_load_state():
     now = time.time()
     with LOCK:
         for u, g in snap.items():
-            if now - float(g.get("created", 0) or 0) > 900:
+            if now - float(g.get("created", 0) or 0) > 900 or "path" not in g:
                 p = PLAYERS.get(u)
                 if p:
                     p["stars"] = int(p.get("stars", 0) or 0) + int(g.get("bet", 0) or 0)
-                    tw_log("stale_refund", u, bet=g.get("bet"), reason="restart")
+                    tw_log("stale_refund", u, bet=g.get("bet"),
+                           reason="restart" if "path" in g else "old_format")
                 continue
-                if "path" not in g:
-                    p = PLAYERS.get(u)
-                    if p:
-                        p["stars"] = int(p.get("stars", 0) or 0) + int(g.get("bet", 0) or 0)
-                        tw_log("stale_refund", u, bet=g.get("bet"), reason="old_format")
-                    continue
-                TOWER_GAMES[u] = g
+            TOWER_GAMES[u] = g
     save_players()
     try:
         os.remove(TOWER_STATE_FILE)
