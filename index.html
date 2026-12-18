@@ -1767,7 +1767,7 @@ if(info)info.innerText=`🚪 Пустая дверь на ${tf+1}-м этаже!
 state.twHist=state.twHist||[];state.twHist.unshift({ok:false,bet:tb});
 if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
 twGame=null;const cw=$('tw-cash');if(cw){cw.disabled=true;cw.style.display='none'}
-setTimeout(renderTowerIdle,1600);return}
+twLock=false;setTimeout(renderTowerIdle,1600);return}
 if(r.top){const tb=twGame.bet;twGame=null;
 twFairLast={hash:r.hash,seed:r.seed,floor:8,bet:tb};
 state.twHist=state.twHist||[];state.twHist.unshift({ok:true,mult:r.mult,win:r.win});
@@ -1776,7 +1776,7 @@ if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=
 if(info)info.innerText=`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`;
 confetti(80);sfx('cash');haptic('success');
 const cw=$('tw-cash');if(cw){cw.disabled=true;cw.style.display='none'}
-setTimeout(renderTowerIdle,2500);return}
+twLock=false;setTimeout(renderTowerIdle,2500);return}
 twGame.floor=r.floor;
 if(info)info.innerText=`✅ Этаж ${r.floor} пройден · x${Number(r.mult).toFixed(2)}`;
 setTimeout(()=>{renderTowerActive();twLock=false},380)
@@ -1788,6 +1788,8 @@ try{
 const r=await apiPost('/api/tower/cashout',{initData:tg.initData||''});
 if(r&&r.ok){twFairLast={hash:r.hash,seed:r.seed,floor:g2.floor,bet:g2.bet};
 twGame=null;
+state.twHist=state.twHist||[];state.twHist.unshift({ok:true,mult:r.mult,win:r.win});
+if(state.twHist.length>20)state.twHist.length=20;saveState();renderTowerHist();
 if(r.stars!=null){state.stars=r.stars;const sb=$('tw-stars');if(sb)sb.innerText=twMoney(r.stars)}
 if(info)info.innerText=`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`;
 toast(`🎉 Забрал x${Number(r.mult).toFixed(2)} · +${r.win} ⭐`);sfx('cash');haptic('success');confetti(50);
