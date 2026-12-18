@@ -63,16 +63,14 @@ CRASH_MIN_AMT = 1
 CRASH_MAX_AMT = 500
 CRASH_BETS = {}
 
-MINES_CELL = 25
-MINES_BET_MIN = 1
-MINES_BET_MAX = 500
-MINES_GRIDS = {"3": (9, 1, 8), "5": (25, 3, 24), "7": (49, 5, 48)}
-MINES_EDGE = 0.05
-MINES_MAX_X = 50
-MINES_CAPS = {9: 8.0, 25: 20.0, 49: 50.0}
-MINES_STATE_FILE = "/data/mines_state.json"
-MINES_LOG_FILE = "/data/mines_log.jsonl"
-MINES_GAMES = {}
+TOWER_FLOORS = 8
+TOWER_BET_MIN = 1
+TOWER_BET_MAX = 500
+TOWER_EDGE = 0.15
+TOWER_MULTS = [1.28, 1.91, 2.87, 4.30, 6.46, 9.68, 14.52, 21.78]
+TOWER_STATE_FILE = "/data/tower_state.json"
+TOWER_LOG_FILE = "/data/tower_log.jsonl"
+TOWER_GAMES = {}
 # ===== АПГРЕЙД v2 =====
 UPG_MIN = 1
 UPG_MAX = 100
@@ -520,67 +518,45 @@ def cr_state_response(user, ms):
             "start": start, "schedule": sched}
 
 
-def mn_positions(seed, n_mines, cells=MINES_CELL):
-    arr = list(range(cells))
-    pos = []
-    k = 0
-    while len(pos) < n_mines and arr:
-        h = int(hashlib.sha256(f"{seed}:{cells}:{k}".encode()).hexdigest()[:12], 16)
-        c = h % len(arr)
-        pos.append(arr.pop(c))
-        k += 1
-    return pos
+def tw_door(seed, floor):
+    h = int(hashlib.sha256(f"{seed}:{floor}".encode()).hexdigest()[:12], 16)
+    return h % 3
 
 
-def mn_mult_of(mines, picks, cells=MINES_CELL):
-    safe_total = cells - mines
-    k = min(int(picks), safe_total)
-    if k <= 0:
-        return 1.0
-    r = 1.0
-    for i in range(1, k + 1):
-        r *= (cells + 1 - i) / (safe_total + 1 - i)
-    m = (1.0 - MINES_EDGE) * r
-    m = min(m, MINES_CAPS.get(cells, MINES_MAX_X))
-    return math.floor(m * 10000) / 10000.0
-
-
-def mn_log(ev, uid, **kw):
+def tw_log(ev, uid, **kw):
     try:
         rec = {"t": time.time(), "ev": ev, "uid": uid}
         rec.update(kw)
-        with open(MINES_LOG_FILE, "a", encoding="utf-8") as f:
+        with open(TOWER_LOG_FILE, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     except Exception as e:
-        print("mines log error:", e)
+        print("tower log error:", e)
 
 
-def mn_save_state():
+def tw_save_state():
     try:
         with LOCK:
-            snap = {u: dict(g) for u, g in MINES_GAMES.items()}
-        save_json(MINES_STATE_FILE, snap)
+            snap = {u: dict(g) for u, g in TOWER_GAMES.items()}
+        save_json(TOWER_STATE_FILE, snap)
     except Exception as e:
-        print("mn save error:", e)
+        print("tw save error:", e)
 
 
-def mn_load_state():
-    snap = load_json(MINES_STATE_FILE, {})
+def tw_load_state():
+    snap = load_json(TOWER_STATE_FILE, {})
     now = time.time()
-    restored = 0
     with LOCK:
         for u, g in snap.items():
             if now - float(g.get("created", 0) or 0) > 900:
                 p = PLAYERS.get(u)
                 if p:
                     p["stars"] = int(p.get("stars", 0) or 0) + int(g.get("bet", 0) or 0)
-                    mn_log("stale_refund", u, bet=g.get("bet"), reason="restart")
+                    tw_log("stale_refund", u, bet=g.get("bet"), reason="restart")
                 continue
-            MINES_GAMES[u] = g
-            restored += 1
+            TOWER_GAMES[u] = g
     save_players()
     try:
-        os.remove(MINES_STATE_FILE)
+        os.remove(TOWER_STATE_FILE)
     except Exception:
         pass
 
