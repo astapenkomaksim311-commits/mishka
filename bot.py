@@ -285,21 +285,15 @@ _FONT_CACHE = {}
 
 def _ensure_fonts():
     os.makedirs("/data", exist_ok=True)
-    targets = {
-        "bold": ("/data/Inter-Bold.ttf", "https://githubusercontent.com"),
-        "reg": ("/data/Inter-Regular.ttf", "https://githubusercontent.com"),
-    }
-    for kind, (local_p, url) in targets.items():
-        if not os.path.exists(local_p) or os.path.getsize(local_p) < 100000:
-            try:
-                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=12) as resp:
-                    data = resp.read()
-                if data and len(data) > 10000:
-                    with open(local_p, "wb") as f:
-                        f.write(data)
-            except Exception as e:
-                print("font fetch warn:", e)
+    import glob
+    for kind, dest in (("Bold", "/data/Inter-Bold.ttf"), ("Regular", "/data/Inter-Regular.ttf")):
+        if os.path.exists(dest) and os.path.getsize(dest) > 50000:
+            continue
+        pattern = "DejaVuSans-Bold.ttf" if kind == "Bold" else "DejaVuSans.ttf"
+        found = glob.glob("/usr/share/fonts/**/" + pattern, recursive=True) + glob.glob("/usr/local/lib/**/" + pattern, recursive=True)
+        if found:
+            with open(found[0], "rb") as src, open(dest, "wb") as dst:
+                dst.write(src.read())
 
 def _get_font(size, bold=False):
     key = (size, bold)
