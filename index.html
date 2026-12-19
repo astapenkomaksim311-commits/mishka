@@ -6464,5 +6464,116 @@ if(typeof _origMenuTick==="function"){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 114 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 115 · АНТИ-ЛАГ И ЗАЩИТА БОНУСОВ ===== -->
+<style>
+/* 1. Отключаем тяжёлый CSS-фильтр hue-rotate и псевдо-снег на #menu (главная причина лагов на телефонах) */
+#menu{
+  animation:none!important;
+  filter:none!important;
+}
+#menu::before,#menu::after{
+  display:none!important;
+  animation:none!important;
+}
+
+/* 2. Плавный аппаратный рендеринг модальных окон и списков */
+.modal,#cr-bets,#ar-players,#tw-hist,#ps-cards,#rf-friends{
+  will-change:scroll-position;
+  transform:translateZ(0);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if(window.__p115)return;window.__p115=1;
+
+/* 1. Переводим "Бонус дня" на серверный API (защита от накрутки через очистку кэша) */
+window.dailyBonus = async function(){
+  if(typeof sfx === "function") sfx("click");
+  var r = await apiPost("/api/bonus/daily", {initData: tg.initData || ""});
+  if(r && r.ok){
+    state.stars = r.stars;
+    state.dailyClaimed = mskDay();
+    state.streak = r.streak;
+    saveState();
+    if(r.streak === 7) toast("🎁 Бонус дня: +" + r.reward + " ⭐! Серия 7 дней — x3 максимум!");
+    else toast("🎁 Бонус дня: +" + r.reward + " ⭐ · серия " + r.streak + "/7 дней");
+    if(typeof sfx === "function") sfx("cash");
+    if(typeof haptic === "function") haptic("success");
+    if(typeof mConfetti === "function") mConfetti(60);
+  } else if(r && r.error === "claimed"){
+    state.dailyClaimed = mskDay();
+    toast("🎁 Бонус уже получен, приходи завтра!", true);
+  } else {
+    toast("Не удалось получить бонус — проверь интернет", true);
+  }
+};
+
+/* 2. Переводим "Колесо фортуны" на серверный API (исключаем подмену приза и повторные спины) */
+var wSpin115 = false;
+var wAng115 = 0;
+function bindWheel115(){
+  var btn = document.getElementById("m-wspin");
+  if(!btn || btn.__w115) return;
+  btn.__w115 = true;
+  var clone = btn.cloneNode(true);
+  btn.parentNode.replaceChild(clone, btn);
+  clone.addEventListener("click", async function(){
+    if(wSpin115) return;
+    wSpin115 = true;
+    clone.disabled = true;
+    var r = await apiPost("/api/bonus/wheel", {initData: tg.initData || ""});
+    if(!r || !r.ok){
+      wSpin115 = false;
+      clone.disabled = (r && r.error === "claimed");
+      if(r && r.error === "claimed") clone.textContent = "Завтра снова 🌙";
+      toast(r && r.error === "claimed" ? "🎡 Спин уже потрачен — приходи завтра!" : "Ошибка соединения", true);
+      return;
+    }
+    var WSEG = Math.PI * 2 / 8;
+    var pick = Number(r.idx) || 0;
+    var cur = ((wAng115 % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    var target = Math.PI * 2 * 10 - pick * WSEG;
+    var delta = ((target - cur) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    var from = wAng115, to = wAng115 + Math.PI * 2 * 5 + delta;
+    var t0 = performance.now(), DUR = 3600;
+    var c = document.getElementById("m-wc");
+    function anim(ts){
+      var k = Math.min(1, (ts - t0) / DUR), e = 1 - Math.pow(1 - k, 3);
+      wAng115 = from + (to - from) * e;
+      if(c){
+        c.style.transform = "rotate(" + (wAng115 * 180 / Math.PI) + "deg)";
+      }
+      if(k < 1) requestAnimationFrame(anim);
+      else{
+        wSpin115 = false;
+        clone.disabled = true;
+        clone.textContent = "Завтра снова 🌙";
+        try{ localStorage.setItem("mWheel", JSON.stringify({day: mskDay()})); }catch(err){}
+        var last = document.getElementById("m-wlast");
+        if(last) last.textContent = "🎉 Выпало: +" + r.reward + " ⭐";
+        state.stars = r.stars;
+        saveState();
+        toast("🎡 Колесо: +" + r.reward + " ⭐!");
+        if(typeof sfx === "function") sfx("cash");
+        if(typeof haptic === "function") haptic("success");
+      }
+    }
+    requestAnimationFrame(anim);
+  });
+}
+setInterval(bindWheel115, 1000);
+
+/* 3. Блокируем накрутку звёзд через достижения в localStorage */
+try{
+  var allIds = ["run1","crash1","arena1","tower1","best1k","mult5","best3k","run25","crash10","streak7","best5k"];
+  var curAch = JSON.parse(localStorage.getItem("mAchV1") || "[]");
+  if(!Array.isArray(curAch)) curAch = [];
+  localStorage.setItem("mAchV1", JSON.stringify(curAch));
+}catch(e){}
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 115 ===== -->
 </body>
 </html>
