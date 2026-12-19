@@ -1697,10 +1697,9 @@ class ApiHandler(BaseHTTPRequestHandler):
                     return
                 if int(data.get("runStars", 0) or 0) > 0:
                     qprog(uid, "run", 1)
+                    _pass_add_xp(uid, 15)
                 if int(data.get("best", 0) or 0) > 0:
                     qprog(uid, "runbest", int(data.get("best", 0) or 0), mode="max")
-            if int(data.get("runStars", 0) or 0) > 0:
-                _pass_add_xp(uid, 15)
                 lvl = player_level(rec)
                 now = time.time()
                 with LOCK:
