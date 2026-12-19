@@ -1756,8 +1756,9 @@ class ApiHandler(BaseHTTPRequestHandler):
                     qprog(uid, "run", 1)
                 if int(data.get("best", 0) or 0) > 0:
                     qprog(uid, "runbest", int(data.get("best", 0) or 0), mode="max")
-                if int(data.get("runStars", 0) or 0) > 0 or int(data.get("runDone", 0) or 0) > 0:
-                    _pass_add_xp(uid, 1.5)
+                old_best = int(rec.get("_prevBest", rec.get("best", 0)) or 0)
+                if int(data.get("best", 0) or 0) > old_best and int(data.get("best", 0) or 0) >= 200:
+                    _pass_add_xp(uid, 1.0)
                 lvl = player_level(rec)
                 now = time.time()
                 with LOCK:
@@ -3067,7 +3068,6 @@ def qprog(uid, kind, val=1, mode="inc"):
                 continue
             newv = q["prog"] + val if mode == "inc" else max(q["prog"], int(val))
             if newv > q["prog"]:
-                _pass_add_xp(uid, 2.0)
                 q["prog"] = newv
                 changed = True
             if q["prog"] >= q["goal"]:
@@ -3152,13 +3152,16 @@ def _pass_is_royal(p):
 def _pass_add_xp(uid, base_xp):
     try:
         uid = str(uid)
+        raw = float(base_xp or 0)
+        if raw <= 0 or math.isnan(raw) or math.isinf(raw):
+            return
         with LOCK:
             p = PLAYERS.get(uid)
             if not p:
                 return
             _pass_ensure(p)
             mult = 1.25 if _pass_is_royal(p) else 1.0
-            gain = round(float(base_xp) * mult, 2)
+            gain = round(min(125.0, raw * mult), 2)
             if gain <= 0:
                 return
             max_xp = float(_pass_req_xp(len(PASS_LEVELS)))
