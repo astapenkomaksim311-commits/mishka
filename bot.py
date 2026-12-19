@@ -389,7 +389,15 @@ def _render_live_card(mode_key, mode_title, player_name, sub_status, bet, mult, 
 
     if mode_key in ("crash", "tower"):
         m_val = max(1.01, float(mult))
-        # Ровная шкала без странных дробных шагов
+        if m_val <= 2.0:
+            top_scale = 2.0
+        elif m_val <= 5.0:
+            top_scale = 5.0
+        elif m_val <= 15.0:
+            top_scale = 15.0
+        else:
+            top_scale = 25.0
+
         if m_val <= 1.50:
             line_col, glow_col = "#94a3b8", "#475569"
         elif m_val <= 2.00:
@@ -423,7 +431,6 @@ def _render_live_card(mode_key, mode_title, player_name, sub_status, bet, mult, 
         draw.text((gx1 + 22 * S, (gy1 + gy2) // 2 - 10 * S), mid_lbl, fill="#94a3b8", font=f_grid)
         draw.text((gx1 + 22 * S, gy1 + 20 * S), top_lbl, fill="#94a3b8", font=f_grid)
 
-        # Координаты ракеты строго соответствуют шкале Y и плавно растут по X
         ratio_y = min(1.0, max(0.04, (m_val - 1.0) / (top_scale - 1.0)))
         prog_x = min(0.84, max(0.28, 0.25 + 0.60 * (ratio_y ** 0.75)))
 
