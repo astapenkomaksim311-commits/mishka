@@ -2496,10 +2496,11 @@ def cmd_start(message):
                 pass
 
     # Кнопка
+    from telebot.types import WebAppInfo
     markup = InlineKeyboardMarkup()
     markup.add(InlineKeyboardButton(
         "🎮 Открыть игру",
-        url=f"https://t.me/{BOT_USERNAME}/{APP_SHORT_NAME}?v=25"
+        web_app=WebAppInfo(url="https://amvera.tech")
     ))
 
     bot.send_message(
