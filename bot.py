@@ -1267,9 +1267,9 @@ def got_payment(message):
             days = {"boost1": 1, "boost2": 2, "boost3": 5}.get(item_id, 1)
             grant_or_create(uid, "boost", days)
             text = "✅ Оплата прошла: буст x3!\nОткрой игру — буст активируется автоматически:"
-     elif item_id == "pass":
-         grant_or_create(uid, "pass", 1)
-         text = "👑 Оплата прошла: Mishka Pass активирован!\nОткрой игру и забирай награды Королевской дорожки:"
+        elif item_id == "pass":
+            grant_or_create(uid, "pass", 1)
+            text = "👑 Оплата прошла: Mishka Pass активирован!\nОткрой игру и забирай награды Королевской дорожки:"
         else:
             text = "✅ Оплата прошла!\nОткрой игру:"
         notify_admin(f"💰 ПОКУПКА! Игрок {esc(name)} купил {esc(item_id)}.")
