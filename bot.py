@@ -2708,7 +2708,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                         save_players()
                     out = {
                         "ok": True,
-                        "link": f"https://t.me{BOT_USERNAME}?start={uid}",
+                        "link": "https://" + "t.me/" + BOT_USERNAME + "?start=" + uid,
                         "count": actual_cnt,
                         "earned": round(float(me.get("refEarned", 0) or 0), 2),
                         "joinBonus": REF_JOIN_BONUS,
