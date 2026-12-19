@@ -273,9 +273,9 @@ def save_json(path, obj):
         print("save error:", path, e)
         
 
-# ===== ПРЯМОЙ ЭФИР · ГЕНЕРАТОР КАРТОЧЕК ВЫИГРЫШЕЙ (MISHKA LIVE HD) =====
+# ===== ПРЯМОЙ ЭФИР · ГЕНЕРАТОР КАРТОЧЕК ВЫИГРЫШЕЙ (MISHKA LIVE ULTRA HD) =====
 import io
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 WIN_FEED_FILE = "/data/feed.json"
 WIN_FEED = {"id": 0, "title": ""}
@@ -285,16 +285,15 @@ _FONT_CACHE = {}
 
 def _ensure_fonts():
     os.makedirs("/data", exist_ok=True)
-    _gh = "https://" + "https://githubusercontent.com"
     targets = {
-        "bold": ("/data/Inter-Bold.ttf", _gh + "DejaVuSans-Bold.ttf"),
-        "reg": ("/data/Inter-Regular.ttf", _gh + "DejaVuSans.ttf"),
+        "bold": ("/data/Inter-Bold.ttf", "https://githubusercontent.com"),
+        "reg": ("/data/Inter-Regular.ttf", "https://githubusercontent.com"),
     }
     for kind, (local_p, url) in targets.items():
         if not os.path.exists(local_p) or os.path.getsize(local_p) < 10000:
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=10) as resp:
+                with urllib.request.urlopen(req, timeout=12) as resp:
                     data = resp.read()
                 if data and len(data) > 10000:
                     with open(local_p, "wb") as f:
@@ -317,11 +316,6 @@ def _get_font(size, bold=False):
         if os.path.exists(p):
             try:
                 fnt = ImageFont.truetype(p, size)
-                if bold and hasattr(fnt, "set_variation_by_axes"):
-                    try:
-                        fnt.set_variation_by_axes([700])
-                    except Exception:
-                        pass
                 _FONT_CACHE[key] = fnt
                 return fnt
             except Exception:
@@ -342,11 +336,10 @@ def _draw_star(draw, cx, cy, r_outer, r_inner, fill):
     draw.polygon(pts, fill=fill)
 
 def _draw_bear_badge(draw, x, y, size=96):
-    # Яркий 3D-бейдж Мишки в высоком разрешении
-    draw.ellipse([x, y, x + size, y + size], fill="#1d4ed8", outline="#60a5fa", width=4)
+    draw.ellipse([x, y, x + size, y + size], fill="#1e3a8a", outline="#38bdf8", width=4)
     r_ear = int(size * 0.16)
-    draw.ellipse([x + 12, y + 8, x + 12 + r_ear * 2, y + 8 + r_ear * 2], fill="#92400e")
-    draw.ellipse([x + size - 12 - r_ear * 2, y + 8, x + size - 12, y + 8 + r_ear * 2], fill="#92400e")
+    draw.ellipse([x + 12, y + 8, x + 12 + r_ear * 2, y + 8 + r_ear * 2], fill="#78350f")
+    draw.ellipse([x + size - 12 - r_ear * 2, y + 8, x + size - 12, y + 8 + r_ear * 2], fill="#78350f")
     pad = int(size * 0.18)
     draw.ellipse([x + pad, y + pad + 4, x + size - pad, y + size - pad + 4], fill="#b45309")
     draw.ellipse([x + size * 0.32, y + size * 0.48, x + size * 0.68, y + size * 0.76], fill="#fde68a")
@@ -356,120 +349,124 @@ def _draw_bear_badge(draw, x, y, size=96):
 
 def _render_live_card(mode_key, mode_title, player_name, sub_status, bet, mult, win, stat3_label, stat3_val, meta=None):
     meta = meta or {}
-    # Рендерим в 2x Retina (1600x1240), затем сглаживаем LANCZOS до 1200x930 — ноль пикселей!
     S = 2
     W, H = 800 * S, 620 * S
 
-    # Плавный вертикальный градиент фона
-    img = Image.new("RGB", (W, H), "#090e1c")
+    # Насыщенный глубокий градиент фона
+    img = Image.new("RGB", (W, H), "#070b14")
     draw = ImageDraw.Draw(img)
     for row in range(H):
         t = row / H
-        r = int(11 + t * 8)
-        g = int(18 + t * 12)
-        b = int(38 + t * 22)
+        r = int(9 + t * 10)
+        g = int(15 + t * 14)
+        b = int(34 + t * 24)
         draw.line([(0, row), (W, row)], fill=(r, g, b))
 
-    # 1. Внешняя карточка с яркой рамкой
-    draw.rounded_rectangle([14 * S, 14 * S, W - 14 * S, H - 14 * S], radius=34 * S, fill="#11192e", outline="#2b3d66", width=3 * S)
+    # 1. Внешняя карточка
+    draw.rounded_rectangle([14 * S, 14 * S, W - 14 * S, H - 14 * S], radius=34 * S, fill="#0f172a", outline="#334155", width=3 * S)
 
-    # 2. Шапка: Лого Mishka Game + яркая плашка режима справа
+    # 2. Шапка
     _draw_bear_badge(draw, 38 * S, 30 * S, 52 * S)
     f_brand = _get_font(32 * S, bold=True)
     draw.text((104 * S, 38 * S), "Mishka Game", fill="#f8fafc", font=f_brand)
 
     badge_colors = {
-        "crash": "#2563eb", "tower": "#7c3aed", "arena": "#e11d48",
+        "crash": "#0284c7", "tower": "#7c3aed", "arena": "#e11d48",
         "case": "#ea580c", "upgrade": "#059669", "dice": "#4f46e5"
     }
-    b_col = badge_colors.get(mode_key, "#2563eb")
+    b_col = badge_colors.get(mode_key, "#0284c7")
     f_badge = _get_font(22 * S, bold=True)
-    bw = draw.textlength(mode_title, font=f_badge) + 48 * S
+    bw = draw.textlength(mode_title, font=f_badge) + 52 * S
     draw.rounded_rectangle([W - 38 * S - bw, 34 * S, W - 38 * S, 80 * S], radius=23 * S, fill=b_col)
-    draw.text((W - 38 * S - bw + 24 * S, 43 * S), mode_title, fill="#ffffff", font=f_badge)
+    draw.text((W - 38 * S - bw + 26 * S, 43 * S), mode_title, fill="#ffffff", font=f_badge)
 
-    # 3. Центральное окно графика / сцены
+    # 3. Центральное окно графика
     gx1, gy1, gx2, gy2 = 38 * S, 104 * S, W - 38 * S, 372 * S
-    draw.rounded_rectangle([gx1, gy1, gx2, gy2], radius=26 * S, fill="#0b1326", outline="#203258", width=2 * S)
+    draw.rounded_rectangle([gx1, gy1, gx2, gy2], radius=26 * S, fill="#080f20", outline="#1e293b", width=2 * S)
 
-    # Чёткая сетка на фоне сцены
+    # Сетка
     for gy in range(gy1 + 45 * S, gy2, 45 * S):
-        draw.line([(gx1 + 18 * S, gy), (gx2 - 18 * S, gy)], fill="#15223e", width=2)
+        draw.line([(gx1 + 18 * S, gy), (gx2 - 18 * S, gy)], fill="#131f3a", width=2)
     for gx in range(gx1 + 65 * S, gx2, 65 * S):
-        draw.line([(gx, gy1 + 18 * S), (gx, gy2 - 18 * S)], fill="#15223e", width=2)
+        draw.line([(gx, gy1 + 18 * S), (gx, gy2 - 18 * S)], fill="#131f3a", width=2)
 
     f_grid = _get_font(17 * S, bold=True)
     f_pill = _get_font(26 * S, bold=True)
 
-    # --- ОТРИСОВКА СЦЕНЫ ПОД КАЖДЫЙ РЕЖИМ ---
     if mode_key in ("crash", "tower"):
         m_val = max(1.01, float(mult))
+        # Ровная шкала без странных дробных шагов
         if m_val <= 2.0:
-            top_scale = 2.5
+            top_scale = 2.0
         elif m_val <= 5.0:
-            top_scale = 6.0
+            top_scale = 5.0
         elif m_val <= 15.0:
-            top_scale = 18.0
-        elif m_val <= 50.0:
-            top_scale = 60.0
+            top_scale = 15.0
         else:
-            top_scale = math.ceil(m_val * 1.2)
+            top_scale = 25.0
 
-        mid_scale = round(1 + (top_scale - 1) / 2, 1)
-        draw.text((gx1 + 22 * S, gy2 - 36 * S), "×1", fill="#94a3b8", font=f_grid)
-        draw.text((gx1 + 22 * S, (gy1 + gy2) // 2 - 10 * S), f"×{mid_scale:g}".replace(".", ","), fill="#94a3b8", font=f_grid)
-        draw.text((gx1 + 22 * S, gy1 + 20 * S), f"×{top_scale:g}".replace(".", ","), fill="#94a3b8", font=f_grid)
+        mid_scale = 1.0 + (top_scale - 1.0) / 2.0
+        mid_lbl = f"×{mid_scale:.1f}".rstrip("0").rstrip(".").replace(".", ",")
+        top_lbl = f"×{top_scale:.1f}".rstrip("0").rstrip(".").replace(".", ",")
 
-        prog = min(0.86, max(0.24, math.log10(m_val + 1) / math.log10(top_scale + 1)))
-        sx, sy = gx1 + 88 * S, gy2 - 32 * S
-        ex = gx1 + 88 * S + (gx2 - gx1 - 190 * S) * prog
-        ey = gy2 - 32 * S - (gy2 - gy1 - 88 * S) * (prog ** 0.85)
+        draw.text((gx1 + 22 * S, gy2 - 34 * S), "×1", fill="#94a3b8", font=f_grid)
+        draw.text((gx1 + 22 * S, (gy1 + gy2) // 2 - 10 * S), mid_lbl, fill="#94a3b8", font=f_grid)
+        draw.text((gx1 + 22 * S, gy1 + 20 * S), top_lbl, fill="#94a3b8", font=f_grid)
+
+        # Координаты ракеты строго соответствуют шкале Y и плавно растут по X
+        ratio_y = min(1.0, max(0.04, (m_val - 1.0) / (top_scale - 1.0)))
+        prog_x = min(0.84, max(0.28, 0.25 + 0.60 * (ratio_y ** 0.75)))
+
+        sx, sy = gx1 + 92 * S, gy2 - 28 * S
+        ex = gx1 + 92 * S + (gx2 - gx1 - 180 * S) * prog_x
+        ey = gy2 - 28 * S - (gy2 - gy1 - 76 * S) * ratio_y
 
         if m_val < 2.0:
-            line_col, glow_col = "#38bdf8", "#0369a1"
+            line_col, glow_col = "#38bdf8", "#0284c7"
         elif m_val < 5.0:
-            line_col, glow_col = "#4ade80", "#15803d"
+            line_col, glow_col = "#4ade80", "#16a34a"
         elif m_val < 15.0:
-            line_col, glow_col = "#fbbf24", "#b45309"
+            line_col, glow_col = "#fbbf24", "#d97706"
         else:
-            line_col, glow_col = "#fb7185", "#be123c"
+            line_col, glow_col = "#fb7185", "#e11d48"
 
         pts = []
-        steps = 60
-        cx_ctrl = sx + (ex - sx) * 0.56
-        cy_ctrl = sy - (sy - ey) * 0.14
+        steps = 70
+        cx_ctrl = sx + (ex - sx) * 0.58
+        cy_ctrl = sy - (sy - ey) * 0.12
         for i in range(steps + 1):
             t = i / steps
             px = (1 - t) ** 2 * sx + 2 * (1 - t) * t * cx_ctrl + t ** 2 * ex
             py = (1 - t) ** 2 * sy + 2 * (1 - t) * t * cy_ctrl + t ** 2 * ey
             pts.append((px, py))
 
-        draw.line(pts, fill=glow_col, width=16 * S, joint="curve")
-        draw.line(pts, fill=line_col, width=6 * S, joint="curve")
+        # Мягкое свечение дуги
+        draw.line(pts, fill=glow_col, width=18 * S, joint="curve")
+        draw.line(pts, fill=line_col, width=7 * S, joint="curve")
 
-        # Ледяная ракета с золотым носом в 2x качестве
+        # Ракета строго на конце кривой
         ang = math.atan2(ey - cy_ctrl, ex - cx_ctrl)
         ca, sa = math.cos(ang), math.sin(ang)
 
         def _r_pt(lx, ly):
             return (ex + (lx * ca - ly * sa) * S, ey + (lx * sa + ly * ca) * S)
 
-        draw.polygon([_r_pt(-14, -6), _r_pt(-46, 0), _r_pt(-14, 6)], fill="#38bdf8")
-        draw.polygon([_r_pt(-14, -3.5), _r_pt(-32, 0), _r_pt(-14, 3.5)], fill="#fef08a")
+        draw.polygon([_r_pt(-14, -6), _r_pt(-48, 0), _r_pt(-14, 6)], fill="#38bdf8")
+        draw.polygon([_r_pt(-14, -3.5), _r_pt(-34, 0), _r_pt(-14, 3.5)], fill="#fef08a")
         draw.polygon([_r_pt(-8, -6), _r_pt(-20, -16), _r_pt(-15, -5)], fill="#2563eb")
         draw.polygon([_r_pt(-8, 6), _r_pt(-20, 16), _r_pt(-15, 5)], fill="#2563eb")
-        draw.polygon([_r_pt(-15, -7), _r_pt(6, -8), _r_pt(18, 0), _r_pt(6, 8), _r_pt(-15, 7)], fill="#e0f2fe")
+        draw.polygon([_r_pt(-15, -7), _r_pt(6, -8), _r_pt(18, 0), _r_pt(6, 8), _r_pt(-15, 7)], fill="#f0f9ff")
         draw.polygon([_r_pt(12, -4.5), _r_pt(26, 0), _r_pt(12, 4.5)], fill="#fbbf24")
         ix, iy = _r_pt(2, 0)
         draw.ellipse([ix - 4.5 * S, iy - 4.5 * S, ix + 4.5 * S, iy + 4.5 * S], fill="#0f172a", outline="#ffffff", width=2 * S)
 
-        # Плашка с точным иксом
+        # Плашка с иксом привязана прямо над/левее ракеты без отрыва
         mult_str = f"×{m_val:.2f}".replace(".", ",")
-        pw = draw.textlength(mult_str, font=f_pill) + 40 * S
-        px1 = max(gx1 + 76 * S, ex - pw - 24 * S)
-        py1 = max(gy1 + 22 * S, ey - 58 * S)
-        draw.rounded_rectangle([px1, py1, px1 + pw, py1 + 48 * S], radius=24 * S, fill=line_col)
-        draw.text((px1 + 20 * S, py1 + 9 * S), mult_str, fill="#090d16", font=f_pill)
+        pw = draw.textlength(mult_str, font=f_pill) + 38 * S
+        px1 = max(gx1 + 88 * S, min(ex - pw - 16 * S, gx2 - pw - 24 * S))
+        py1 = max(gy1 + 18 * S, min(ey - 54 * S, gy2 - 64 * S))
+        draw.rounded_rectangle([px1, py1, px1 + pw, py1 + 46 * S], radius=23 * S, fill=line_col)
+        draw.text((px1 + 19 * S, py1 + 8 * S), mult_str, fill="#060913", font=f_pill)
 
     elif mode_key in ("case", "upgrade"):
         cx = (gx1 + gx2) // 2
@@ -490,7 +487,7 @@ def _render_live_card(mode_key, mode_title, player_name, sub_status, bet, mult, 
             _draw_star(draw, cx + dx, cy - 18 * S, (36 if is_center else 28) * S, (16 if is_center else 12) * S, "#fbbf24" if is_center else "#ca8a04")
             val_txt = feed_money(side_vals[idx])
             f_sv = _get_font((26 if is_center else 22) * S, bold=True)
-            tw = draw.textlength(val_txt, font=f_sv)
+                        tw = draw.textlength(val_txt, font=f_sv)
             draw.text((cx + dx - tw // 2, cy + 32 * S), val_txt, fill="#ffffff" if is_center else "#cbd5e1", font=f_sv)
 
     else:
@@ -552,10 +549,11 @@ def _render_live_card(mode_key, mode_title, player_name, sub_status, bet, mult, 
         draw.text((bx + 20 * S, by + 48 * S), val, fill="#ffffff", font=f_bval)
         if has_star:
             vw = draw.textlength(val, font=f_bval)
-            _draw_star(draw, bx + 20 * S + vw + 20 * S, by + 64 * S, 13 * S, 5.5 * S, "#fbbf24")
+            _draw_star(draw, bx + 20 * S + vw + 22 * S, by + 64 * S, 13 * S, 5.5 * S, "#fbbf24")
 
-    # Сглаживаем в 1200x930 (суперсэмплинг убирает любые пиксели)
+    # Сглаживаем в 1200x930 и добавляем лёгкую чёткость контурам
     img_hd = img.resize((1200, 930), Image.Resampling.LANCZOS)
+    img_hd = img_hd.filter(ImageFilter.UnsharpMask(radius=1.0, percent=115, threshold=2))
     buf = io.BytesIO()
     img_hd.save(buf, format="PNG", optimize=True)
     buf.seek(0)
@@ -612,6 +610,7 @@ def feed_win(mode, uid, name, bet, mult, win, extra="", img="", meta=None):
         _feed_send_card(card_buf, caption)
     except Exception as e:
         print("render card error:", e)
+        
 
 def feed_load():
     global WIN_FEED
