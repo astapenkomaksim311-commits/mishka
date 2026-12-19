@@ -5800,6 +5800,9 @@ setInterval(function(){
   display:none;transition:transform .12s;
 }
 #ps-claim-all:active{transform:scale(.97)}
+#ps-claim-all:disabled{
+  opacity:.55;border-color:#334155;background:rgba(30,41,59,.6);color:#94a3b8;pointer-events:none;
+}
 
 .ps-tabs{
   display:grid;grid-template-columns:1fr 1fr;gap:8px;
@@ -5882,7 +5885,7 @@ setInterval(function(){
 #ps-xp-toast.show{opacity:1;transform:translateY(0)}
 </style>
 
-<div id="ps-xp-toast">+15 XP · Mishka Pass</div>
+<div id="ps-xp-toast">+0,2 XP · Mishka Pass</div>
 
 <div id="pass-screen" class="modal">
   <button class="close-modal" onclick="closeModal('pass-screen')">✕</button>
@@ -5894,8 +5897,8 @@ setInterval(function(){
       </div>
       <div class="ps-bar-wrap"><div class="ps-bar-fill" id="ps-fill" style="width:0%"></div></div>
       <div class="ps-meta">
-        <span id="ps-xp-txt">0 / 1500 XP</span>
-        <span id="ps-bonus-txt">XP за любую ставку и игру</span>
+        <span id="ps-xp-txt">0 / 2900 XP</span>
+        <span id="ps-bonus-txt">5 ⭐ ставки = 1 XP</span>
       </div>
       <div class="ps-actions">
         <button id="ps-buy-btn" onclick="buyMishkaPass()">👑 Купить Royal Pass · 150 ⭐</button>
@@ -5926,20 +5929,51 @@ var psData = null;
 var psTab = "free";
 var lastKnownXp = null;
 
+function fmtXp(n){
+  var v = Math.round((Number(n) || 0) * 100) / 100;
+  return String(v).replace(".", ",");
+}
+
+function reqXpFor(lvl){
+  lvl = Number(lvl) || 0;
+  if(lvl <= 0) return 0;
+  return 100 + (lvl - 1) * 200;
+}
+
+function calcLvl(xp, levels){
+  xp = Number(xp) || 0;
+  var cur = 0;
+  var list = Array.isArray(levels) && levels.length ? levels : [];
+  if(list.length){
+    for(var i = 0; i < list.length; i++){
+      var need = list[i].reqXp != null ? Number(list[i].reqXp) : reqXpFor(list[i].lvl);
+      if(xp >= need) cur = list[i].lvl;
+      else break;
+    }
+  } else {
+    for(var l = 1; l <= 15; l++){
+      if(xp >= reqXpFor(l)) cur = l;
+      else break;
+    }
+  }
+  return cur;
+}
+
 function showXpGain(diff){
   var el = q("#ps-xp-toast");
-  if(!el || diff <= 0) return;
-  el.textContent = "👑 +" + diff + " XP · Mishka Pass";
+  if(!el || diff <= 0.001) return;
+  el.textContent = "👑 +" + fmtXp(diff) + " XP · Mishka Pass";
   el.classList.add("show");
   clearTimeout(el._tm);
   el._tm = setTimeout(function(){ el.classList.remove("show"); }, 2200);
 }
 
-function updatePassMenuBtn(xp, step, maxLv){
+function updatePassMenuBtn(xp, levels){
   var btn = q("#m-pass-btn");
   if(!btn) return;
-  var curLv = Math.min(maxLv, Math.floor(xp / step));
-  btn.textContent = "👑 Mishka Pass · Ур. " + curLv + "/" + maxLv + " (" + xp + " XP)";
+  var maxLv = (Array.isArray(levels) && levels.length) ? levels.length : 15;
+  var curLv = calcLvl(xp, levels);
+  btn.textContent = "👑 Mishka Pass · Ур. " + curLv + "/" + maxLv + " (" + fmtXp(xp) + " XP)";
 }
 
 window.switchPassTab = function(tab){
@@ -5969,18 +6003,18 @@ window.openMishkaPass = async function(){
 function renderMishkaPass(){
   if(!psData) return;
   var xp = Number(psData.xp) || 0;
-  var step = Number(psData.step) || 100;
-  var levels = psData.levels || [];
+  var levels = Array.isArray(psData.levels) ? psData.levels : [];
   var maxLv = levels.length || 15;
-  var curLv = Math.min(maxLv, Math.floor(xp / step));
-  var pct = Math.min(100, Math.round((xp / (maxLv * step)) * 100));
+  var maxXp = Number(psData.maxXp) || reqXpFor(maxLv);
+  var curLv = calcLvl(xp, levels);
+  var pct = Math.min(100, Math.round((xp / Math.max(1, maxXp)) * 100));
 
-  updatePassMenuBtn(xp, step, maxLv);
+  updatePassMenuBtn(xp, levels);
 
   q("#ps-lvl").textContent = "Ур. " + curLv + " / " + maxLv;
   q("#ps-fill").style.width = pct + "%";
-  q("#ps-xp-txt").textContent = xp + " / " + (maxLv * step) + " XP";
-  q("#ps-bonus-txt").textContent = psData.royal ? "⚡ Бонус +25% XP активен" : "+25% XP с Royal Pass";
+  q("#ps-xp-txt").textContent = fmtXp(xp) + " / " + maxXp + " XP";
+  q("#ps-bonus-txt").textContent = psData.royal ? "⚡ Бонус +25% XP активен" : "5 ⭐ ставки = 1 XP";
 
   var buyBtn = q("#ps-buy-btn");
   if(psData.royal){
@@ -6009,13 +6043,24 @@ function renderMishkaPass(){
   var allBtn = q("#ps-claim-all");
   var totalReady = freeReadyCnt + royalReadyCnt;
   if(allBtn){
-    allBtn.style.display = totalReady > 0 ? "block" : "none";
-    allBtn.textContent = "✨ Забрать все доступные награды (" + totalReady + ")";
+    if(totalReady > 0){
+      allBtn.style.display = "block";
+      allBtn.disabled = false;
+      allBtn.textContent = "✨ Забрать все доступные награды (" + totalReady + ")";
+    } else if(curLv > 0){
+      allBtn.style.display = "block";
+      allBtn.disabled = true;
+      allBtn.textContent = "✓ Все доступные награды получены";
+    } else {
+      allBtn.style.display = "none";
+      allBtn.disabled = true;
+    }
   }
 
   var isRoyalTab = (psTab === "royal");
   var html = "";
   levels.forEach(function(item){
+    var needXp = item.reqXp != null ? Number(item.reqXp) : reqXpFor(item.lvl);
     var unlocked = curLv >= item.lvl;
     var rew = isRoyalTab ? item.royal : item.free;
     var doneList = isRoyalTab ? cRoyal : cFree;
@@ -6023,7 +6068,7 @@ function renderMishkaPass(){
     var canTake = unlocked && !isDone && (!isRoyalTab || psData.royal);
 
     var btnCls = "ps-btn lock";
-    var btnTxt = "🔒 " + (item.lvl * step) + " XP";
+    var btnTxt = "🔒 " + needXp + " XP";
     var clickAttr = "";
 
     if(isDone){
@@ -6033,14 +6078,14 @@ function renderMishkaPass(){
       btnCls = "ps-btn take";
       btnTxt = "Забрать";
       var trk = isRoyalTab ? "royal" : "free";
-      clickAttr = ' onclick="claimPassReward(' + item.lvl + ',\'' + trk + '\')"';
+      clickAttr = " onclick=\"claimPassReward(" + item.lvl + ",'" + trk + "')\"";
     } else if(isRoyalTab && !psData.royal){
       btnCls = "ps-btn lock";
       btnTxt = "👑 Нужен Pass";
     }
 
     var cardCls = "ps-card" + (isRoyalTab ? " royal-card" : "") + (unlocked ? " unlocked" : "") + (canTake ? " ready" : "") + (isDone ? " claimed" : "");
-    var subTxt = rew.type === "gift" ? "Настоящий подарок Telegram" : "Мгновенно на баланс звёзд";
+    var subTxt = (rew.type === "gift" ? "Настоящий подарок Telegram" : "Мгновенно на баланс") + " · нужно " + needXp + " XP";
 
     html += '<div class="' + cardCls + '">' +
       '<div class="ps-lvl-circle"><span>УР.</span><b>' + item.lvl + '</b></div>' +
@@ -6092,9 +6137,9 @@ window.claimPassReward = async function(lvl, track){
 
 window.claimAllPassRewards = async function(){
   var btn = q("#ps-claim-all");
-  if(btn) btn.disabled = true;
+  if(!btn || btn.disabled) return;
+  btn.disabled = true;
   var r = await apiPost("/api/pass/claim_all", {initData: tg.initData || ""});
-  if(btn) btn.disabled = false;
   if(r && r.ok){
     if(r.stars != null){ state.stars = r.stars; updateHUD(); }
     if(typeof sfx === "function") sfx("cash");
@@ -6104,6 +6149,7 @@ window.claimAllPassRewards = async function(){
     openMishkaPass();
   } else {
     toast("Нет доступных наград", true);
+    openMishkaPass();
   }
 };
 
@@ -6112,13 +6158,12 @@ async function syncPassQuiet(){
   var r = await apiPost("/api/pass/state", {initData: tg.initData});
   if(r && r.ok){
     var newXp = Number(r.xp) || 0;
-    if(lastKnownXp !== null && newXp > lastKnownXp){
+    if(lastKnownXp !== null && newXp > lastKnownXp + 0.001){
       showXpGain(newXp - lastKnownXp);
     }
     lastKnownXp = newXp;
     psData = r;
-    var lvList = Array.isArray(r.levels) ? r.levels : [];
-    updatePassMenuBtn(newXp, Number(r.step) || 100, lvList.length || 15);
+    updatePassMenuBtn(newXp, r.levels);
     var scr = q("#pass-screen");
     if(scr && scr.style.display === "flex") renderMishkaPass();
   }
@@ -6154,9 +6199,9 @@ if(typeof window.dieRunner === "function" && !window.dieRunner.__passHooked){
       .then(function(d){
         if(d && d.ok && d.you && d.you.passXp != null){
           var nx = Number(d.you.passXp) || 0;
-          if(lastKnownXp !== null && nx > lastKnownXp) showXpGain(nx - lastKnownXp);
+          if(lastKnownXp !== null && nx > lastKnownXp + 0.001) showXpGain(nx - lastKnownXp);
           lastKnownXp = nx;
-          updatePassMenuBtn(nx, 100, 15);
+          updatePassMenuBtn(nx, psData && psData.levels);
         }
       }).catch(function(){});
     }
