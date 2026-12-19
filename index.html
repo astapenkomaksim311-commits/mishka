@@ -6310,7 +6310,7 @@ setTimeout(syncPassQuiet, 1200);
 if(window.__p113)return;window.__p113=1;
 function q(s){return document.querySelector(s)}
 
-var currentRefLink = "https://t.me" + BOT_USERNAME + "?start=" + myUid();
+var currentRefLink = "https://" + "t.me/" + BOT_USERNAME + "?start=" + myUid();
 
 window.inviteFriend = async function(){
   if(typeof sfx === "function") sfx("click");
@@ -6365,7 +6365,7 @@ window.shareRefLink = function(){
   if(typeof sfx === "function") sfx("click");
   var txt = "Заходи в Mishka Game 🐻 — Краш, Башня, Арена и Mishka Pass! Лови +5 ⭐ бонусом по моей ссылке:";
   try{
-    tg.openTelegramLink("https://t.me" + encodeURIComponent(currentRefLink) + "&text=" + encodeURIComponent(txt));
+    tg.openTelegramLink("https://" + "t.me/share/url?url=" + encodeURIComponent(currentRefLink) + "&text=" + encodeURIComponent(txt));
   }catch(e){
     copyRefLink();
   }
