@@ -1068,6 +1068,9 @@ def merge_user(user, data):
             "passXp": round(float(old.get("passXp", 0) or 0), 2),
             "passClaimFree": list(old.get("passClaimFree", []) or []),
             "passClaimRoyal": list(old.get("passClaimRoyal", []) or []),
+            "refBy": old.get("refBy") or "",
+            "refCount": int(old.get("refCount", 0) or 0),
+            "refEarned": round(float(old.get("refEarned", 0) or 0), 2),
             "seasonNum": wk, "seasonStart": season_start, "seasonPts": pts,
             "ts": time.time(),
         }
@@ -1259,6 +1262,36 @@ def cmd_promocode(message):
 
 
 @bot.message_handler(content_types=['successful_payment'])
+REF_JOIN_BONUS = 10
+REF_NEWBIE_BONUS = 5
+REF_PERCENT = 0.05
+
+def _ref_reward_deposit(uid, stars_amount, friend_name):
+    try:
+        uid = str(uid)
+        bonus = int(math.floor(int(stars_amount) * REF_PERCENT))
+        if bonus < 1:
+            return
+        ref_id = ""
+        with LOCK:
+            p = PLAYERS.get(uid)
+            ref_id = str(p.get("refBy") or "") if p else ""
+            if not ref_id or ref_id == uid or ref_id not in PLAYERS:
+                return
+            inv = PLAYERS[ref_id]
+            inv["stars"] = int(inv.get("stars", 0) or 0) + bonus
+            inv["refEarned"] = round(float(inv.get("refEarned", 0) or 0) + bonus, 2)
+            save_players()
+        try:
+            bot.send_message(
+                int(ref_id),
+                f"💎 Твой реферал {esc(friend_name)} совершил оплату! Тебе начислено <b>+{bonus} ⭐</b> (5%).",
+                parse_mode="HTML"
+            )
+        except Exception:
+            pass
+    except Exception as e:
+        print("ref deposit error:", e)
 def got_payment(message):
     payload = message.successful_payment.invoice_payload
     amount = message.successful_payment.total_amount
@@ -1273,6 +1306,7 @@ def got_payment(message):
             text = "✅ Оплата прошла: буст x3!\nОткрой игру — буст активируется автоматически:"
         elif item_id == "pass":
             grant_or_create(uid, "pass", 1)
+            _ref_reward_deposit(uid, amount, name)
             text = "👑 Оплата прошла: Mishka Pass активирован!\nОткрой игру и забирай награды Королевской дорожки:"
         else:
             text = "✅ Оплата прошла!\nОткрой игру:"
@@ -1284,6 +1318,7 @@ def got_payment(message):
         return
 
     grant_or_create(uid, "stars", amount)
+    _ref_reward_deposit(uid, amount, name)
     notify_admin(f"💰 ПОПОЛНЕНИЕ! Игрок {esc(name)} купил {amount} звёзд — начислено на сервере.")
     markup = InlineKeyboardMarkup()
     markup.add(InlineKeyboardButton("🎮 Открыть игру",
@@ -2647,6 +2682,40 @@ class ApiHandler(BaseHTTPRequestHandler):
                         notify_admin_request(req)
 
                 self._reply(200, json.dumps({"ok": True, "stars": stars, "count": claimed_count, "gifts": len(gifts_to_send)}).encode("utf-8"))
+            elif self.path.startswith("/api/ref/info"):
+                user = validate_init_data(data.get("initData", ""))
+                if not user:
+                    self._reply(401, b'{"ok": false, "error": "auth"}')
+                    return
+                uid = str(user.get("id", ""))
+                with LOCK:
+                    me = PLAYERS.get(uid)
+                    if not me:
+                        self._reply(200, b'{"ok": false, "error": "nouser"}')
+                        return
+                    friends = []
+                    for pid, p in PLAYERS.items():
+                        if str(p.get("refBy") or "") == uid:
+                            friends.append({
+                                "name": p.get("name") or "Игрок",
+                                "avatar": p.get("avatar") or "snow",
+                                "lvl": player_level(p),
+                            })
+                    actual_cnt = len(friends)
+                    if int(me.get("refCount", 0) or 0) != actual_cnt:
+                        me["refCount"] = actual_cnt
+                        save_players()
+                    out = {
+                        "ok": True,
+                        "link": f"https://t.me{BOT_USERNAME}?start={uid}",
+                        "count": actual_cnt,
+                        "earned": round(float(me.get("refEarned", 0) or 0), 2),
+                        "joinBonus": REF_JOIN_BONUS,
+                        "newbieBonus": REF_NEWBIE_BONUS,
+                        "percent": int(REF_PERCENT * 100),
+                        "friends": friends[-25:],
+                    }
+                self._reply(200, json.dumps(out, ensure_ascii=False).encode("utf-8"))
             elif self.path.startswith("/api/topup"):
                 user = validate_init_data(data.get("initData", ""))
                 if not user:
@@ -2826,29 +2895,69 @@ def cmd_start(message):
         if changed:
             save_json(REQUESTS_FILE, REQUESTS)
 
-    # Обработка реферальной ссылки
+    # Обработка реферальной ссылки (строго 1 раз для нового игрока)
     ref = ""
     try:
         parts = message.text.split(maxsplit=1)
         if len(parts) > 1:
-           ref = str(parts[1]).strip()
-
+            ref = str(parts[1]).strip()
     except Exception:
         ref = ""
 
-    if ref and ref.isdigit() and ref != uid:
-        with LOCK:
-            _inv = PLAYERS.get(ref)
-        
-        if _inv:
-            grant_to(ref, "stars", 10)
-            try:
-                bot.send_message(
-                    int(ref),
-                    f"🤝 По твоей ссылке зашёл новый игрок {esc(display_name(message.from_user))}! Начислено +10 ⭐"
-                )
-            except Exception:
-                pass
+    reward_to_inviter = False
+    with LOCK:
+        is_brand_new = (uid not in PLAYERS)
+        if is_brand_new:
+            PLAYERS[uid] = {
+                "id": uid,
+                "username": uname,
+                "name": message.from_user.first_name or "Игрок",
+                "stars": REF_NEWBIE_BONUS if (ref and ref.isdigit() and ref != uid and ref in PLAYERS) else 0,
+                "best": 0,
+                "inv": [],
+                "skins": [],
+                "currentSkin": "bear",
+                "avatar": "snow",
+                "boostUntil": 0,
+                "passUntil": 0,
+                "passWeek": week_num(),
+                "passXp": 0.0,
+                "passClaimFree": [],
+                "passClaimRoyal": [],
+                "refBy": ref if (ref and ref.isdigit() and ref != uid and ref in PLAYERS) else "",
+                "refCount": 0,
+                "refEarned": 0.0,
+                "seasonNum": week_num(),
+                "seasonStart": 0,
+                "seasonPts": 0,
+                "ts": time.time(),
+            }
+            if PLAYERS[uid]["refBy"]:
+                inv = PLAYERS[ref]
+                inv["stars"] = int(inv.get("stars", 0) or 0) + REF_JOIN_BONUS
+                inv["refCount"] = int(inv.get("refCount", 0) or 0) + 1
+                inv["refEarned"] = round(float(inv.get("refEarned", 0) or 0) + REF_JOIN_BONUS, 2)
+                reward_to_inviter = True
+            save_players()
+
+    if reward_to_inviter:
+        try:
+            bot.send_message(
+                int(ref),
+                f"🤝 Новый друг <b>{esc(display_name(message.from_user))}</b> зарегистрировался по твоей ссылке!\n"
+                f"Начислено <b>+{REF_JOIN_BONUS} ⭐</b> + 5% со всех его пополнений.",
+                parse_mode="HTML"
+            )
+        except Exception:
+            pass
+        try:
+            bot.send_message(
+                int(uid),
+                f"🎁 Ты перешёл по приглашению друга и получил приветственный бонус <b>+{REF_NEWBIE_BONUS} ⭐</b>!",
+                parse_mode="HTML"
+            )
+        except Exception:
+            pass
 
     # Кнопка
     markup = InlineKeyboardMarkup()
