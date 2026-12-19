@@ -3117,15 +3117,6 @@ def _pass_req_xp(lvl):
         return 0
     return 100 + (lvl - 1) * 200
 
-def _pass_calc_lvl(xp):
-    xp = float(xp or 0)
-    cur = 0
-    for it in PASS_LEVELS:
-        if xp >= _pass_req_xp(it["lvl"]):
-            cur = it["lvl"]
-        else:
-            break
-    return cur
 
 def _pass_ensure(p):
     wk = week_num()
