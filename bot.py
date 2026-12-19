@@ -1267,9 +1267,9 @@ def got_payment(message):
             days = {"boost1": 1, "boost2": 2, "boost3": 5}.get(item_id, 1)
             grant_or_create(uid, "boost", days)
             text = "✅ Оплата прошла: буст x3!\nОткрой игру — буст активируется автоматически:"
-        elif item_id == "pass":
-            grant_or_create(uid, "pass", 1)
-            text = "✅ Оплата прошла: Пропуск активирован!\nОткрой игру — он включится автоматически:"
+     elif item_id == "pass":
+         grant_or_create(uid, "pass", 1)
+         text = "👑 Оплата прошла: Mishka Pass активирован!\nОткрой игру и забирай награды Королевской дорожки:"
         else:
             text = "✅ Оплата прошла!\nОткрой игру:"
         notify_admin(f"💰 ПОКУПКА! Игрок {esc(name)} купил {esc(item_id)}.")
@@ -2314,6 +2314,115 @@ class ApiHandler(BaseHTTPRequestHandler):
                 self._reply(200, json.dumps({"ok": True, "you": mine, "bot": bots,
                                              "result": res, "win": win, "stars": stars},
                                             ensure_ascii=False).encode("utf-8"))
+            elif self.path.startswith("/api/pass/state"):
+                user = validate_init_data(data.get("initData", ""))
+                if not user:
+                    self._reply(401, b'{"ok": false, "error": "auth"}')
+                    return
+                uid = str(user.get("id", ""))
+                with LOCK:
+                    me = PLAYERS.get(uid)
+                    if not me:
+                        self._reply(200, b'{"ok": false, "error": "nouser"}')
+                        return
+                    _pass_ensure(me)
+                    save_players()
+                    out = {
+                        "ok": True,
+                        "week": me["passWeek"],
+                        "xp": int(me["passXp"]),
+                        "step": PASS_STEP_XP,
+                        "royal": _pass_is_royal(me),
+                        "price": PASS_PRICE,
+                        "claimFree": list(me["passClaimFree"]),
+                        "claimRoyal": list(me["passClaimRoyal"]),
+                        "levels": PASS_LEVELS,
+                        "stars": int(me.get("stars", 0) or 0),
+                    }
+                self._reply(200, json.dumps(out, ensure_ascii=False).encode("utf-8"))
+
+            elif self.path.startswith("/api/pass/buy"):
+                user = validate_init_data(data.get("initData", ""))
+                if not user:
+                    self._reply(401, b'{"ok": false, "error": "auth"}')
+                    return
+                try:
+                    link = bot.create_invoice_link(
+                        provider_token="",
+                        title="Mishka Pass · Королевский пропуск",
+                        description="Доступ к золотым наградам, реальным подаркам и +25% XP",
+                        payload="pay_pass",
+                        currency="XTR",
+                        prices=[LabeledPrice(label="Royal Pass", amount=PASS_PRICE)],
+                    )
+                    self._reply(200, json.dumps({"ok": True, "invoice": link}).encode("utf-8"))
+                except Exception as e:
+                    print("pass buy error:", e)
+                    self._reply(200, b'{"ok": false}')
+
+            elif self.path.startswith("/api/pass/claim"):
+                user = validate_init_data(data.get("initData", ""))
+                if not user:
+                    self._reply(401, b'{"ok": false, "error": "auth"}')
+                    return
+                uid = str(user.get("id", ""))
+                try:
+                    lvl = int(data.get("lvl") or 0)
+                except Exception:
+                    lvl = 0
+                track = str(data.get("track") or "free")
+                item = next((x for x in PASS_LEVELS if x["lvl"] == lvl), None)
+                if not item or track not in ("free", "royal"):
+                    self._reply(200, b'{"ok": false, "error": "bad"}')
+                    return
+                gift_to_send = None
+                with LOCK:
+                    me = PLAYERS.get(uid)
+                    if not me:
+                        self._reply(200, b'{"ok": false, "error": "nouser"}')
+                        return
+                    _pass_ensure(me)
+                    cur_lvl = int(me["passXp"]) // PASS_STEP_XP
+                    if cur_lvl < lvl:
+                        self._reply(200, b'{"ok": false, "error": "locked"}')
+                        return
+                    if track == "royal" and not _pass_is_royal(me):
+                        self._reply(200, b'{"ok": false, "error": "noroyal"}')
+                        return
+                    claimed_list = me["passClaimFree"] if track == "free" else me["passClaimRoyal"]
+                    if lvl in claimed_list:
+                        self._reply(200, b'{"ok": false, "error": "claimed"}')
+                        return
+                    claimed_list.append(lvl)
+                    rew = item[track]
+                    if rew["type"] == "stars":
+                        me["stars"] = int(me.get("stars", 0) or 0) + int(rew["val"])
+                    else:
+                        gift_to_send = (rew["gid"], rew["label"])
+                    me["ts"] = time.time()
+                    save_players()
+                    stars = int(me.get("stars", 0) or 0)
+
+                if gift_to_send:
+                    gid, glabel = gift_to_send
+                    sent = send_real_gift(uid, gid)
+                    if sent:
+                        try:
+                            bot.send_message(int(uid), f"👑 Награда Mishka Pass: подарок {glabel} отправлен тебе!")
+                        except Exception:
+                            pass
+                        notify_admin(f"👑 Mishka Pass подарок выдан авто: {esc(display_name(user))} — {glabel}")
+                    else:
+                        req = {
+                            "uid": uid, "type": "gift", "id": gid, "id_gift": gid,
+                            "gift": f"Pass: {glabel}", "stars": 0,
+                            "name": display_name(user),
+                            "username": (user.get("username") or "").lstrip("@"),
+                        }
+                        add_request(req)
+                        notify_admin_request(req)
+
+                self._reply(200, json.dumps({"ok": True, "stars": stars, "gift": bool(gift_to_send)}).encode("utf-8"))
             elif self.path.startswith("/api/topup"):
                 user = validate_init_data(data.get("initData", ""))
                 if not user:
@@ -2607,6 +2716,7 @@ def qprog(uid, kind, val=1, mode="inc"):
                 continue
             newv = q["prog"] + val if mode == "inc" else max(q["prog"], int(val))
             if newv > q["prog"]:
+                _pass_add_xp(uid, 12)
                 q["prog"] = newv
                 changed = True
             if q["prog"] >= q["goal"]:
@@ -2630,6 +2740,55 @@ def qprog(uid, kind, val=1, mode="inc"):
 DICE_MIN = 1
 DICE_MAX = 100
 DICE_PAYOUT = 1.9
+# ===== MISHKA PASS (ПАСС РОЯЛЬ) =====
+PASS_PRICE = 150
+PASS_STEP_XP = 100
+PASS_LEVELS = [
+    {"lvl": 1,  "free": {"type": "stars", "val": 2,  "label": "2 ⭐"},  "royal": {"type": "stars", "val": 10, "label": "10 ⭐"}},
+    {"lvl": 2,  "free": {"type": "stars", "val": 2,  "label": "2 ⭐"},  "royal": {"type": "stars", "val": 12, "label": "12 ⭐"}},
+    {"lvl": 3,  "free": {"type": "stars", "val": 3,  "label": "3 ⭐"},  "royal": {"type": "stars", "val": 15, "label": "15 ⭐"}},
+    {"lvl": 4,  "free": {"type": "stars", "val": 3,  "label": "3 ⭐"},  "royal": {"type": "stars", "val": 18, "label": "18 ⭐"}},
+    {"lvl": 5,  "free": {"type": "stars", "val": 5,  "label": "5 ⭐"},  "royal": {"type": "gift",  "gid": "5170145012310081615", "label": "Сердечко 💝"}},
+    {"lvl": 6,  "free": {"type": "stars", "val": 3,  "label": "3 ⭐"},  "royal": {"type": "stars", "val": 15, "label": "15 ⭐"}},
+    {"lvl": 7,  "free": {"type": "stars", "val": 4,  "label": "4 ⭐"},  "royal": {"type": "stars", "val": 20, "label": "20 ⭐"}},
+    {"lvl": 8,  "free": {"type": "stars", "val": 4,  "label": "4 ⭐"},  "royal": {"type": "stars", "val": 22, "label": "22 ⭐"}},
+    {"lvl": 9,  "free": {"type": "stars", "val": 5,  "label": "5 ⭐"},  "royal": {"type": "stars", "val": 25, "label": "25 ⭐"}},
+    {"lvl": 10, "free": {"type": "stars", "val": 8,  "label": "8 ⭐"},  "royal": {"type": "gift",  "gid": "5170144170496491616", "label": "Торт 🎂"}},
+    {"lvl": 11, "free": {"type": "stars", "val": 4,  "label": "4 ⭐"},  "royal": {"type": "stars", "val": 25, "label": "25 ⭐"}},
+    {"lvl": 12, "free": {"type": "stars", "val": 5,  "label": "5 ⭐"},  "royal": {"type": "stars", "val": 30, "label": "30 ⭐"}},
+    {"lvl": 13, "free": {"type": "stars", "val": 5,  "label": "5 ⭐"},  "royal": {"type": "stars", "val": 35, "label": "35 ⭐"}},
+    {"lvl": 14, "free": {"type": "stars", "val": 7,  "label": "7 ⭐"},  "royal": {"type": "stars", "val": 40, "label": "40 ⭐"}},
+    {"lvl": 15, "free": {"type": "stars", "val": 25, "label": "25 ⭐"}, "royal": {"type": "gift",  "gid": "5170690322832818290", "label": "Кольцо 💍"}},
+]
+
+def _pass_ensure(p):
+    wk = week_num()
+    if p.get("passWeek") != wk:
+        p["passWeek"] = wk
+        p["passXp"] = 0
+        p["passClaimFree"] = []
+        p["passClaimRoyal"] = []
+    p.setdefault("passXp", 0)
+    p.setdefault("passClaimFree", [])
+    p.setdefault("passClaimRoyal", [])
+
+def _pass_is_royal(p):
+    return int(p.get("passUntil", 0) or 0) > int(time.time() * 1000)
+
+def _pass_add_xp(uid, base_xp):
+    try:
+        uid = str(uid)
+        with LOCK:
+            p = PLAYERS.get(uid)
+            if not p:
+                return
+            _pass_ensure(p)
+            mult = 1.25 if _pass_is_royal(p) else 1.0
+            gain = max(1, int(round(base_xp * mult)))
+            p["passXp"] = min(len(PASS_LEVELS) * PASS_STEP_XP, int(p.get("passXp", 0)) + gain)
+            save_players()
+    except Exception as e:
+        print("pass xp error:", e)
 def run_bot():
     bot.infinity_polling(timeout=25, long_polling_timeout=25)
 
