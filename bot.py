@@ -1078,10 +1078,7 @@ def merge_user(user, data):
         pts = max(0, best_new - season_start)
         av = data.get("avatar")
         avatar = av if av in AVATAR_IDS else (old.get("avatar") or "snow")
-        run = int(data.get("runStars", 0) or 0)
-        if run < 0:
-            run = 0
-        stars = int(old.get("stars", 0) or 0) + run
+        stars = int(old.get("stars", 0) or 0)
         inv = list(old.get("inv", []) or [])
         skins = sorted(set(old.get("skins", []) or []) | set(data.get("skins", []) or []))
         rec = {
@@ -1104,6 +1101,9 @@ def merge_user(user, data):
             "refBy": old.get("refBy") or "",
             "refCount": int(old.get("refCount", 0) or 0),
             "refEarned": round(float(old.get("refEarned", 0) or 0), 2),
+            "dailyDay": old.get("dailyDay") or "",
+            "dailyStreak": int(old.get("dailyStreak", 0) or 0),
+            "wheelDay": old.get("wheelDay") or "",
             "seasonNum": wk, "seasonStart": season_start, "seasonPts": pts,
             "ts": time.time(),
         }
@@ -2612,6 +2612,63 @@ class ApiHandler(BaseHTTPRequestHandler):
                         "friends": friends[-25:],
                     }
                 self._reply(200, json.dumps(out, ensure_ascii=False).encode("utf-8"))
+            elif self.path.startswith("/api/bonus/daily"):
+                user = validate_init_data(data.get("initData", ""))
+                if not user:
+                    self._reply(401, b'{"ok": false, "error": "auth"}')
+                    return
+                uid = str(user.get("id", ""))
+                day = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 3 * 3600))
+                yday = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 3 * 3600 - 86400))
+                with LOCK:
+                    me = PLAYERS.get(uid)
+                    if not me:
+                        self._reply(200, b'{"ok": false, "error": "nouser"}')
+                        return
+                    if me.get("dailyDay") == day:
+                        self._reply(200, b'{"ok": false, "error": "claimed"}')
+                        return
+                    streak = (int(me.get("dailyStreak", 0) or 0) + 1) if me.get("dailyDay") == yday else 1
+                    streak = min(7, max(1, streak))
+                    reward = 21 if streak == 7 else streak
+                    me["dailyDay"] = day
+                    me["dailyStreak"] = streak
+                    me["stars"] = int(me.get("stars", 0) or 0) + reward
+                    me["ts"] = time.time()
+                    save_players(immediate=True)
+                    stars = me["stars"]
+                self._reply(200, json.dumps({"ok": True, "reward": reward, "streak": streak, "stars": stars}).encode("utf-8"))
+
+            elif self.path.startswith("/api/bonus/wheel"):
+                user = validate_init_data(data.get("initData", ""))
+                if not user:
+                    self._reply(401, b'{"ok": false, "error": "auth"}')
+                    return
+                uid = str(user.get("id", ""))
+                day = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 3 * 3600))
+                sectors = [(0, 2, 20), (1, 5, 20), (2, 1, 25), (3, 10, 8), (4, 3, 15), (5, 50, 1), (6, 15, 4), (7, 5, 7)]
+                with LOCK:
+                    me = PLAYERS.get(uid)
+                    if not me:
+                        self._reply(200, b'{"ok": false, "error": "nouser"}')
+                        return
+                    if me.get("wheelDay") == day:
+                        self._reply(200, b'{"ok": false, "error": "claimed"}')
+                        return
+                    r = random.random() * 100.0
+                    acc = 0.0
+                    pick_idx, reward = 2, 1
+                    for idx_s, val_s, w_s in sectors:
+                        acc += w_s
+                        if r <= acc:
+                            pick_idx, reward = idx_s, val_s
+                            break
+                    me["wheelDay"] = day
+                    me["stars"] = int(me.get("stars", 0) or 0) + reward
+                    me["ts"] = time.time()
+                    save_players(immediate=True)
+                    stars = me["stars"]
+                self._reply(200, json.dumps({"ok": True, "idx": pick_idx, "reward": reward, "stars": stars}).encode("utf-8"))
             elif self.path.startswith("/api/topup"):
                 user = validate_init_data(data.get("initData", ""))
                 if not user:
@@ -3051,6 +3108,7 @@ if __name__ == "__main__":
     load_all()
     feed_load()
     threading.Thread(target=_ensure_fonts, daemon=True).start()
+    threading.Thread(target=refresh_gift_market, args=(True,), daemon=True).start()
     tw_load_state()
     ensure_season()
     threading.Thread(target=crash_auto_loop, daemon=True).start()
