@@ -5973,5 +5973,42 @@ setInterval(wirePassBtn, 1200);
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 112 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 113 · ЖИВОЙ СЧЁТЧИК XP НА КНОПКЕ PASS ===== -->
+<script>
+(function(){
+  "use strict";
+  if(window.__p113)return;window.__p113=1;
+
+  function updPassSilent(){
+    if(typeof apiPost === "function" && typeof tg !== "undefined" && tg.initData){
+      apiPost("/api/pass/state", {initData: tg.initData}).then(function(r){
+        if(r && r.ok){
+          var btn = document.getElementById("m-pass-btn");
+          var maxLv = (r.levels || []).length || 15;
+          var curLv = Math.min(maxLv, Math.floor((Number(r.xp) || 0) / (Number(r.step) || 100)));
+          if(btn){
+            btn.textContent = "👑 Mishka Pass · Ур. " + curLv + "/" + maxLv + " (" + (r.xp || 0) + " XP)";
+          }
+        }
+      }).catch(function(){});
+    }
+  }
+
+  ['exitCrash','exitTower','exitArena','exitUpgrade','exitRunner'].forEach(function(fn){
+    if(typeof window[fn] === "function"){
+      var orig = window[fn];
+      window[fn] = function(){
+        var res = orig.apply(this, arguments);
+        setTimeout(updPassSilent, 500);
+        return res;
+      };
+    }
+  });
+
+  setInterval(updPassSilent, 8000);
+  setTimeout(updPassSilent, 1500);
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 113 ===== -->
 </body>
 </html>
