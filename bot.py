@@ -390,14 +390,30 @@ def _render_live_card(mode_key, mode_title, player_name, sub_status, bet, mult, 
     if mode_key in ("crash", "tower"):
         m_val = max(1.01, float(mult))
         # Ровная шкала без странных дробных шагов
-        if m_val <= 2.0:
-            top_scale = 2.0
-        elif m_val <= 5.0:
-            top_scale = 5.0
-        elif m_val <= 15.0:
-            top_scale = 15.0
+        if m_val <= 1.50:
+            line_col, glow_col = "#94a3b8", "#475569"
+        elif m_val <= 2.00:
+            line_col, glow_col = "#38bdf8", "#0284c7"
+        elif m_val <= 4.00:
+            line_col, glow_col = "#22d3ee", "#0891b2"
+        elif m_val <= 6.00:
+            line_col, glow_col = "#4ade80", "#16a34a"
+        elif m_val <= 8.00:
+            line_col, glow_col = "#a3e635", "#65a30d"
+        elif m_val <= 10.00:
+            line_col, glow_col = "#facc15", "#ca8a04"
+        elif m_val <= 12.50:
+            line_col, glow_col = "#fbbf24", "#d97706"
+        elif m_val <= 15.00:
+            line_col, glow_col = "#fb923c", "#ea580c"
+        elif m_val <= 17.50:
+            line_col, glow_col = "#f87171", "#dc2626"
+        elif m_val <= 20.00:
+            line_col, glow_col = "#f43f5e", "#be123c"
+        elif m_val <= 22.49:
+            line_col, glow_col = "#c084fc", "#7e22ce"
         else:
-            top_scale = 25.0
+            line_col, glow_col = "#e879f9", "#a21caf"
 
         mid_scale = 1.0 + (top_scale - 1.0) / 2.0
         mid_lbl = f"×{mid_scale:.1f}".rstrip("0").rstrip(".").replace(".", ",")
