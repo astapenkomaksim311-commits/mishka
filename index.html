@@ -5728,5 +5728,30 @@ if(typeof _origDraw==="function"){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 110 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 111 · ОДИН ЧИСТЫЙ ФИНАЛ БЕЗ ДВОЙНОГО ВЗРЫВА ===== -->
+<script>
+(function(){
+"use strict";
+if(window.__p111)return;window.__p111=1;
+
+// 1. Убираем дублирующий салют/взрыв по центру экрана из Пакета 1
+var fx1=document.getElementById("m-fx");
+if(fx1)fx1.style.display="none";
+
+// 2. Мгновенно сбрасываем анимацию финала при старте нового раунда, чтобы не накладывалась на новую ракету
+var lastRound111=-1;
+setInterval(function(){
+  if(typeof isCrash==="undefined"||!isCrash)return;
+  if(typeof crSeenIdx!=="undefined"&&crSeenIdx!==lastRound111){
+    lastRound111=crSeenIdx;
+    if(typeof crBoomAnim!=="undefined")crBoomAnim=0;
+    if(typeof crBoomT!=="undefined")crBoomT=0;
+    if(typeof crFlash!=="undefined")crFlash=0;
+    if(typeof crShake!=="undefined")crShake=0;
+  }
+},60);
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 111 ===== -->
 </body>
 </html>
