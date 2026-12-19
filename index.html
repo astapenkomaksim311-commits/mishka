@@ -5753,84 +5753,167 @@ setInterval(function(){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 111 ===== -->
-<!-- ===== MISHKA UPGRADES · ПАКЕТ 112 · MISHKA PASS (PASS ROYALE) ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 112 · MISHKA PASS ROYALE ===== -->
 <style>
+.btn,button,.cr-chip,.chip,.m-rep,.m-close{animation:none!important}
+#m-snow18{z-index:1!important;opacity:.42!important}
+
 #pass-screen{
-  background:radial-gradient(ellipse at 50% 0%,#2b1d52 0%,#121029 48%,#070914 100%)!important;
-  padding:calc(52px + env(safe-area-inset-top)) 12px 90px!important;
+  background:radial-gradient(ellipse at 50% -10%,#3b1d7a 0%,#151230 45%,#080a16 100%)!important;
+  padding:calc(54px + env(safe-area-inset-top)) 14px 96px!important;
+  z-index:35!important;
 }
+.ps-container{width:100%;max-width:390px;display:flex;flex-direction:column;gap:12px}
+
 .ps-hero{
-  width:100%;max-width:380px;border-radius:18px;padding:14px;margin-bottom:10px;
-  background:linear-gradient(135deg,rgba(251,191,36,.18),rgba(139,92,246,.22));
-  border:1.5px solid rgba(251,191,36,.5);box-shadow:0 8px 24px rgba(0,0,0,.45);
+  border-radius:22px;padding:16px;position:relative;overflow:hidden;
+  background:linear-gradient(145deg,rgba(251,191,36,.16),rgba(124,58,237,.24));
+  border:1.5px solid rgba(251,191,36,.45);
+  box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15);
 }
-.ps-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.ps-title{font-size:20px;font-weight:900;color:#fde68a;text-shadow:0 0 14px rgba(251,191,36,.5)}
-.ps-lvl-badge{
-  background:linear-gradient(135deg,#f59e0b,#d97706);color:#1a1002;
-  font-weight:900;font-size:13px;padding:5px 11px;border-radius:12px;
+.ps-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ps-title{font-size:22px;font-weight:900;color:#fef08a;letter-spacing:.3px;display:flex;align-items:center;gap:6px}
+.ps-lvl-pill{
+  background:linear-gradient(135deg,#fbbf24,#d97706);color:#1a0f00;
+  font-weight:900;font-size:13px;padding:6px 12px;border-radius:99px;
+  box-shadow:0 4px 12px rgba(245,158,11,.4);
 }
-.ps-bar{width:100%;height:10px;background:rgba(15,23,42,.85);border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.12)}
-.ps-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#fbbf24);border-radius:8px;transition:width .4s ease}
-.ps-sub{display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;margin-top:5px;font-weight:700}
+.ps-bar-wrap{width:100%;height:12px;background:rgba(9,13,26,.9);border-radius:99px;padding:2px;border:1px solid rgba(255,255,255,.12)}
+.ps-bar-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#a855f7,#fbbf24);border-radius:99px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.ps-meta{display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;margin-top:7px;font-weight:700}
+
+.ps-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 #ps-buy-btn{
-  width:100%;margin-top:10px;padding:12px;border:none;border-radius:14px;
-  background:linear-gradient(135deg,#fbbf24,#f59e0b,#ea580c);color:#1c1102;
-  font-size:15px;font-weight:900;box-shadow:0 4px 18px rgba(245,158,11,.45);
+  width:100%;padding:13px;border:none;border-radius:15px;
+  background:linear-gradient(135deg,#fde047,#f59e0b,#ea580c);color:#1c0f00;
+  font-size:15px;font-weight:900;box-shadow:0 6px 20px rgba(245,158,11,.45);
+  transition:transform .12s;
 }
+#ps-buy-btn:active{transform:scale(.97)}
 #ps-buy-btn.active{
-  background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 4px 16px rgba(16,185,129,.35);
+  background:linear-gradient(135deg,#10b981,#047857);color:#ecfdf5;
+  box-shadow:0 4px 16px rgba(16,185,129,.35);
 }
-.ps-cols{
-  display:grid;grid-template-columns:1fr 44px 1fr;gap:6px;width:100%;max-width:380px;
-  text-align:center;font-size:11px;font-weight:900;margin-bottom:6px;color:#94a3b8;
+#ps-claim-all{
+  width:100%;padding:11px;border:1.5px solid #4ade80;border-radius:14px;
+  background:rgba(22,101,52,.45);color:#86efac;font-size:13px;font-weight:900;
+  display:none;transition:transform .12s;
 }
-.ps-cols span:first-child{color:#7dd3fc}
-.ps-cols span:last-child{color:#fbbf24}
-#ps-list{width:100%;max-width:380px;display:flex;flex-direction:column;gap:7px}
-.ps-row{display:grid;grid-template-columns:1fr 44px 1fr;gap:6px;align-items:stretch}
-.ps-node{
-  display:flex;align-items:center;justify-content:center;border-radius:12px;
-  background:#1e293b;border:1.5px solid #334155;font-weight:900;font-size:13px;color:#94a3b8;
+#ps-claim-all:active{transform:scale(.97)}
+
+.ps-tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  background:rgba(15,23,42,.85);padding:5px;border-radius:16px;
+  border:1px solid rgba(255,255,255,.08);
 }
-.ps-node.open{background:linear-gradient(135deg,#38bdf8,#2563eb);border-color:#93c5fd;color:#fff;box-shadow:0 0 12px rgba(56,189,248,.45)}
-.ps-cell{
-  border-radius:13px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  background:rgba(15,23,42,.92);border:1.5px solid #293548;min-height:66px;position:relative;
+.ps-tab{
+  padding:11px 8px;border:none;border-radius:12px;font-size:13px;font-weight:900;
+  background:transparent;color:#94a3b8;transition:all .2s ease;
+  display:flex;align-items:center;justify-content:center;gap:6px;
 }
-.ps-cell.royal{background:linear-gradient(145deg,rgba(46,32,12,.92),rgba(28,20,12,.95));border-color:rgba(251,191,36,.35)}
-.ps-cell.ready{border-color:#4ade80;box-shadow:0 0 14px rgba(74,222,128,.35);cursor:pointer}
-.ps-cell.royal.ready{border-color:#fbbf24;box-shadow:0 0 16px rgba(251,191,36,.45)}
-.ps-cell.done{opacity:.55;border-color:#1e293b}
-.ps-rw-lbl{font-size:12px;font-weight:900;color:#f8fafc;text-align:center}
-.ps-cell.royal .ps-rw-lbl{color:#fde68a}
-.ps-tag{font-size:10px;font-weight:900;padding:3px 8px;border-radius:8px}
-.ps-tag.take{background:#22c55e;color:#052e16}
-.ps-cell.royal .ps-tag.take{background:#fbbf24;color:#271702}
-.ps-tag.ok{color:#4ade80}
-.ps-tag.lock{color:#64748b}
+.ps-tab.active.free{
+  background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;
+  box-shadow:0 4px 14px rgba(37,99,235,.4);
+}
+.ps-tab.active.royal{
+  background:linear-gradient(135deg,#d97706,#9333ea);color:#fef08a;
+  box-shadow:0 4px 14px rgba(217,119,6,.4);
+}
+.ps-badge-cnt{
+  background:#22c55e;color:#052e16;font-size:11px;font-weight:900;
+  padding:1px 6px;border-radius:99px;display:none;
+}
+.ps-badge-cnt.show{display:inline-block}
+
+#ps-cards{display:flex;flex-direction:column;gap:9px}
+.ps-card{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 14px;border-radius:18px;
+  background:rgba(15,23,42,.92);border:1.5px solid #1e293b;
+  transition:transform .15s,border-color .2s;
+}
+.ps-card.royal-card{
+  background:linear-gradient(135deg,rgba(45,27,10,.92),rgba(30,16,52,.92));
+  border-color:rgba(251,191,36,.28);
+}
+.ps-card.ready{
+  border-color:#4ade80;box-shadow:0 0 18px rgba(74,222,128,.22);
+}
+.ps-card.royal-card.ready{
+  border-color:#fbbf24;box-shadow:0 0 20px rgba(251,191,36,.28);
+}
+.ps-card.claimed{opacity:.58}
+
+.ps-lvl-circle{
+  width:42px;height:42px;border-radius:14px;flex-shrink:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:#1e293b;border:1.5px solid #334155;font-weight:900;color:#94a3b8;
+}
+.ps-lvl-circle span{font-size:9px;text-transform:uppercase;opacity:.75}
+.ps-lvl-circle b{font-size:15px;line-height:1.1}
+.ps-card.unlocked .ps-lvl-circle{
+  background:linear-gradient(135deg,#38bdf8,#2563eb);border-color:#93c5fd;color:#fff;
+}
+.ps-card.royal-card.unlocked .ps-lvl-circle{
+  background:linear-gradient(135deg,#fbbf24,#ea580c);border-color:#fef08a;color:#1a0f00;
+}
+
+.ps-rw-info{flex:1;min-width:0}
+.ps-rw-title{font-size:16px;font-weight:900;color:#f8fafc;margin-bottom:2px}
+.ps-card.royal-card .ps-rw-title{color:#fde68a}
+.ps-rw-sub{font-size:11px;color:#94a3b8;font-weight:700}
+
+.ps-btn{
+  padding:10px 14px;border:none;border-radius:12px;font-size:12px;font-weight:900;
+  flex-shrink:0;min-width:96px;text-align:center;
+}
+.ps-btn.take{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 4px 12px rgba(34,197,94,.35)}
+.ps-card.royal-card .ps-btn.take{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a0f00;box-shadow:0 4px 12px rgba(245,158,11,.4)}
+.ps-btn.done{background:rgba(30,41,59,.8);color:#4ade80;border:1px solid rgba(74,222,128,.3)}
+.ps-btn.lock{background:rgba(15,23,42,.8);color:#64748b;border:1px solid #1e293b}
+
+#ps-xp-toast{
+  position:fixed;top:calc(52px + env(safe-area-inset-top));right:12px;z-index:95;
+  background:linear-gradient(135deg,#7c3aed,#2563eb);border:1.5px solid #c4b5fd;
+  color:#fff;font-size:12px;font-weight:900;padding:6px 12px;border-radius:99px;
+  box-shadow:0 6px 18px rgba(124,58,237,.5);opacity:0;transform:translateY(-8px);
+  transition:all .25s ease;pointer-events:none;
+}
+#ps-xp-toast.show{opacity:1;transform:translateY(0)}
 </style>
+
+<div id="ps-xp-toast">+15 XP · Mishka Pass</div>
 
 <div id="pass-screen" class="modal">
   <button class="close-modal" onclick="closeModal('pass-screen')">✕</button>
-  <div class="ps-hero">
-    <div class="ps-top">
-      <div class="ps-title">👑 Mishka Pass</div>
-      <div class="ps-lvl-badge" id="ps-lvl">Ур. 0 / 15</div>
+  <div class="ps-container">
+    <div class="ps-hero">
+      <div class="ps-head">
+        <div class="ps-title">👑 Mishka Pass</div>
+        <div class="ps-lvl-pill" id="ps-lvl">Ур. 0 / 15</div>
+      </div>
+      <div class="ps-bar-wrap"><div class="ps-bar-fill" id="ps-fill" style="width:0%"></div></div>
+      <div class="ps-meta">
+        <span id="ps-xp-txt">0 / 1500 XP</span>
+        <span id="ps-bonus-txt">XP за любую ставку и игру</span>
+      </div>
+      <div class="ps-actions">
+        <button id="ps-buy-btn" onclick="buyMishkaPass()">👑 Купить Royal Pass · 150 ⭐</button>
+        <button id="ps-claim-all" onclick="claimAllPassRewards()">✨ Забрать все доступные награды</button>
+      </div>
     </div>
-    <div class="ps-bar"><div class="ps-fill" id="ps-fill" style="width:0%"></div></div>
-    <div class="ps-sub">
-      <span id="ps-xp-txt">0 / 1500 XP</span>
-      <span id="ps-bonus-txt">+12 XP за каждую игру</span>
+
+    <div class="ps-tabs">
+      <button class="ps-tab active free" id="ps-tab-free" onclick="switchPassTab('free')">
+        ❄️ Бесплатно <span class="ps-badge-cnt" id="ps-cnt-free">0</span>
+      </button>
+      <button class="ps-tab royal" id="ps-tab-royal" onclick="switchPassTab('royal')">
+        👑 Royal Pass <span class="ps-badge-cnt" id="ps-cnt-royal">0</span>
+      </button>
     </div>
-    <button id="ps-buy-btn" onclick="buyMishkaPass()">👑 Активировать Royal Pass · 150 ⭐</button>
+
+    <div id="ps-cards"></div>
   </div>
-  <div class="ps-cols">
-    <span>❄️ БЕСПЛАТНО</span>
-    <span>УР.</span>
-    <span>👑 ROYAL PASS</span>
-  </div>
-  <div id="ps-list"></div>
 </div>
 
 <script>
@@ -5840,16 +5923,44 @@ if(window.__p112)return;window.__p112=1;
 function q(s){return document.querySelector(s)}
 
 var psData = null;
+var psTab = "free";
+var lastKnownXp = null;
+
+function showXpGain(diff){
+  var el = q("#ps-xp-toast");
+  if(!el || diff <= 0) return;
+  el.textContent = "👑 +" + diff + " XP · Mishka Pass";
+  el.classList.add("show");
+  clearTimeout(el._tm);
+  el._tm = setTimeout(function(){ el.classList.remove("show"); }, 2200);
+}
+
+function updatePassMenuBtn(xp, step, maxLv){
+  var btn = q("#m-pass-btn");
+  if(!btn) return;
+  var curLv = Math.min(maxLv, Math.floor(xp / step));
+  btn.textContent = "👑 Mishka Pass · Ур. " + curLv + "/" + maxLv + " (" + xp + " XP)";
+}
+
+window.switchPassTab = function(tab){
+  psTab = tab;
+  if(typeof sfx === "function") sfx("click");
+  var tf = q("#ps-tab-free"), tr = q("#ps-tab-royal");
+  if(tf) tf.className = "ps-tab free" + (tab === "free" ? " active" : "");
+  if(tr) tr.className = "ps-tab royal" + (tab === "royal" ? " active" : "");
+  renderMishkaPass();
+};
 
 window.openMishkaPass = async function(){
-  if(typeof sfx==="function")sfx("click");
+  if(typeof sfx === "function") sfx("click");
   var scr = q("#pass-screen");
   if(scr) scr.style.display = "flex";
-  var list = q("#ps-list");
-  if(list && !psData) list.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:13px">Загружаю награды сезона…</div>';
+  var box = q("#ps-cards");
+  if(box && !psData) box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:13px;padding:20px">Загружаю сезон…</div>';
   var r = await apiPost("/api/pass/state", {initData: tg.initData || ""});
   if(r && r.ok){
     psData = r;
+    lastKnownXp = Number(r.xp) || 0;
     if(r.stars != null){ state.stars = r.stars; updateHUD(); }
     renderMishkaPass();
   }
@@ -5859,51 +5970,88 @@ function renderMishkaPass(){
   if(!psData) return;
   var xp = Number(psData.xp) || 0;
   var step = Number(psData.step) || 100;
-  var maxLv = (psData.levels || []).length || 15;
+  var levels = psData.levels || [];
+  var maxLv = levels.length || 15;
   var curLv = Math.min(maxLv, Math.floor(xp / step));
   var pct = Math.min(100, Math.round((xp / (maxLv * step)) * 100));
+
+  updatePassMenuBtn(xp, step, maxLv);
 
   q("#ps-lvl").textContent = "Ур. " + curLv + " / " + maxLv;
   q("#ps-fill").style.width = pct + "%";
   q("#ps-xp-txt").textContent = xp + " / " + (maxLv * step) + " XP";
-  q("#ps-bonus-txt").textContent = psData.royal ? "⚡ Бонус +25% XP активен" : "Играй в любые режимы для XP";
+  q("#ps-bonus-txt").textContent = psData.royal ? "⚡ Бонус +25% XP активен" : "+25% XP с Royal Pass";
 
-  var btn = q("#ps-buy-btn");
+  var buyBtn = q("#ps-buy-btn");
   if(psData.royal){
-    btn.className = "active";
-    btn.textContent = "👑 Royal Pass активен · Сезон " + (psData.week || "");
+    buyBtn.className = "active";
+    buyBtn.textContent = "👑 Royal Pass активен · Сезон " + (psData.week || "");
   } else {
-    btn.className = "";
-    btn.textContent = "👑 Купить Royal Pass · " + (psData.price || 150) + " ⭐";
+    buyBtn.className = "";
+    buyBtn.textContent = "👑 Активировать Royal Pass · " + (psData.price || 150) + " ⭐";
   }
 
+  var freeReadyCnt = 0, royalReadyCnt = 0;
+  var cFree = Array.isArray(psData.claimFree) ? psData.claimFree : [];
+  var cRoyal = Array.isArray(psData.claimRoyal) ? psData.claimRoyal : [];
+
+  levels.forEach(function(it){
+    if(curLv >= it.lvl){
+      if(cFree.indexOf(it.lvl) < 0) freeReadyCnt++;
+      if(psData.royal && cRoyal.indexOf(it.lvl) < 0) royalReadyCnt++;
+    }
+  });
+
+  var cf = q("#ps-cnt-free"), cr = q("#ps-cnt-royal");
+  if(cf){ cf.textContent = freeReadyCnt; cf.className = "ps-badge-cnt" + (freeReadyCnt > 0 ? " show" : ""); }
+  if(cr){ cr.textContent = royalReadyCnt; cr.className = "ps-badge-cnt" + (royalReadyCnt > 0 ? " show" : ""); }
+
+  var allBtn = q("#ps-claim-all");
+  var totalReady = freeReadyCnt + royalReadyCnt;
+  if(allBtn){
+    allBtn.style.display = totalReady > 0 ? "block" : "none";
+    allBtn.textContent = "✨ Забрать все доступные награды (" + totalReady + ")";
+  }
+
+  var isRoyalTab = (psTab === "royal");
   var html = "";
-  (psData.levels || []).forEach(function(item){
+  levels.forEach(function(item){
     var unlocked = curLv >= item.lvl;
-    var fDone = (psData.claimFree || []).indexOf(item.lvl) >= 0;
-    var rDone = (psData.claimRoyal || []).indexOf(item.lvl) >= 0;
+    var rew = isRoyalTab ? item.royal : item.free;
+    var doneList = isRoyalTab ? cRoyal : cFree;
+    var isDone = doneList.indexOf(item.lvl) >= 0;
+    var canTake = unlocked && !isDone && (!isRoyalTab || psData.royal);
 
-    var fReady = unlocked && !fDone;
-    var rReady = unlocked && psData.royal && !rDone;
+    var btnCls = "ps-btn lock";
+    var btnTxt = "🔒 " + (item.lvl * step) + " XP";
+    var clickAttr = "";
 
-    var fTag = fDone ? '<span class="ps-tag ok">✓ Получено</span>'
-             : (fReady ? '<span class="ps-tag take">Забрать</span>' : '<span class="ps-tag lock">🔒</span>');
+    if(isDone){
+      btnCls = "ps-btn done";
+      btnTxt = "✓ Получено";
+    } else if(canTake){
+      btnCls = "ps-btn take";
+      btnTxt = "Забрать";
+      var trk = isRoyalTab ? "royal" : "free";
+      clickAttr = ' onclick="claimPassReward(' + item.lvl + ',\'' + trk + '\')"';
+    } else if(isRoyalTab && !psData.royal){
+      btnCls = "ps-btn lock";
+      btnTxt = "👑 Нужен Pass";
+    }
 
-    var rTag = rDone ? '<span class="ps-tag ok">✓ Получено</span>'
-             : (rReady ? '<span class="ps-tag take">Забрать</span>'
-             : (!psData.royal ? '<span class="ps-tag lock">👑 Нужен Pass</span>' : '<span class="ps-tag lock">🔒</span>'));
+    var cardCls = "ps-card" + (isRoyalTab ? " royal-card" : "") + (unlocked ? " unlocked" : "") + (canTake ? " ready" : "") + (isDone ? " claimed" : "");
+    var subTxt = rew.type === "gift" ? "Настоящий подарок Telegram" : "Мгновенно на баланс звёзд";
 
-    html += '<div class="ps-row">' +
-      '<div class="ps-cell' + (fReady ? ' ready' : '') + (fDone ? ' done' : '') + '" onclick="claimPassReward(' + item.lvl + ',\'free\')">' +
-        '<div class="ps-rw-lbl">' + item.free.label + '</div>' + fTag +
+    html += '<div class="' + cardCls + '">' +
+      '<div class="ps-lvl-circle"><span>УР.</span><b>' + item.lvl + '</b></div>' +
+      '<div class="ps-rw-info">' +
+        '<div class="ps-rw-title">' + rew.label + '</div>' +
+        '<div class="ps-rw-sub">' + subTxt + '</div>' +
       '</div>' +
-      '<div class="ps-node' + (unlocked ? ' open' : '') + '">' + item.lvl + '</div>' +
-      '<div class="ps-cell royal' + (rReady ? ' ready' : '') + (rDone ? ' done' : '') + '" onclick="claimPassReward(' + item.lvl + ',\'royal\')">' +
-        '<div class="ps-rw-lbl">' + item.royal.label + '</div>' + rTag +
-      '</div>' +
+      '<button class="' + btnCls + '"' + clickAttr + '>' + btnTxt + '</button>' +
     '</div>';
   });
-  q("#ps-list").innerHTML = html;
+  q("#ps-cards").innerHTML = html;
 }
 
 window.buyMishkaPass = async function(){
@@ -5911,14 +6059,15 @@ window.buyMishkaPass = async function(){
     toast("👑 Royal Pass уже активирован на этот сезон!");
     return;
   }
-  if(typeof sfx==="function")sfx("click");
+  if(typeof sfx === "function") sfx("click");
   var r = await apiPost("/api/pass/buy", {initData: tg.initData || ""});
   if(r && r.ok && r.invoice){
     try{
       tg.openInvoice(r.invoice, function(st){
         if(st === "paid"){
-          setTimeout(openMishkaPass, 700);
-          setTimeout(openMishkaPass, 2200);
+          toast("👑 Royal Pass оплачен! Обновляю награды…");
+          setTimeout(openMishkaPass, 600);
+          setTimeout(openMishkaPass, 2000);
         }
       });
     }catch(e){}
@@ -5928,25 +6077,12 @@ window.buyMishkaPass = async function(){
 };
 
 window.claimPassReward = async function(lvl, track){
-  if(!psData) return;
-  var curLv = Math.floor((Number(psData.xp) || 0) / (Number(psData.step) || 100));
-  if(curLv < lvl){
-    toast("Набери " + (lvl * psData.step) + " XP для этого уровня", true);
-    return;
-  }
-  if(track === "royal" && !psData.royal){
-    toast("👑 Активируй Royal Pass, чтобы забрать золотую награду!", true);
-    return;
-  }
-  var list = track === "free" ? psData.claimFree : psData.claimRoyal;
-  if(list && list.indexOf(lvl) >= 0) return;
-
   var r = await apiPost("/api/pass/claim", {initData: tg.initData || "", lvl: lvl, track: track});
   if(r && r.ok){
     if(r.stars != null){ state.stars = r.stars; updateHUD(); }
-    if(typeof sfx==="function")sfx("cash");
-    if(typeof haptic==="function")haptic("success");
-    if(typeof mConfetti==="function")mConfetti(70);
+    if(typeof sfx === "function") sfx("cash");
+    if(typeof haptic === "function") haptic("success");
+    if(typeof mConfetti === "function") mConfetti(70);
     toast(r.gift ? "🎁 Подарок из Mishka Pass отправлен тебе!" : "⭐ Награда зачислена на баланс!");
     openMishkaPass();
   } else {
@@ -5954,14 +6090,88 @@ window.claimPassReward = async function(lvl, track){
   }
 };
 
-/* Добавляем яркую кнопку Mishka Pass в главное меню */
+window.claimAllPassRewards = async function(){
+  var btn = q("#ps-claim-all");
+  if(btn) btn.disabled = true;
+  var r = await apiPost("/api/pass/claim_all", {initData: tg.initData || ""});
+  if(btn) btn.disabled = false;
+  if(r && r.ok){
+    if(r.stars != null){ state.stars = r.stars; updateHUD(); }
+    if(typeof sfx === "function") sfx("cash");
+    if(typeof haptic === "function") haptic("success");
+    if(typeof mConfetti === "function") mConfetti(100);
+    toast("✨ Забрано наград: " + (r.count || 1) + "!");
+    openMishkaPass();
+  } else {
+    toast("Нет доступных наград", true);
+  }
+};
+
+async function syncPassQuiet(){
+  if(!tg.initData) return;
+  var r = await apiPost("/api/pass/state", {initData: tg.initData});
+  if(r && r.ok){
+    var newXp = Number(r.xp) || 0;
+    if(lastKnownXp !== null && newXp > lastKnownXp){
+      showXpGain(newXp - lastKnownXp);
+    }
+    lastKnownXp = newXp;
+    psData = r;
+    var lvList = Array.isArray(r.levels) ? r.levels : [];
+    updatePassMenuBtn(newXp, Number(r.step) || 100, lvList.length || 15);
+    var scr = q("#pass-screen");
+    if(scr && scr.style.display === "flex") renderMishkaPass();
+  }
+}
+
+var _origApiPost = window.apiPost;
+if(typeof _origApiPost === "function" && !_origApiPost.__passHooked){
+  window.apiPost = async function(ep, body){
+    var res = await _origApiPost.apply(this, arguments);
+    var path = String(ep || "");
+    if(res && res.ok && (
+      path.indexOf("/api/crash/bet") === 0 ||
+      path.indexOf("/api/tower/start") === 0 ||
+      path.indexOf("/api/tower/pick") === 0 ||
+      path.indexOf("/api/arena/bet") === 0 ||
+      path.indexOf("/api/case/open") === 0 ||
+      path.indexOf("/api/upgrade/roll") === 0 ||
+      path.indexOf("/api/dice") === 0
+    )){
+      setTimeout(syncPassQuiet, 250);
+    }
+    return res;
+  };
+  window.apiPost.__passHooked = true;
+}
+
+if(typeof window.dieRunner === "function" && !window.dieRunner.__passHooked){
+  var _origDie = window.dieRunner;
+  window.dieRunner = function(){
+    var out = _origDie.apply(this, arguments);
+    if(tg.initData && typeof _origApiPost === "function"){
+      _origApiPost("/api/sync", {initData: tg.initData, best: state.best || 0, avatar: state.avatar, runStars: 0, runDone: 1})
+      .then(function(d){
+        if(d && d.ok && d.you && d.you.passXp != null){
+          var nx = Number(d.you.passXp) || 0;
+          if(lastKnownXp !== null && nx > lastKnownXp) showXpGain(nx - lastKnownXp);
+          lastKnownXp = nx;
+          updatePassMenuBtn(nx, 100, 15);
+        }
+      }).catch(function(){});
+    }
+    return out;
+  };
+  window.dieRunner.__passHooked = true;
+}
+
 function wirePassBtn(){
   var menu = q("#menu");
   if(!menu || q("#m-pass-btn")) return;
   var btn = document.createElement("button");
   btn.id = "m-pass-btn";
   btn.className = "btn btn-stars";
-  btn.style.cssText = "background:linear-gradient(135deg,#fbbf24,#d97706,#9333ea)!important;border:1.5px solid #fde68a!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.5)";
+  btn.style.cssText = "background:linear-gradient(135deg,#f59e0b,#d97706,#7c3aed)!important;border:1.5px solid #fde68a!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.45)";
   btn.textContent = "👑 Mishka Pass · Награды сезона";
   btn.onclick = openMishkaPass;
   var arenaBtn = menu.querySelector(".btn-arena");
@@ -5970,45 +6180,9 @@ function wirePassBtn(){
 }
 wirePassBtn();
 setInterval(wirePassBtn, 1200);
+setTimeout(syncPassQuiet, 1200);
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 112 ===== -->
-<!-- ===== MISHKA UPGRADES · ПАКЕТ 113 · ЖИВОЙ СЧЁТЧИК XP НА КНОПКЕ PASS ===== -->
-<script>
-(function(){
-  "use strict";
-  if(window.__p113)return;window.__p113=1;
-
-  function updPassSilent(){
-    if(typeof apiPost === "function" && typeof tg !== "undefined" && tg.initData){
-      apiPost("/api/pass/state", {initData: tg.initData}).then(function(r){
-        if(r && r.ok){
-          var btn = document.getElementById("m-pass-btn");
-          var maxLv = (r.levels || []).length || 15;
-          var curLv = Math.min(maxLv, Math.floor((Number(r.xp) || 0) / (Number(r.step) || 100)));
-          if(btn){
-            btn.textContent = "👑 Mishka Pass · Ур. " + curLv + "/" + maxLv + " (" + (r.xp || 0) + " XP)";
-          }
-        }
-      }).catch(function(){});
-    }
-  }
-
-  ['exitCrash','exitTower','exitArena','exitUpgrade','exitRunner'].forEach(function(fn){
-    if(typeof window[fn] === "function"){
-      var orig = window[fn];
-      window[fn] = function(){
-        var res = orig.apply(this, arguments);
-        setTimeout(updPassSilent, 500);
-        return res;
-      };
-    }
-  });
-
-  setInterval(updPassSilent, 8000);
-  setTimeout(updPassSilent, 1500);
-})();
-</script>
-<!-- ===== /MISHKA UPGRADES · ПАКЕТ 113 ===== -->
 </body>
 </html>
