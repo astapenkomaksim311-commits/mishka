@@ -1261,7 +1261,6 @@ def cmd_promocode(message):
     bot.send_message(message.chat.id, f"✅ Промокод «{code}» создан: {uses} активаций по {reward} ⭐")
 
 
-@bot.message_handler(content_types=['successful_payment'])
 REF_JOIN_BONUS = 10
 REF_NEWBIE_BONUS = 5
 REF_PERCENT = 0.05
@@ -1292,6 +1291,8 @@ def _ref_reward_deposit(uid, stars_amount, friend_name):
             pass
     except Exception as e:
         print("ref deposit error:", e)
+
+@bot.message_handler(content_types=['successful_payment'])
 def got_payment(message):
     payload = message.successful_payment.invoice_payload
     amount = message.successful_payment.total_amount
