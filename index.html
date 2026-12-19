@@ -5466,16 +5466,10 @@ window.drawCrash=function(){
 
   window.crRocketX=ex;window.crRocketY=ey;
 
-  var lineCol="#38bdf8",glowCol="rgba(56,189,248,0.38)",fillTop="rgba(56,189,248,0.24)";
-  if(ended){
-    lineCol="#ff6b6b";glowCol="rgba(255,107,107,0.40)";fillTop="rgba(255,107,107,0.18)";
-  }else if(mVal>=15.0){
-    lineCol="#f43f5e";glowCol="rgba(244,63,94,0.44)";fillTop="rgba(244,63,94,0.26)";
-  }else if(mVal>=5.0){
-    lineCol="#fbbf24";glowCol="rgba(251,191,36,0.42)";fillTop="rgba(251,191,36,0.25)";
-  }else if(mVal>=2.0){
-    lineCol="#4ade80";glowCol="rgba(74,222,128,0.42)";fillTop="rgba(74,222,128,0.25)";
-  }
+  var activeHex=(typeof window.crColor==="function")?window.crColor(mVal):"#38bdf8";
+  var lineCol=ended?"#ff6b6b":activeHex;
+  var glowCol=ended?"rgba(255,107,107,0.40)":(activeHex+"66");
+  var fillTop=ended?"rgba(255,107,107,0.18)":(activeHex+"3d");
 
   if(flying||ended){
     var areaGrad=c.createLinearGradient(0,ey,0,sy);
