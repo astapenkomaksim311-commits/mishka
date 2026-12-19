@@ -6373,5 +6373,96 @@ window.shareRefLink = function(){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 113 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 114 · ОПТИМИЗАЦИЯ И ФИКС БАГОВ UI ===== -->
+<style>
+/* 1. Плавный скролл во всех окнах на iOS и Android без залипаний */
+.modal{
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;
+  touch-action:pan-y!important;
+}
+#cr-bets,#ar-players,#tw-hist,#ps-cards,#rf-friends{
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;
+}
+
+/* 2. Мгновенный отклик кнопок без задержки 300мс на мобильных */
+button,.btn,.card,.u2-g,.ps-card,.cr-chip,.bet-chip,.ar-chip,.tw-door{
+  touch-action:manipulation!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+}
+input{
+  -webkit-user-select:text!important;
+  user-select:text!important;
+}
+
+/* 3. Защита от зависшего экрана загрузки load104 */
+#load104{pointer-events:none!important}
+</style>
+
+<script>
+(function(){
+"use strict";
+if(window.__p114)return;window.__p114=1;
+
+/* 1. Возвращаем экран на место после закрытия клавиатуры (фикс "уехавшего" интерфейса на iPhone/Android) */
+document.addEventListener("focusout",function(e){
+  if(e.target&&e.target.tagName==="INPUT"){
+    setTimeout(function(){
+      try{window.scrollTo(0,0);document.body.scrollTop=0}catch(err){}
+    },80);
+  }
+},true);
+
+/* 2. Принудительно прячем экран загрузки load104, если он залип дольше 900мс */
+setInterval(function(){
+  var ld=document.getElementById("load104");
+  if(ld&&ld.style.display!=="none"){
+    if(!ld.__shownAt)ld.__shownAt=Date.now();
+    else if(Date.now()-ld.__shownAt>900){
+      ld.classList.remove("on");
+      ld.style.display="none";
+      ld.__shownAt=0;
+    }
+  }else if(ld){
+    ld.__shownAt=0;
+  }
+},300);
+
+/* 3. Защита от двойных случайных кликов по кнопкам ставок и покупки (анти-даблклик 350мс) */
+var lastBtnClick=0;
+document.addEventListener("click",function(e){
+  var btn=e.target&&e.target.closest?e.target.closest("#bet-submit,#tw-start,#tw-cash,#ar-action,#u2-go,#ps-buy-btn,#ps-claim-all,#m-dice-go"):null;
+  if(!btn)return;
+  var now=Date.now();
+  if(now-lastBtnClick<350){
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    return;
+  }
+  lastBtnClick=now;
+},true);
+
+/* 4. Оптимизация FPS: ставим отрисовку меню и Краша на паузу, когда открыто поверх модальное окно */
+var modalIds=["pass-screen","ref-screen","gifts-shop","topup","withdraw","leaderboard","stats","avatars","promo","admin","m-cases","m-quests","m-dice","m-hist","m-wheel","m-ach"];
+function anyModalOpen(){
+  for(var i=0;i<modalIds.length;i++){
+    var el=document.getElementById(modalIds[i]);
+    if(el&&el.style.display&&el.style.display!=="none")return true;
+  }
+  return false;
+}
+var _origMenuTick=window.menuTick;
+if(typeof _origMenuTick==="function"){
+  window.menuTick=function(){
+    if(anyModalOpen())return;
+    return _origMenuTick.apply(this,arguments);
+  };
+}
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 114 ===== -->
 </body>
 </html>
