@@ -5214,7 +5214,7 @@ setInterval(function(){wake();ensureMusic()},400);
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 107 ===== -->
-<!-- ===== MISHKA UPGRADES · ПАКЕТ 108 · ЧИСТАЯ ЗИМНЯЯ РАКЕТА + ДУГА (БЕЗ МИШКИ) ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 108 · ПЛАВНЫЙ ПОЛЁТ ===== -->
 <script>
 (function(){
 "use strict";
@@ -5225,6 +5225,11 @@ var T0_108=Date.now(),last108=Date.now();
 var SNOW108=[],snowReady108=false;
 var offFar108=0,offMid108=0;
 var FIN108=[],finPrev108=0;
+
+// Плавное сглаживание полёта и камеры
+var smoothMult108=1.01;
+var smoothTop108=2.0;
+var lastIdx108=-1;
 
 function initSnow108(){
   SNOW108=[];
@@ -5274,7 +5279,6 @@ function drawMiniWinterRocket(c,x,y,angle,flying,mVal){
   c.translate(x,y);
   c.rotate(angle);
 
-  // Реактивное ледяное пламя из сопла
   var t=Date.now()*0.028;
   var fl=(flying?1.0:0.45)*(0.88+Math.sin(t)*0.18);
   var fLen=(24+Math.min(20,(mVal-1)*1.4))*fl;
@@ -5291,12 +5295,10 @@ function drawMiniWinterRocket(c,x,y,angle,flying,mVal){
   c.closePath();
   c.fill();
 
-  // Синие крылышки
   c.fillStyle="#2563eb";
   c.beginPath();c.moveTo(-6,-5);c.lineTo(-16,-13);c.lineTo(-12,-4);c.closePath();c.fill();
   c.beginPath();c.moveTo(-6,5);c.lineTo(-16,13);c.lineTo(-12,4);c.closePath();c.fill();
 
-  // Ледяной бело-голубой корпус ракеты
   var bodyGrad=c.createLinearGradient(0,-7.5,0,7.5);
   bodyGrad.addColorStop(0,"#ffffff");
   bodyGrad.addColorStop(0.5,"#bae6fd");
@@ -5309,7 +5311,6 @@ function drawMiniWinterRocket(c,x,y,angle,flying,mVal){
   c.closePath();
   c.fill();
 
-  // Золотой носовой обтекатель
   c.fillStyle="#fbbf24";
   c.beginPath();
   c.moveTo(11,-3.8);
@@ -5318,7 +5319,6 @@ function drawMiniWinterRocket(c,x,y,angle,flying,mVal){
   c.closePath();
   c.fill();
 
-  // Иллюминатор-льдинка
   c.fillStyle="#0f172a";
   c.beginPath();c.arc(2,0,3.2,0,6.28);c.fill();
   c.strokeStyle="#ffffff";c.lineWidth=1.3;c.stroke();
@@ -5349,11 +5349,31 @@ window.drawCrash=function(){
   var t=(now-T0_108)/1000;
   var flying=(typeof crPhase!=="undefined"&&crPhase==="fly"&&(!crBoomAnim||crBoomAnim<=0));
   var ended=(typeof crBoomAnim!=="undefined"&&crBoomAnim>0);
-  var mVal=Math.max(1.01,Number(ended?crBoomX:crMult)||1.01);
+  var curIdx=(typeof crSeenIdx!=="undefined")?crSeenIdx:-1;
+
+  if(curIdx!==lastIdx108){
+    lastIdx108=curIdx;
+    smoothMult108=1.01;
+    smoothTop108=2.0;
+  }
+
+  var rawTarget=Math.max(1.01,Number(ended?crBoomX:crMult)||1.01);
+
+  if(flying){
+    if(rawTarget>smoothMult108){
+      smoothMult108+=(rawTarget-smoothMult108)*Math.min(1,dt*14);
+    }
+  }else if(ended){
+    smoothMult108=rawTarget;
+  }else{
+    smoothMult108=1.01;
+    smoothTop108=2.0;
+  }
+
+  var mVal=smoothMult108;
 
   c.clearRect(0,0,w,h);
 
-  // 1. Ночное зимнее небо + северное сияние
   var bg=c.createLinearGradient(0,0,0,h);
   bg.addColorStop(0,"#0a1530");bg.addColorStop(0.55,"#10275c");bg.addColorStop(1,"#1c3f78");
   c.fillStyle=bg;c.fillRect(0,0,w,h);
@@ -5373,7 +5393,6 @@ window.drawCrash=function(){
   }
   c.restore();
 
-  // 2. Дальние ёлки и нижний сугроб (низкий, чтобы не мешать графику)
   var spd=flying?70+Math.min(500,(mVal-1)*70):6;
   offFar108+=spd*dt*0.35;offMid108+=spd*dt*0.75;
   drawForest108(c,w,h,offFar108,130,0.09,0.16,0.96,"rgba(150,186,228,0.55)","rgba(240,248,255,0.75)",0.8);
@@ -5384,7 +5403,6 @@ window.drawCrash=function(){
   c.fillStyle="rgba(248,252,255,0.96)";
   c.beginPath();c.ellipse(w*0.75,h*1.04,w*0.52,h*0.10,0,0,6.28);c.fill();
 
-  // Падающий снег
   var spdK=1+spd/220;
   c.fillStyle="rgba(255,255,255,0.72)";
   SNOW108.forEach(function(s,idx){
@@ -5393,17 +5411,15 @@ window.drawCrash=function(){
     c.beginPath();c.arc(s.x*w,s.y*h,s.r,0,6.28);c.fill();
   });
 
-  // 3. Сетка иксов (аккуратно поднята над сугробами)
   var hasAuto=(typeof crPlaced!=="undefined"&&crPlaced&&typeof crAutoOn!=="undefined"&&crAutoOn&&typeof crAutoX!=="undefined"&&crAutoX>1.01);
   var autoTarget=hasAuto?Number(crAutoX):0;
-  var refScale=Math.max(mVal,hasAuto?autoTarget*1.12:1.01);
 
-  var topScale=2.0;
-  if(refScale>15.0)topScale=Math.ceil(refScale*1.2);
-  else if(refScale>5.0)topScale=16.0;
-  else if(refScale>2.0)topScale=6.0;
-  else if(refScale>1.5)topScale=2.5;
-  var midScale=Number((1+(topScale-1)/2).toFixed(1));
+  var desiredTop=Math.max(2.0,mVal*1.28,hasAuto?autoTarget*1.15:2.0);
+  if(desiredTop>smoothTop108){
+    smoothTop108+=(desiredTop-smoothTop108)*Math.min(1,dt*3.5);
+  }
+  var topScale=smoothTop108;
+  var midScale=1+(topScale-1)/2;
 
   var padL=48,padR=20,padT=26,padB=36;
   var gx1=padL,gx2=w-padR,gy1=padT,gy2=h-padB;
@@ -5414,8 +5430,8 @@ window.drawCrash=function(){
 
   var levels=[
     {y:gy2,lbl:"×1"},
-    {y:(gy1+gy2)/2,lbl:"×"+String(midScale).replace(".",",")},
-    {y:gy1,lbl:"×"+String(topScale).replace(".",",")}
+    {y:(gy1+gy2)/2,lbl:"×"+midScale.toFixed(1).replace(".",",")},
+    {y:gy1,lbl:"×"+topScale.toFixed(1).replace(".",",")}
   ];
 
   levels.forEach(function(lv){
@@ -5436,10 +5452,9 @@ window.drawCrash=function(){
     c.beginPath();c.moveTo(vx,gy1);c.lineTo(vx,gy2);c.stroke();
   }
 
-  // 4. Координаты ракеты строго на кривой
   var sx=gx1+6,sy=gy2;
-  var progX=Math.min(0.88,Math.max(0.02,Math.log(mVal)/Math.log(25)));
-  var ratioY=Math.min(1,Math.max(0,(mVal-1)/(topScale-1)));
+  var progX=Math.min(0.86,Math.max(0.02,Math.log(mVal)/Math.log(25)));
+  var ratioY=Math.min(0.92,Math.max(0,(mVal-1)/(topScale-1)));
 
   var ex=(flying||ended)?(sx+(gx2-sx)*progX):(sx+16);
   var ey=(flying||ended)?(gy2-(gy2-gy1)*ratioY):(gy2-8);
@@ -5451,7 +5466,6 @@ window.drawCrash=function(){
 
   window.crRocketX=ex;window.crRocketY=ey;
 
-  // 5. Светящаяся дуга траектории
   var lineCol="#38bdf8",glowCol="rgba(56,189,248,0.38)",fillTop="rgba(56,189,248,0.24)";
   if(ended){
     lineCol="#ff6b6b";glowCol="rgba(255,107,107,0.40)";fillTop="rgba(255,107,107,0.18)";
@@ -5479,9 +5493,8 @@ window.drawCrash=function(){
     c.restore();
   }
 
-  // 6. Пунктирная линия автовывода
   if(hasAuto&&autoTarget>1.01&&autoTarget<=topScale){
-    var aRatio=Math.min(1,Math.max(0,(autoTarget-1)/(topScale-1)));
+    var aRatio=Math.min(0.92,Math.max(0,(autoTarget-1)/(topScale-1)));
     var ay=gy2-(gy2-gy1)*aRatio;
     var hit=(typeof crCashed!=="undefined"&&crCashed)||mVal>=autoTarget;
     var aCol=hit?"#4ade80":"#ffd54a";
@@ -5511,7 +5524,6 @@ window.drawCrash=function(){
     c.restore();
   }
 
-  // 7. Финал или сама зимняя ракета
   if(ended){
     if(finPrev108<=0){seedEndParticles(ex,ey);if(typeof cr51FinishS==="function")cr51FinishS()}
     finPrev108=crBoomAnim;
@@ -5528,7 +5540,6 @@ window.drawCrash=function(){
     drawMiniWinterRocket(c,ex,ey,tangentAngle,flying,mVal);
   }
 
-  // Всплывающий выигрыш при кэшауте
   if(typeof crFloat!=="undefined"&&crFloat&&crFloat.l>0){
     c.globalAlpha=Math.min(1,crFloat.l/30);
     c.fillStyle="#ffd54a";c.font="900 20px Segoe UI";c.textAlign="center";
@@ -5544,6 +5555,5 @@ window.drawCrash=function(){
 };
 })();
 </script>
-<!-- ===== /MISHKA UPGRADES · ПАКЕТ 108 ===== -->
 </body>
 </html>
