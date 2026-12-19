@@ -809,6 +809,8 @@ def cr_settle_auto(idx, ms):
                     p["stars"] = int(p.get("stars", 0) or 0) + win
                     p["ts"] = time.time()
                 b["cash"] = mx
+                if mx >= 1.30:
+                    _pass_add_xp(uid, b["amt"] * 0.2)
                 changed = True
                 if win >= FEED_MIN_WIN:
                     fed.append((uid, b.get("name") or "Игрок", int(b["amt"]), mx, int(win)))
@@ -821,12 +823,24 @@ def cr_settle_auto(idx, ms):
 
 
 def crash_auto_loop():
+    settled_lose = set()
     while True:
         try:
             ms = int(time.time() * 1000)
             idx, ph, t, left, _prev = cr_phase(ms)
             if ph == "fly":
                 cr_settle_auto(idx, ms)
+            prev_idx = idx - 1
+            if prev_idx >= 0 and prev_idx not in settled_lose and prev_idx in CRASH_BETS:
+                settled_lose.add(prev_idx)
+                if len(settled_lose) > 50:
+                    settled_lose.pop()
+                with LOCK:
+                    rd = CRASH_BETS.get(prev_idx) or {}
+                    for uid, b in rd.items():
+                        if b.get("cash") is None and not b.get("xp_paid"):
+                            b["xp_paid"] = True
+                            _pass_add_xp(uid, b["amt"] * 0.15)
         except Exception:
             pass
         time.sleep(0.1)
@@ -1487,6 +1501,9 @@ def arena_draw(r):
     win = int(total * (1 - ARENA_FEE))
     mx = round(win / max(1, winner["stake"]), 2)
     grant_to(winner["uid"], "stars", win)
+    if len(r["players"]) >= 2:
+        for pl in r["players"]:
+            _pass_add_xp(pl["uid"], pl["stake"] * 0.2)
     r["phase"] = "finished"
     r["finished"] = time.time()
     r["result"] = {"uid": winner["uid"], "name": winner["name"],
@@ -1968,7 +1985,6 @@ class ApiHandler(BaseHTTPRequestHandler):
                     me["ts"] = time.time()
                     save_players()
                     stars = me["stars"]
-                    _pass_add_xp(uid, bet * 0.2)
                 seed = f"{uid}:{int(time.time() * 1000)}:{os.urandom(8).hex()}"
                 ghash = hashlib.sha256(seed.encode()).hexdigest()
                 TOWER_GAMES[uid] = {"bet": bet, "seed": seed, "hash": ghash,
@@ -2019,7 +2035,6 @@ class ApiHandler(BaseHTTPRequestHandler):
                     g["floor"] = floor
                     g.setdefault("path", []).append(door)
                     mult = TOWER_MULTS[floor - 1]
-                    _pass_add_xp(uid, 1.0)
                     tw_save_state()
                     tw_log("pick", uid, door=door, floor=floor, mult=mult)
                     if floor >= TOWER_FLOORS:
@@ -2075,6 +2090,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                     save_players()
                     stars = me["stars"]
                     qprog(uid, "tower", 1)
+                    _pass_add_xp(uid, min(tbet * 0.5, tbet * 0.12 * tfloor))
                     TOWER_GAMES.pop(uid, None)
                     tw_save_state()
                     tw_log("cashout", uid, bet=tbet, floor=tfloor, mult=mult, win=win, seed=seed)
@@ -2155,7 +2171,6 @@ class ApiHandler(BaseHTTPRequestHandler):
                         r = arena_round_new()
                         ARENA["round"] = r
                     qprog(uid, "arena", 1)
-                    _pass_add_xp(uid, stake * 0.2)
                     r["players"].append({"uid": uid, "name": display_name(user),
                                          "avatar": me.get("avatar") or "snow", "lvl": player_level(me), "stake": stake})
                 self._reply(200, json.dumps({"ok": True, "stars": stars}).encode("utf-8"))
@@ -2800,7 +2815,6 @@ class ApiHandler(BaseHTTPRequestHandler):
                     me["stars"] = int(me.get("stars", 0) or 0) - amt
                     rd[uid] = {"name": display_name(user), "amt": amt, "auto": auto, "cash": None}
                     qprog(uid, "crash", 1)
-                    _pass_add_xp(uid, amt * 0.2)
                     save_players()
                     stars = me["stars"]
                 self._reply(200, json.dumps({"ok": True, "stars": stars}).encode("utf-8"))
@@ -2833,6 +2847,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                     me["stars"] = int(me.get("stars", 0) or 0) + win
                     me["ts"] = time.time()
                     b["cash"] = mx
+                    if mx >= 1.30:
+                        _pass_add_xp(uid, b["amt"] * 0.2)
                     save_players()
                     if mx >= 2:
                         qprog(uid, "crashx2", 1)
