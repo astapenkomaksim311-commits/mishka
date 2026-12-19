@@ -651,8 +651,25 @@ def load_all():
         print("records reset to 0 for all players")
 
 
-def save_players():
-    save_json(PLAYERS_FILE, PLAYERS)
+_PLAYERS_DIRTY = False
+
+def save_players(immediate=False):
+    global _PLAYERS_DIRTY
+    if immediate:
+        _PLAYERS_DIRTY = False
+        save_json(PLAYERS_FILE, PLAYERS)
+    else:
+        _PLAYERS_DIRTY = True
+
+def _players_flush_loop():
+    global _PLAYERS_DIRTY
+    while True:
+        time.sleep(1.5)
+        if _PLAYERS_DIRTY:
+            with LOCK:
+                _PLAYERS_DIRTY = False
+                snap = dict(PLAYERS)
+            save_json(PLAYERS_FILE, snap)
 
 
 def week_num():
@@ -3030,6 +3047,7 @@ def run_bot():
     bot.infinity_polling(timeout=25, long_polling_timeout=25)
 
 if __name__ == "__main__":
+    threading.Thread(target=_players_flush_loop, daemon=True).start()
     load_all()
     feed_load()
     threading.Thread(target=_ensure_fonts, daemon=True).start()
