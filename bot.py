@@ -1052,7 +1052,8 @@ def merge_user(user, data):
     wk = week_num()
     with LOCK:
         old = PLAYERS.get(uid, {})
-        best_new = max(int(old.get("best", 0) or 0), int(data.get("best", 0) or 0))
+     prev_best = int(old.get("best", 0) or 0)
+     best_new = max(prev_best, int(data.get("best", 0) or 0))
         if old.get("seasonNum") == wk:
             season_start = int(old.get("seasonStart", 0) or 0)
         else:
@@ -1072,6 +1073,7 @@ def merge_user(user, data):
             "name": user.get("first_name") or "Игрок",
             "stars": stars,
             "best": best_new,
+            "_prevBest": prev_best,
             "inv": inv,
             "skins": skins,
             "currentSkin": old.get("currentSkin") or "bear",
@@ -2050,6 +2052,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                         else:
                             stars = None
                         qprog(uid, "tower", 1)
+                        _pass_add_xp(uid, tbet * 0.5)
                         TOWER_GAMES.pop(uid, None)
                         tw_save_state()
                         tw_log("top", uid, bet=tbet, mult=mult, win=win, seed=seed)
@@ -2558,147 +2561,6 @@ class ApiHandler(BaseHTTPRequestHandler):
 
                 self._reply(200, json.dumps({"ok": True, "stars": stars, "count": claimed_count, "gifts": len(gifts_to_send)}).encode("utf-8"))
 
-            elif self.path.startswith("/api/pass/buy"):
-                user = validate_init_data(data.get("initData", ""))
-                if not user:
-                    self._reply(401, b'{"ok": false, "error": "auth"}')
-                    return
-                try:
-                    link = bot.create_invoice_link(
-                        provider_token="",
-                        title="Mishka Pass · Королевский пропуск",
-                        description="Доступ к золотым наградам, реальным подаркам и +25% XP",
-                        payload="pay_pass",
-                        currency="XTR",
-                        prices=[LabeledPrice(label="Royal Pass", amount=PASS_PRICE)],
-                    )
-                    self._reply(200, json.dumps({"ok": True, "invoice": link}).encode("utf-8"))
-                except Exception as e:
-                    print("pass buy error:", e)
-                    self._reply(200, b'{"ok": false}')
-
-            elif self.path.startswith("/api/pass/claim"):
-                user = validate_init_data(data.get("initData", ""))
-                if not user:
-                    self._reply(401, b'{"ok": false, "error": "auth"}')
-                    return
-                uid = str(user.get("id", ""))
-                try:
-                    lvl = int(data.get("lvl") or 0)
-                except Exception:
-                    lvl = 0
-                track = str(data.get("track") or "free")
-                item = next((x for x in PASS_LEVELS if x["lvl"] == lvl), None)
-                if not item or track not in ("free", "royal"):
-                    self._reply(200, b'{"ok": false, "error": "bad"}')
-                    return
-                gift_to_send = None
-                with LOCK:
-                    me = PLAYERS.get(uid)
-                    if not me:
-                        self._reply(200, b'{"ok": false, "error": "nouser"}')
-                        return
-                    _pass_ensure(me)
-                    cur_lvl = int(me["passXp"]) // PASS_STEP_XP
-                    if cur_lvl < lvl:
-                        self._reply(200, b'{"ok": false, "error": "locked"}')
-                        return
-                    if track == "royal" and not _pass_is_royal(me):
-                        self._reply(200, b'{"ok": false, "error": "noroyal"}')
-                        return
-                    claimed_list = me["passClaimFree"] if track == "free" else me["passClaimRoyal"]
-                    if lvl in claimed_list:
-                        self._reply(200, b'{"ok": false, "error": "claimed"}')
-                        return
-                    claimed_list.append(lvl)
-                    rew = item[track]
-                    if rew["type"] == "stars":
-                        me["stars"] = int(me.get("stars", 0) or 0) + int(rew["val"])
-                    else:
-                        gift_to_send = (rew["gid"], rew["label"])
-                    me["ts"] = time.time()
-                    save_players()
-                    stars = int(me.get("stars", 0) or 0)
-
-                if gift_to_send:
-                    gid, glabel = gift_to_send
-                    sent = send_real_gift(uid, gid)
-                    if sent:
-                        try:
-                            bot.send_message(int(uid), f"👑 Награда Mishka Pass: подарок {glabel} отправлен тебе!")
-                        except Exception:
-                            pass
-                        notify_admin(f"👑 Mishka Pass подарок выдан авто: {esc(display_name(user))} — {glabel}")
-                    else:
-                        req = {
-                            "uid": uid, "type": "gift", "id": gid, "id_gift": gid,
-                            "gift": f"Pass: {glabel}", "stars": 0,
-                            "name": display_name(user),
-                            "username": (user.get("username") or "").lstrip("@"),
-                        }
-                        add_request(req)
-                        notify_admin_request(req)
-
-                self._reply(200, json.dumps({"ok": True, "stars": stars, "gift": bool(gift_to_send)}).encode("utf-8"))
-            elif self.path.startswith("/api/pass/claim_all"):
-                user = validate_init_data(data.get("initData", ""))
-                if not user:
-                    self._reply(401, b'{"ok": false, "error": "auth"}')
-                    return
-                uid = str(user.get("id", ""))
-                gifts_to_send = []
-                claimed_count = 0
-                with LOCK:
-                    me = PLAYERS.get(uid)
-                    if not me:
-                        self._reply(200, b'{"ok": false, "error": "nouser"}')
-                        return
-                    _pass_ensure(me)
-                    cur_lvl = int(me["passXp"]) // PASS_STEP_XP
-                    is_roy = _pass_is_royal(me)
-                    for item in PASS_LEVELS:
-                        lv = item["lvl"]
-                        if cur_lvl < lv:
-                            continue
-                        if lv not in me["passClaimFree"]:
-                            me["passClaimFree"].append(lv)
-                            rew = item["free"]
-                            if rew["type"] == "stars":
-                                me["stars"] = int(me.get("stars", 0) or 0) + int(rew["val"])
-                            else:
-                                gifts_to_send.append((rew["gid"], rew["label"]))
-                            claimed_count += 1
-                        if is_roy and lv not in me["passClaimRoyal"]:
-                            me["passClaimRoyal"].append(lv)
-                            rew = item["royal"]
-                            if rew["type"] == "stars":
-                                me["stars"] = int(me.get("stars", 0) or 0) + int(rew["val"])
-                            else:
-                                gifts_to_send.append((rew["gid"], rew["label"]))
-                            claimed_count += 1
-                    me["ts"] = time.time()
-                    save_players()
-                    stars = int(me.get("stars", 0) or 0)
-
-                for gid, glabel in gifts_to_send:
-                    sent = send_real_gift(uid, gid)
-                    if sent:
-                        try:
-                            bot.send_message(int(uid), f"👑 Награда Mishka Pass: подарок {glabel} отправлен тебе!")
-                        except Exception:
-                            pass
-                        notify_admin(f"👑 Mishka Pass подарок выдан авто: {esc(display_name(user))} — {glabel}")
-                    else:
-                        req = {
-                            "uid": uid, "type": "gift", "id": gid, "id_gift": gid,
-                            "gift": f"Pass: {glabel}", "stars": 0,
-                            "name": display_name(user),
-                            "username": (user.get("username") or "").lstrip("@"),
-                        }
-                        add_request(req)
-                        notify_admin_request(req)
-
-                self._reply(200, json.dumps({"ok": True, "stars": stars, "count": claimed_count, "gifts": len(gifts_to_send)}).encode("utf-8"))
             elif self.path.startswith("/api/ref/info"):
                 user = validate_init_data(data.get("initData", ""))
                 if not user:
