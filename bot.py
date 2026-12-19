@@ -1052,8 +1052,8 @@ def merge_user(user, data):
     wk = week_num()
     with LOCK:
         old = PLAYERS.get(uid, {})
-     prev_best = int(old.get("best", 0) or 0)
-     best_new = max(prev_best, int(data.get("best", 0) or 0))
+        prev_best = int(old.get("best", 0) or 0)
+        best_new = max(prev_best, int(data.get("best", 0) or 0))
         if old.get("seasonNum") == wk:
             season_start = int(old.get("seasonStart", 0) or 0)
         else:
@@ -2990,11 +2990,6 @@ def _pass_calc_lvl(xp):
             break
     return cur
 
-def _pass_req_xp(lvl):
-    lvl = int(lvl)
-    if lvl <= 0:
-        return 0
-    return 100 + (lvl - 1) * 200
 
 
 def _pass_ensure(p):
