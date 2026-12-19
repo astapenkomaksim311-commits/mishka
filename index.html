@@ -5555,5 +5555,127 @@ window.drawCrash=function(){
 };
 })();
 </script>
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 109 · ЦВЕТА ДИАПАЗОНОВ И ДИЗАЙН КРАША ===== -->
+<style>
+/* Единый аккуратный стиль кнопок и интерфейса в Краше */
+#crash-screen{
+  background:radial-gradient(ellipse at 50% 10%,#162b56 0%,#0b1530 55%,#060b19 100%)!important;
+  gap:6px!important;
+}
+#cr-top{margin-bottom:2px!important}
+#cr-online{
+  background:rgba(16,44,34,.92)!important;border:1.5px solid #2ecc71!important;
+  color:#86efac!important;border-radius:14px!important;padding:7px 12px!important;font-size:12px!important;
+}
+#cr-bal{
+  background:linear-gradient(135deg,#fbbf24,#d97706)!important;border:1.5px solid #fde68a!important;
+  color:#1e1302!important;border-radius:14px!important;padding:7px 14px!important;font-size:14px!important;font-weight:900!important;
+}
+#cr-chips{gap:6px!important;padding:4px 2px!important}
+.cr-chip{
+  min-width:68px!important;padding:8px 11px!important;border-radius:12px!important;
+  font-size:13px!important;font-weight:900!important;
+  background:rgba(15,23,42,.92)!important;border:1.5px solid rgba(148,163,184,.28)!important;
+  box-shadow:0 3px 10px rgba(0,0,0,.35)!important;
+}
+.cr-chip.hot{
+  background:rgba(30,41,59,.98)!important;border-width:2px!important;
+  transform:scale(1.04)!important;box-shadow:0 0 14px rgba(255,255,255,.18)!important;
+}
+
+/* Панель представки и главная кнопка действия */
+#cr-pre{gap:6px!important;padding:2px 0!important}
+#pre-dec,#pre-inc{
+  background:#1e293b!important;border:1.5px solid #3b82f6!important;color:#f8fafc!important;
+  border-radius:12px!important;width:42px!important;height:42px!important;font-size:20px!important;
+}
+#pre-amt{
+  background:#0f172a!important;border:1.5px solid #3b82f6!important;color:#fbbf24!important;
+  border-radius:12px!important;height:42px!important;font-size:16px!important;
+}
+#pre-go{
+  background:linear-gradient(135deg,#3b82f6,#1d4ed8)!important;border:1.5px solid #60a5fa!important;
+  color:#fff!important;border-radius:12px!important;height:42px!important;font-size:13px!important;
+  box-shadow:0 4px 14px rgba(37,99,235,.4)!important;
+}
+#pre-cancel{
+  background:#dc2626!important;border:none!important;color:#fff!important;
+  border-radius:10px!important;padding:6px 10px!important;font-size:12px!important;
+}
+#cr-action{
+  background:linear-gradient(135deg,#22c55e,#15803d)!important;border:1.5px solid #86efac!important;
+  color:#fff!important;border-radius:16px!important;padding:14px!important;font-size:16px!important;
+  font-weight:900!important;box-shadow:0 6px 20px rgba(34,197,94,.38)!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.35)!important;
+}
+#cr-action.cash{
+  background:linear-gradient(135deg,#fbbf24,#ea580c)!important;border:1.5px solid #fef08a!important;
+  color:#111827!important;text-shadow:none!important;
+  box-shadow:0 6px 22px rgba(245,158,11,.5)!important;
+}
+#cr-action.cool{
+  background:rgba(30,41,59,.9)!important;border:1.5px solid #475569!important;
+  color:#cbd5e1!important;box-shadow:none!important;
+}
+
+/* Модалка новой ставки */
+#bet-card{background:#0f172a!important;border-top:2px solid #334155!important}
+.bet-chip{
+  background:#1e293b!important;border:1.5px solid #475569!important;color:#f8fafc!important;
+  border-radius:12px!important;padding:10px 16px!important;
+}
+#bet-submit{
+  background:linear-gradient(135deg,#22c55e,#16a34a)!important;color:#fff!important;
+  border-radius:14px!important;box-shadow:0 4px 16px rgba(34,197,94,.4)!important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+
+/* Палитра цветов под 12 диапазонов шансов */
+window.crColor = function(m){
+  var v = Number(m) || 1.01;
+  if(v <= 1.50) return "#94a3b8"; // 1.01–1.50 (65%) — холодный серый
+  if(v <= 2.00) return "#38bdf8"; // 1.51–2.00 (35%) — голубой
+  if(v <= 4.00) return "#22d3ee"; // 2.01–4.00 (25%) — бирюзовый
+  if(v <= 6.00) return "#4ade80"; // 4.01–6.00 (20%) — зелёный
+  if(v <= 8.00) return "#a3e635"; // 6.01–8.00 (15%) — лаймовый
+  if(v <= 10.00) return "#facc15"; // 8.01–10.00 (10%) — жёлтый
+  if(v <= 12.50) return "#fbbf24"; // 10.01–12.50 (8%) — золотой
+  if(v <= 15.00) return "#fb923c"; // 12.51–15.00 (6%) — оранжевый
+  if(v <= 17.50) return "#f87171"; // 15.01–17.50 (4%) — коралловый
+  if(v <= 20.00) return "#f43f5e"; // 17.51–20.00 (2%) — малиновый
+  if(v <= 22.49) return "#c084fc"; // 20.01–22.49 (1%) — фиолетовый
+  return "#e879f9";               // 22.50–25.00 (0.5%) — легендарный неон
+};
+
+/* Отрисовка чипов истории с цветовой рамкой и свечением под диапазон */
+window.renderChips = function(arr){
+  var el = document.querySelector("#cr-chips");
+  if(!el) return;
+  el.innerHTML = (arr || []).map(function(m, i){
+    var v = Number(m) || 1.01;
+    var col = window.crColor(v);
+    var hotCls = i === 0 ? " hot" : "";
+    return '<span class="cr-chip' + hotCls + '" style="color:' + col + ';border-color:' + col + '66">' +
+           'x' + v.toFixed(2) + '</span>';
+  }).join("");
+};
+
+/* Подкрашиваем текущий икс в полёте в цвет его диапазона */
+setInterval(function(){
+  var mEl = document.getElementById("cr-mult");
+  if(!mEl || typeof crPhase === "undefined") return;
+  if(crPhase === "fly" && (!crBoomAnim || crBoomAnim <= 0)){
+    var c = window.crColor(crMult);
+    mEl.style.setProperty("color", c, "important");
+    mEl.style.setProperty("text-shadow", "0 0 22px " + c + "99, 0 2px 10px rgba(0,0,0,0.75)", "important");
+  }
+}, 80);
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 109 ===== -->
 </body>
 </html>
