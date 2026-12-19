@@ -290,7 +290,7 @@ def _ensure_fonts():
         "reg": ("/data/Inter-Regular.ttf", "https://githubusercontent.com"),
     }
     for kind, (local_p, url) in targets.items():
-        if not os.path.exists(local_p) or os.path.getsize(local_p) < 10000:
+        if not os.path.exists(local_p) or os.path.getsize(local_p) < 100000:
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
                 with urllib.request.urlopen(req, timeout=12) as resp:
@@ -487,7 +487,7 @@ def _render_live_card(mode_key, mode_title, player_name, sub_status, bet, mult, 
             _draw_star(draw, cx + dx, cy - 18 * S, (36 if is_center else 28) * S, (16 if is_center else 12) * S, "#fbbf24" if is_center else "#ca8a04")
             val_txt = feed_money(side_vals[idx])
             f_sv = _get_font((26 if is_center else 22) * S, bold=True)
-                        tw = draw.textlength(val_txt, font=f_sv)
+            tw = draw.textlength(val_txt, font=f_sv)
             draw.text((cx + dx - tw // 2, cy + 32 * S), val_txt, fill="#ffffff" if is_center else "#cbd5e1", font=f_sv)
 
     else:
