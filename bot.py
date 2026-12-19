@@ -438,14 +438,6 @@ def _render_live_card(mode_key, mode_title, player_name, sub_status, bet, mult, 
         ex = gx1 + 92 * S + (gx2 - gx1 - 180 * S) * prog_x
         ey = gy2 - 28 * S - (gy2 - gy1 - 76 * S) * ratio_y
 
-        if m_val < 2.0:
-            line_col, glow_col = "#38bdf8", "#0284c7"
-        elif m_val < 5.0:
-            line_col, glow_col = "#4ade80", "#16a34a"
-        elif m_val < 15.0:
-            line_col, glow_col = "#fbbf24", "#d97706"
-        else:
-            line_col, glow_col = "#fb7185", "#e11d48"
 
         pts = []
         steps = 70
