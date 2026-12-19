@@ -5671,5 +5671,62 @@ setInterval(function(){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 109 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 110 · СИНХРОНИЗАЦИЯ ДУГИ ПО ВСЕМ 12 ДИАПАЗОНАМ ===== -->
+<script>
+(function(){
+"use strict";
+if(window.__p110)return;window.__p110=1;
+
+function hexToRgba(hex,alpha){
+  var h=String(hex||"#38bdf8").replace("#","");
+  if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  var n=parseInt(h,16);
+  if(isNaN(n))return "rgba(56,189,248,"+alpha+")";
+  return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+alpha+")";
+}
+
+var _origDraw=window.drawCrash;
+if(typeof _origDraw==="function"){
+  window.drawCrash=function(){
+    var res=_origDraw.apply(this,arguments);
+    try{
+      var c=cctx;if(!c)return res;
+      var flying=(typeof crPhase!=="undefined"&&crPhase==="fly"&&(!crBoomAnim||crBoomAnim<=0));
+      var ended=(typeof crBoomAnim!=="undefined"&&crBoomAnim>0);
+      if(!flying&&!ended)return res;
+
+      var mVal=Math.max(1.01,Number(ended?crBoomX:crMult)||1.01);
+      var activeHex=(typeof window.crColor==="function")?window.crColor(mVal):"#38bdf8";
+      var lineCol=ended?"#ff6b6b":activeHex;
+      var glowCol=ended?"rgba(255,107,107,0.42)":hexToRgba(activeHex,0.42);
+      var fillTop=ended?"rgba(255,107,107,0.22)":hexToRgba(activeHex,0.24);
+
+      var padL=48,padB=36;
+      var sx=padL+6,sy=cH-padB;
+      var ex=Number(window.crRocketX)||sx+16;
+      var ey=Number(window.crRocketY)||sy-8;
+      var cxCtrl=sx+(ex-sx)*0.58;
+      var cyCtrl=sy-(sy-ey)*0.12;
+
+      c.save();
+      var areaGrad=c.createLinearGradient(0,ey,0,sy);
+      areaGrad.addColorStop(0,fillTop);
+      areaGrad.addColorStop(1,"rgba(10,24,52,0)");
+      c.fillStyle=areaGrad;
+      c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(cxCtrl,cyCtrl,ex,ey);c.lineTo(ex,sy);c.closePath();c.fill();
+
+      c.strokeStyle=glowCol;c.lineWidth=10;c.lineCap="round";
+      c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(cxCtrl,cyCtrl,ex,ey);c.stroke();
+
+      c.strokeStyle=lineCol;c.lineWidth=3.5;
+      c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(cxCtrl,cyCtrl,ex,ey);c.stroke();
+      c.restore();
+    }catch(e){}
+    return res;
+  };
+}
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 110 ===== -->
 </body>
 </html>
