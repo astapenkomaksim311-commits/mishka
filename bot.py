@@ -865,17 +865,17 @@ def crash_auto_loop():
             idx, ph, t, left, _prev = cr_phase(ms)
             if ph == "fly":
                 cr_settle_auto(idx, ms)
-            prev_idx = idx - 1
-            if prev_idx >= 0 and prev_idx not in settled_lose and prev_idx in CRASH_BETS:
-                settled_lose.add(prev_idx)
-                if len(settled_lose) > 50:
-                    settled_lose.pop()
-                with LOCK:
-                    rd = CRASH_BETS.get(prev_idx) or {}
-                    for uid, b in rd.items():
-                        if b.get("cash") is None and not b.get("xp_paid"):
-                            b["xp_paid"] = True
-                            _pass_add_xp(uid, b["amt"] * 0.15)
+            for prev_idx in range(max(0, idx - 3), idx):
+                if prev_idx not in settled_lose and prev_idx in CRASH_BETS:
+                    settled_lose.add(prev_idx)
+                    if len(settled_lose) > 80:
+                        settled_lose.pop()
+                    with LOCK:
+                        rd = CRASH_BETS.get(prev_idx) or {}
+                        for uid, b in rd.items():
+                            if b.get("cash") is None and not b.get("xp_paid"):
+                                b["xp_paid"] = True
+                                _pass_add_xp(uid, b["amt"] * 0.15)
         except Exception:
             pass
         time.sleep(0.1)
@@ -932,7 +932,9 @@ def cr_state_response(user, ms):
         if p:
             my_stars = int(p.get("stars", 0) or 0)
     hist = [cr_mult_of(idx - 1 - k) for k in range(20) if idx - 1 - k >= 0]
-    return {"ok": True, "now": ms, "idx": idx, "phase": phase, "t": t, "left": left,
+    return {"ok": True, "now": ms, "idx": idx,
+            "lastMult": cr_mult_of(idx - 1) if idx > 0 else 1.01,
+            "phase": phase, "t": t, "left": left,
             "mult": m, "rate": rate,
             "nextMs": left, "bets": bets, "me": my, "wallet": my_stars,
             "hist": hist, "online": online,
