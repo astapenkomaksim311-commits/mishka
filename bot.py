@@ -1371,8 +1371,10 @@ def got_payment(message):
             text = "✅ Оплата прошла!\nОткрой игру:"
         notify_admin(f"💰 ПОКУПКА! Игрок {esc(name)} купил {esc(item_id)}.")
         markup = InlineKeyboardMarkup()
-        markup.add(InlineKeyboardButton("🎮 Открыть игру",
-                                        url=f"https://t.me/{BOT_USERNAME}/{APP_SHORT_NAME}?startapp=menu&v=25"))
+        markup.add(InlineKeyboardButton(
+            "🎮 Открыть игру",
+            web_app=telebot.types.WebAppInfo(url="https://" + "mishka-bosss-mishkaadmins.mia0.amvera.tech")
+        ))
         bot.send_message(message.chat.id, text, reply_markup=markup)
         return
 
@@ -2824,31 +2826,38 @@ class ApiHandler(BaseHTTPRequestHandler):
                     self._reply(200, b'{"ok": false, "error": "closed"}')
                     return
                 m = cr_mult_at(ms)
-                with LOCK:
-                    rd = CRASH_BETS.get(idx)
-                    b = rd.get(uid) if rd else None
-                    me = PLAYERS.get(uid)
-                    if not b or b.get("cash") is not None or not me:
-                        self._reply(200, b'{"ok": false, "error": "nobet"}')
-                        return
-                    mx = m
-                    win = int(b["amt"] * mx)
-                    me["stars"] = int(me.get("stars", 0) or 0) + win
-                    me["ts"] = time.time()
-                    b["cash"] = mx
-                    if mx >= 1.30:
-                        _pass_add_xp(uid, b["amt"] * 0.2)
-                    save_players()
-                    if mx >= 2:
-                        qprog(uid, "crashx2", 1)
-                    stars = me["stars"]
-                    if win >= FEED_MIN_WIN:
-                        cap_x = f"×{cr_mult_of(idx):.2f}".replace(".", ",")
-                        feed_win("🚀 <b>Краш</b>", uid, b.get("name") or "Игрок",
-                                 int(b["amt"]), float(mx), int(win), img="crash",
-                                 meta={"auto": False, "crash_at": cap_x})
-                self._reply(200, json.dumps({"ok": True, "win": win, "mult": mx,
-                                             "stars": stars}).encode("utf-8"))
+             fed_crash = None
+             with LOCK:
+                 rd = CRASH_BETS.get(idx)
+                 b = rd.get(uid) if rd else None
+                 me = PLAYERS.get(uid)
+                 if not b or b.get("cash") is not None or not me:
+                     self._reply(200, b'{"ok": false, "error": "nobet"}')
+                     return
+                 mx = m
+                 win = int(b["amt"] * mx)
+                 me["stars"] = int(me.get("stars", 0) or 0) + win
+                 me["ts"] = time.time()
+                 b["cash"] = mx
+                 if mx >= 1.30:
+                     _pass_add_xp(uid, b["amt"] * 0.2)
+                 save_players()
+                 if mx >= 2:
+                     qprog(uid, "crashx2", 1)
+                 stars = me["stars"]
+                 if win >= FEED_MIN_WIN:
+                     cap_x = f"×{cr_mult_of(idx):.2f}".replace(".", ",")
+                     fed_crash = (uid, b.get("name") or "Игрок", int(b["amt"]), float(mx), int(win), cap_x)
+             if fed_crash:
+                 u_f, nm_f, amt_f, mx_f, win_f, cap_f = fed_crash
+                 threading.Thread(
+                     target=feed_win,
+                     args=("🚀 <b>Краш</b>", u_f, nm_f, amt_f, mx_f, win_f),
+                     kwargs={"img": "crash", "meta": {"auto": False, "crash_at": cap_f}},
+                     daemon=True
+                 ).start()
+             self._reply(200, json.dumps({"ok": True, "win": win, "mult": mx,
+                                          "stars": stars}).encode("utf-8"))
 
             else:
                 self._reply(404, b'{"ok": false}')
