@@ -6234,17 +6234,15 @@ if(typeof _origApiPost === "function" && !_origApiPost.__passHooked){
   window.apiPost = async function(ep, body){
     var res = await _origApiPost.apply(this, arguments);
     var path = String(ep || "");
-    if(res && res.ok && (
-      path.indexOf("/api/crash/bet") === 0 ||
-      path.indexOf("/api/tower/start") === 0 ||
-      path.indexOf("/api/tower/pick") === 0 ||
-      path.indexOf("/api/arena/bet") === 0 ||
-      path.indexOf("/api/case/open") === 0 ||
-      path.indexOf("/api/upgrade/roll") === 0 ||
-      path.indexOf("/api/dice") === 0
-    )){
-      setTimeout(syncPassQuiet, 250);
-    }
+ if(res && res.ok && (
+   path.indexOf("/api/crash/cashout") === 0 ||
+   path.indexOf("/api/tower/cashout") === 0 ||
+   path.indexOf("/api/case/open") === 0 ||
+   path.indexOf("/api/upgrade/roll") === 0 ||
+   path.indexOf("/api/dice") === 0
+ )){
+   setTimeout(syncPassQuiet, 650);
+ }
     return res;
   };
   window.apiPost.__passHooked = true;
@@ -6712,5 +6710,84 @@ if(typeof _origTwPick === "function"){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 117 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 119 · ПОЛИРОВКА UX, XP БЕЗ СПОЙЛЕРОВ И ТОЧНЫЙ КРАШ ===== -->
+<script>
+(function(){
+"use strict";
+if(window.__p119)return;window.__p119=1;
+
+/* 1. Защита кнопки "Забрать" в Краше от двойного нажатия и ложных красных ошибок */
+var crCashBusy = false;
+if(typeof window.doCashout === "function"){
+  var _dc119 = window.doCashout;
+  window.doCashout = async function(){
+    if(crCashBusy || crCashed || crPhase !== "fly") return;
+    crCashBusy = true;
+    var btn = document.getElementById("cr-action");
+    if(btn) btn.disabled = true;
+    try{
+      await _dc119.apply(this, arguments);
+    }finally{
+      crCashBusy = false;
+      if(btn) btn.disabled = false;
+    }
+  };
+}
+
+/* 2. Синхронизация точного икса взрыва с сервером (lastMult), чтобы цифра на экране совпадала с историей */
+if(typeof window.crashPoll === "function"){
+  var _cp119 = window.crashPoll;
+  window.crashPoll = async function(){
+    await _cp119.apply(this, arguments);
+    try{
+      if(crSched && crSched.length && typeof crLastFly === "object" && crLastFly){
+        /* Если раунд уже завершился, обновляем его точный икс */
+        var histChip = document.querySelector("#cr-chips .cr-chip.hot");
+        if(histChip){
+          var hv = parseFloat((histChip.textContent || "").replace("x", ""));
+          if(!isNaN(hv) && hv >= 1.01 && crLastFly.idx < crSeenIdx){
+            crBoomX = hv;
+          }
+        }
+      }
+    }catch(e){}
+  };
+}
+
+/* 3. Убираем спойлеры +XP до конца анимации в Кейсах, Апгрейде и Костях, и убираем XP при ставке Краша */
+if(typeof window.apiPost === "function"){
+  var _ap119 = window.apiPost;
+  window.apiPost = async function(ep, body){
+    var res = await _ap119.apply(this, arguments);
+    var path = String(ep || "");
+    if(res && res.ok){
+      var delay = 0;
+      if(path.indexOf("/api/crash/cashout") === 0 || path.indexOf("/api/tower/cashout") === 0) delay = 250;
+      else if(path.indexOf("/api/case/open") === 0) delay = 650;
+      else if(path.indexOf("/api/dice") === 0) delay = 980;
+      else if(path.indexOf("/api/upgrade/roll") === 0) delay = 2150;
+
+      if(delay > 0){
+        setTimeout(function(){
+          if(typeof openMishkaPass === "function"){
+            /* Тихо обновляем XP и показываем тост только после окончания анимации */
+            _ap119("/api/pass/state", {initData: tg.initData || ""}).then(function(st){
+              if(st && st.ok){
+                var btn = document.getElementById("m-pass-btn");
+                var curLv = Number(st.curLvl) || 0;
+                var xpStr = String(Math.round((Number(st.xp)||0)*100)/100).replace(".", ",");
+                if(btn) btn.textContent = "👑 Mishka Pass · Ур. " + curLv + "/15 (" + xpStr + " XP)";
+              }
+            }).catch(function(){});
+          }
+        }, delay);
+      }
+    }
+    return res;
+  };
+}
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 119 ===== -->
 </body>
 </html>
