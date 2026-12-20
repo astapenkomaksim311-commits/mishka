@@ -676,6 +676,23 @@ def week_num():
     return time.strftime("%G-%V")
 
 
+CRASH_SECRET_FILE = "/data/crash_secret.txt"
+def _get_crash_secret():
+    try:
+        if os.path.exists(CRASH_SECRET_FILE):
+            with open(CRASH_SECRET_FILE, "r", encoding="utf-8") as f:
+                s = f.read().strip()
+                if len(s) >= 16:
+                    return s
+        s = os.urandom(32).hex()
+        os.makedirs("/data", exist_ok=True)
+        with open(CRASH_SECRET_FILE, "w", encoding="utf-8") as f:
+            f.write(s)
+        return s
+    except Exception:
+        return BOT_TOKEN
+
+CRASH_SECRET = _get_crash_secret()
 def cr_hash(n):
     h = n & 0xFFFFFFFF
     h = ((h ^ (h >> 16)) * 2246822519) & 0xFFFFFFFF
@@ -700,7 +717,8 @@ CRASH_BANDS = [
 ]
 
 def cr_mult_of(idx):
-    r = cr_hash((idx * 2654435761) % 4294967296)
+    digest = hmac.new(CRASH_SECRET.encode(), f"round:{idx}".encode(), hashlib.sha256).hexdigest()
+    r = int(digest[:12], 16) / float(0x1000000000000)
     prev = 0.0
     for top, lo, hi in CRASH_BANDS:
         if r < top:
@@ -880,7 +898,19 @@ def cr_state_response(user, ms):
     for _ in range(8):
         m2 = cr_mult_of(s_idx)
         fly2 = cr_fly_ms(m2)
-        sched.append({"idx": s_idx, "start": s_start, "fly": fly2, "mult": m2})
+    sched = []
+    s_idx, s_start = idx, start
+    for _ in range(8):
+        m2 = cr_mult_of(s_idx)
+        fly2 = cr_fly_ms(m2)
+        # Отдаём точный множитель ТОЛЬКО если раунд уже завершился!
+        is_past = ms >= (s_start + CRASH_BET_MS + fly2)
+        sched.append({
+            "idx": s_idx,
+            "start": s_start,
+            "fly": fly2,
+            "mult": m2 if is_past else 25.0
+        })
         s_start += CRASH_BET_MS + fly2
         s_idx += 1
     with LOCK:
@@ -908,7 +938,7 @@ def cr_state_response(user, ms):
             my_stars = int(p.get("stars", 0) or 0)
     hist = [cr_mult_of(idx - 1 - k) for k in range(20) if idx - 1 - k >= 0]
     return {"ok": True, "now": ms, "idx": idx, "phase": phase, "t": t, "left": left,
-            "mult": m, "rate": rate, "crashAt": cr_mult_of(idx),
+            "mult": m, "rate": rate,
             "nextMs": left, "bets": bets, "me": my, "wallet": my_stars,
             "hist": hist, "online": online,
             "start": start, "schedule": sched}
@@ -1688,6 +1718,10 @@ class ApiHandler(BaseHTTPRequestHandler):
                 data = {}
 
             if self.path.startswith("/api/requests/done"):
+                user = validate_init_data(data.get("initData", ""))
+                if not user or int(user.get("id", 0)) != ADMIN_ID:
+                    self._reply(403, b'{"ok": false, "error": "forbidden"}')
+                    return
                 rid = data.get("id")
                 cancel = bool(data.get("cancel"))
                 mode = data.get("mode") or ""
