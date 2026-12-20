@@ -6294,7 +6294,7 @@ setTimeout(syncPassQuiet, 1200);
         <div class="rf-stat"><b id="rf-earn">0 ⭐</b><span>Заработано всего</span></div>
       </div>
       <div class="rf-link-box">
-        <input id="rf-link-in" readonly value="https://t.me">
+        <input id="rf-link-in" readonly value="Загружаю ссылку…">
         <button id="rf-copy-btn" onclick="copyRefLink()">Копировать</button>
       </div>
       <button id="rf-share-btn" onclick="shareRefLink()">🚀 Отправить приглашение другу</button>
@@ -6310,14 +6310,20 @@ setTimeout(syncPassQuiet, 1200);
 if(window.__p113)return;window.__p113=1;
 function q(s){return document.querySelector(s)}
 
-var currentRefLink = "https://" + "t.me/" + BOT_USERNAME + "?start=" + myUid();
+var currentRefLink = "";
 
 window.inviteFriend = async function(){
   if(typeof sfx === "function") sfx("click");
   var scr = q("#ref-screen");
   if(scr) scr.style.display = "flex";
   var inp = q("#rf-link-in");
-  if(inp) inp.value = currentRefLink;
+  var uid = myUid();
+  if(uid && uid !== "0"){
+    currentRefLink = "https://" + "t.me/" + BOT_USERNAME + "?start=" + uid;
+    if(inp) inp.value = currentRefLink;
+  } else if(inp){
+    inp.value = "Загружаю ссылку…";
+  }
   var box = q("#rf-friends");
   if(box) box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:12px">Загружаю статистику…</div>';
 
@@ -6346,7 +6352,11 @@ window.inviteFriend = async function(){
 
 window.copyRefLink = function(){
   var inp = q("#rf-link-in");
-  var val = inp ? inp.value : currentRefLink;
+  var val = currentRefLink || (inp ? inp.value : "");
+  if(!val || val.indexOf("http") !== 0){
+    toast("Ссылка ещё загружается…", true);
+    return;
+  }
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(val).then(function(){
       toast("📋 Реферальная ссылка скопирована!");
@@ -6362,6 +6372,10 @@ window.copyRefLink = function(){
 };
 
 window.shareRefLink = function(){
+  if(!currentRefLink || currentRefLink.indexOf("http") !== 0){
+    toast("Ссылка ещё загружается…", true);
+    return;
+  }
   if(typeof sfx === "function") sfx("click");
   var txt = "Заходи в Mishka Game 🐻 — Краш, Башня, Арена и Mishka Pass! Лови +5 ⭐ бонусом по моей ссылке:";
   try{
@@ -6373,9 +6387,9 @@ window.shareRefLink = function(){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 113 ===== -->
+
 <!-- ===== MISHKA UPGRADES · ПАКЕТ 114 · ОПТИМИЗАЦИЯ И ФИКС БАГОВ UI ===== -->
 <style>
-/* 1. Плавный скролл во всех окнах на iOS и Android без залипаний */
 .modal{
   overflow-y:auto!important;
   -webkit-overflow-scrolling:touch!important;
@@ -6386,8 +6400,6 @@ window.shareRefLink = function(){
   -webkit-overflow-scrolling:touch!important;
   overscroll-behavior:contain!important;
 }
-
-/* 2. Мгновенный отклик кнопок без задержки 300мс на мобильных */
 button,.btn,.card,.u2-g,.ps-card,.cr-chip,.bet-chip,.ar-chip,.tw-door{
   touch-action:manipulation!important;
   -webkit-user-select:none!important;
@@ -6397,8 +6409,6 @@ input{
   -webkit-user-select:text!important;
   user-select:text!important;
 }
-
-/* 3. Защита от зависшего экрана загрузки load104 */
 #load104{pointer-events:none!important}
 </style>
 
@@ -6407,7 +6417,6 @@ input{
 "use strict";
 if(window.__p114)return;window.__p114=1;
 
-/* 1. Возвращаем экран на место после закрытия клавиатуры (фикс "уехавшего" интерфейса на iPhone/Android) */
 document.addEventListener("focusout",function(e){
   if(e.target&&e.target.tagName==="INPUT"){
     setTimeout(function(){
@@ -6416,7 +6425,6 @@ document.addEventListener("focusout",function(e){
   }
 },true);
 
-/* 2. Принудительно прячем экран загрузки load104, если он залип дольше 900мс */
 setInterval(function(){
   var ld=document.getElementById("load104");
   if(ld&&ld.style.display!=="none"){
@@ -6431,7 +6439,6 @@ setInterval(function(){
   }
 },300);
 
-/* 3. Защита от двойных случайных кликов по кнопкам ставок и покупки (анти-даблклик 350мс) */
 var lastBtnClick=0;
 document.addEventListener("click",function(e){
   var btn=e.target&&e.target.closest?e.target.closest("#bet-submit,#tw-start,#tw-cash,#ar-action,#u2-go,#ps-buy-btn,#ps-claim-all,#m-dice-go"):null;
@@ -6445,7 +6452,6 @@ document.addEventListener("click",function(e){
   lastBtnClick=now;
 },true);
 
-/* 4. Оптимизация FPS: ставим отрисовку меню и Краша на паузу, когда открыто поверх модальное окно */
 var modalIds=["pass-screen","ref-screen","gifts-shop","topup","withdraw","leaderboard","stats","avatars","promo","admin","m-cases","m-quests","m-dice","m-hist","m-wheel","m-ach"];
 function anyModalOpen(){
   for(var i=0;i<modalIds.length;i++){
@@ -6464,9 +6470,9 @@ if(typeof _origMenuTick==="function"){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 114 ===== -->
+
 <!-- ===== MISHKA UPGRADES · ПАКЕТ 115 · АНТИ-ЛАГ И ЗАЩИТА БОНУСОВ ===== -->
 <style>
-/* 1. Отключаем тяжёлый CSS-фильтр hue-rotate и псевдо-снег на #menu (главная причина лагов на телефонах) */
 #menu{
   animation:none!important;
   filter:none!important;
@@ -6475,8 +6481,6 @@ if(typeof _origMenuTick==="function"){
   display:none!important;
   animation:none!important;
 }
-
-/* 2. Плавный аппаратный рендеринг модальных окон и списков */
 .modal,#cr-bets,#ar-players,#tw-hist,#ps-cards,#rf-friends{
   will-change:scroll-position;
   transform:translateZ(0);
@@ -6488,7 +6492,6 @@ if(typeof _origMenuTick==="function"){
 "use strict";
 if(window.__p115)return;window.__p115=1;
 
-/* 1. Переводим "Бонус дня" на серверный API (защита от накрутки через очистку кэша) */
 window.dailyBonus = async function(){
   if(typeof sfx === "function") sfx("click");
   var r = await apiPost("/api/bonus/daily", {initData: tg.initData || ""});
@@ -6510,7 +6513,6 @@ window.dailyBonus = async function(){
   }
 };
 
-/* 2. Переводим "Колесо фортуны" на серверный API (исключаем подмену приза и повторные спины) */
 var wSpin115 = false;
 var wAng115 = 0;
 function bindWheel115(){
@@ -6564,17 +6566,10 @@ function bindWheel115(){
   });
 }
 setInterval(bindWheel115, 1000);
-
-/* 3. Блокируем накрутку звёзд через достижения в localStorage */
-try{
-  var allIds = ["run1","crash1","arena1","tower1","best1k","mult5","best3k","run25","crash10","streak7","best5k"];
-  var curAch = JSON.parse(localStorage.getItem("mAchV1") || "[]");
-  if(!Array.isArray(curAch)) curAch = [];
-  localStorage.setItem("mAchV1", JSON.stringify(curAch));
-}catch(e){}
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 115 ===== -->
+
 <!-- ===== MISHKA UPGRADES · ПАКЕТ 116 · ЗАЩИТА АДМИНКИ И ТОЧНОСТЬ КРАША ===== -->
 <style>
 #m-gar18{display:none!important}
@@ -6620,9 +6615,9 @@ if(typeof window.dieRunner === "function" && !window.dieRunner.__q116){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 116 ===== -->
+
 <!-- ===== MISHKA UPGRADES · ПАКЕТ 117 · ФИКС БАШНИ И ПОРЯДКА КНОПОК МЕНЮ ===== -->
 <style>
-/* Фиксируем порядок кнопок в главном меню через CSS flex order, чтобы ничего не скакало */
 #menu{display:flex!important;flex-direction:column!important;align-items:center!important}
 #menu h1{order:1}
 #menu .tagline{order:2}
@@ -6647,7 +6642,6 @@ if(typeof window.dieRunner === "function" && !window.dieRunner.__q116){
 "use strict";
 if(window.__p117)return;window.__p117=1;
 
-/* Мгновенный отклик кнопки "Забрать" в Башне без зависания после выбора двери */
 var _origTwPick = window.twPick;
 if(typeof _origTwPick === "function"){
   window.twPick = async function(door){
@@ -6658,7 +6652,7 @@ if(typeof _origTwPick === "function"){
       if(cw && typeof twGame !== "undefined" && twGame && twGame.floor > 0){
         cw.disabled = false;
       }
-    }, 150);
+    }, 430);
     return res;
   };
 }
