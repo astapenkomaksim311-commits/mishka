@@ -6789,5 +6789,279 @@ if(typeof window.apiPost === "function"){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 119 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 120 · ИДЕАЛЬНЫЙ КРАШ (ТОЧНЫЙ ВЗРЫВ, БЕЗ СКАЧКОВ И ДУБЛЕЙ) ===== -->
+<script>
+(function(){
+"use strict";
+if(window.__p120)return;window.__p120=1;
+
+var srvLastIdx = -1;
+var srvLastMult = 1.01;
+
+/* 1. Точный опрос сервера: сохраняем lastIdx, lastMult и восстанавливаем линию автовывода */
+window.crashPoll = async function(){
+  if(crPollBusy || !isCrash) return;
+  crPollBusy = true;
+  var tSend = Date.now();
+  try{
+    var r = await apiPost("/api/crash/state", {initData: tg.initData || ""});
+    var tRecv = Date.now();
+    var halfRtt = Math.min(300, Math.max(0, (tRecv - tSend) / 2));
+    if(r && r.ok && r.schedule && r.schedule.length){
+      crSched = r.schedule;
+      crSrvNow = Number(r.now) + halfRtt;
+      crLocNow = tRecv;
+      crSyncLocal = tRecv;
+
+      if(r.lastIdx != null) srvLastIdx = Number(r.lastIdx);
+      if(r.lastMult != null) srvLastMult = Number(r.lastMult);
+
+      var wasCash = crCashed;
+      crPlaced = !!r.me;
+      if(r.me){
+        if(r.me.amt) crBet = Number(r.me.amt);
+        if(r.me.auto != null && Number(r.me.auto) > 1.01){
+          crAutoOn = true;
+          crAutoX = Number(r.me.auto);
+        }
+        if(r.me.cash){
+          crCashed = true;
+          crFrozen = Number(r.me.mult);
+        } else {
+          crCashed = false;
+          crFrozen = 0;
+        }
+      } else {
+        crCashed = false;
+        crFrozen = 0;
+      }
+
+      if(!wasCash && crCashed && r.me && r.me.mult){
+        if(typeof sfx === "function") sfx("cash");
+        if(typeof haptic === "function") haptic("success");
+        state.stats.crashWins = (state.stats.crashWins || 0) + 1;
+        if(r.me.mult > (state.stats.maxMult || 0)) state.stats.maxMult = r.me.mult;
+        saveState();
+      }
+
+      var sv = (r.stars != null) ? r.stars : r.wallet;
+      if(sv != null){ state.stars = sv; saveState(); }
+
+      var oc = document.getElementById("cr-online");
+      if(oc) oc.innerText = "🟢 Онлайн: " + (r.online || 0) + " 👥";
+
+      if(typeof renderChips === "function") renderChips(r.hist || []);
+      crRows = (r.bets || []).map(function(b){
+        return {
+          name: b.name, uid: b.uid, amt: b.amt,
+          cash: b.cash, mlt: b.mult,
+          avatar: b.avatar || "snow", mine: b.uid === myUid()
+        };
+      });
+    }
+  }catch(e){}
+  crPollBusy = false;
+};
+
+/* 2. Идеально точный тик Краша без скачков множителя и со взрывом строго на ракете */
+var lastPoll120 = 0;
+window.crashTick = function(){
+  if(!isCrash) return;
+  var now = Date.now();
+  var pollGap = (crPhase === "fly") ? 200 : 420;
+  if(!crPollBusy && now - lastPoll120 >= pollGap){
+    lastPoll120 = now;
+    crashPoll();
+  }
+
+  var timerEl = document.getElementById("cr-timer");
+  if(!crSched){
+    if(timerEl) timerEl.innerText = "Подключаюсь…";
+    if(typeof renderFeedLive === "function") renderFeedLive();
+    return;
+  }
+
+  var ms = serverMs();
+  var cur = null;
+  for(var i = 0; i < crSched.length; i++){
+    var s = crSched[i];
+    if(ms >= s.start && ms < s.start + BET_MS + s.fly){
+      cur = s;
+      break;
+    }
+  }
+
+  var btn = document.getElementById("cr-action");
+  var tf = document.getElementById("cr-timerfill");
+  var mEl = document.getElementById("cr-mult");
+  var wEl = document.getElementById("cr-win");
+
+  /* Координаты стартовой позиции ракеты (совпадают с drawCrash в ПАКЕТЕ 118) */
+  var startRx = 48 + 6 + 18;
+  var startRy = (cH || 300) - 34 - 10;
+
+  if(!cur){
+    if(crLastFly && crBoomedIdx !== crLastFly.idx){
+      var exactEnd = (srvLastIdx === crLastFly.idx && srvLastMult >= 1.01) ? srvLastMult : crLastFly.mult;
+      triggerBoom(exactEnd, crLastFly.idx, crLastFly.x || startRx, crLastFly.y || startRy);
+      crLastFly = null;
+    }
+    if(!crPollBusy) crashPoll();
+    if(typeof renderFeedLive === "function") renderFeedLive();
+    return;
+  }
+
+  /* Взрыв в точную миллисекунду завершения предыдущего раунда */
+  if(crLastFly && crLastFly.idx < cur.idx){
+    if(crBoomedIdx !== crLastFly.idx){
+      var exactM = (srvLastIdx === crLastFly.idx && srvLastMult >= 1.01) ? srvLastMult : crLastFly.mult;
+      triggerBoom(exactM, crLastFly.idx, crLastFly.x || startRx, crLastFly.y || startRy);
+    }
+    crLastFly = null;
+  }
+
+  /* Если сервер обновил точный множитель уже взорвавшегося раунда — мягко фиксируем его */
+  if(crBoomAnim > 0 && srvLastIdx === crBoomedIdx && srvLastMult >= 1.01){
+    crBoomX = srvLastMult;
+  }
+
+  /* Сброс состояния при переходе на новый раунд */
+  if(crSeenIdx !== cur.idx){
+    crSeenIdx = cur.idx;
+    crPlaced = false;
+    crCashed = false;
+    crFrozen = 0;
+    crTrail = [];
+    crIgnite = 0;
+    crFloat = null;
+    crLastSec = -1;
+    crSawFly = false;
+    if(crLastFly && crLastFly.idx < cur.idx - 1){
+      crBoomAnim = 0;
+      crBoomT = 0;
+    }
+  }
+
+  var off = ms - cur.start;
+  if(off < BET_MS){
+    crPhase = "bet";
+    crMult = 1;
+
+    /* Мгновенный краш на x1.01 (fly === 0): взрываем строго на стартовой точке ракеты */
+    var prevF = (crSched || []).find(function(s){ return s.idx === cur.idx - 1; });
+    if(prevF && prevF.fly === 0 && crBoomedIdx !== cur.idx - 1 && off < 1600){
+      triggerBoom(1.01, cur.idx - 1, startRx, startRy);
+    }
+
+    /* Очищаем анимацию взрыва через 1.8 сек, чтобы оставшиеся 8.2 сек ракета спокойно стояла на старте */
+    if(off > 1800 && crBoomAnim > 0){
+      crBoomAnim = 0;
+      crBoomT = 0;
+    }
+
+    var left = BET_MS - off;
+    if(timerEl) timerEl.innerText = "⏱ До взлёта " + Math.ceil(left / 1000) + " с";
+    if(tf) tf.style.width = (left / BET_MS * 100) + "%";
+
+    if(btn){
+      if(crPlaced){
+        btn.className = "cool";
+        btn.innerText = "⭐ Ставка " + crBet + " принята";
+      } else {
+        btn.className = "";
+        btn.innerText = "Сделать ставку ⭐";
+      }
+    }
+
+    var sec = Math.ceil(left / 1000);
+    if(sec !== crLastSec && sec <= 5 && sec > 0){
+      crLastSec = sec;
+      if(typeof sfx === "function") sfx("tick");
+    }
+
+    if(mEl && wEl){
+      if(crBoomAnim > 0){
+        mEl.className = "boom";
+        mEl.textContent = "x" + Number(crBoomX || 1.01).toFixed(2);
+        wEl.textContent = "";
+      } else {
+        mEl.className = sec <= 3 ? "pulse" : "";
+        mEl.textContent = "x1.01";
+        wEl.textContent = "";
+      }
+    }
+  } else {
+    crBoomAnim = 0;
+    crBoomT = 0;
+    var t = Math.min(off - BET_MS, cur.fly);
+    crPhase = "fly";
+    crFlyT = t / 1000;
+
+    var calcM = (typeof window.__crMultFromT === "function") ? window.__crMultFromT(t) : 1.01;
+    var cap = (cur.mult && cur.mult < 25.0) ? cur.mult : 25.0;
+    crMult = Math.min(cap, Math.max(1.01, calcM));
+
+    if(!crSawFly){
+      crSawFly = true;
+      if(t < 450){
+        if(typeof sfx === "function") sfx("launch");
+        if(typeof haptic === "function") haptic("light");
+        crIgnite = 1;
+      }
+      if(typeof engineStart === "function") engineStart();
+    }
+
+    if(tf) tf.style.width = "0%";
+    if(timerEl) timerEl.innerText = "🚀 Полёт · забирай до краша!";
+
+    if(btn){
+      if(crPlaced && !crCashed){
+        btn.className = "cash";
+        btn.innerText = "Забрать x" + crMult.toFixed(2) + " ⭐";
+      } else if(crCashed){
+        btn.className = "cool";
+        btn.innerText = "✅ Забрано x" + Number(crFrozen).toFixed(2);
+      } else {
+        btn.className = "cool";
+        btn.innerText = "Ракета летит…";
+      }
+    }
+
+    if(mEl && wEl){
+      mEl.className = "";
+      mEl.textContent = "x" + crMult.toFixed(2);
+      wEl.textContent = crPlaced
+        ? (crCashed
+            ? ("Забрано: x" + Number(crFrozen).toFixed(2) + " → +" + Math.floor(crBet * crFrozen) + " ⭐")
+            : ("Можно забрать: " + Math.floor(crBet * crMult) + " ⭐"))
+        : "";
+    }
+
+    crLastFly = {
+      idx: cur.idx,
+      mult: crMult,
+      endMs: cur.start + BET_MS + cur.fly,
+      x: crRocketX || startRx,
+      y: crRocketY || startRy
+    };
+  }
+
+  crShake *= 0.88;
+  crFlash = Math.max(0, crFlash - 0.025);
+  crIgnite = Math.max(0, crIgnite - 0.035);
+  if(crFloat){
+    crFloat.y -= 0.7;
+    crFloat.l--;
+    if(crFloat.l <= 0) crFloat = null;
+  }
+  if(crBoomAnim > 0){
+    crBoomT++;
+    if(crBoomT > 95) crBoomAnim = 0;
+  }
+  if(typeof renderFeedLive === "function") renderFeedLive();
+};
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 120 ===== -->
 </body>
 </html>
