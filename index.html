@@ -7196,5 +7196,59 @@ if(typeof window.renderTowerActive === "function"){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 121 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 122 · ФИНАЛЬНАЯ ПОЛИРОВКА КРАША ===== -->
+<script>
+(function(){
+"use strict";
+if(window.__p122)return;window.__p122=1;
+
+/* 1. Гарантированный взрыв на мгновенных крашах x1.01 (сбрасываем старый crBoomAnim перед новым раундом) */
+var _origTriggerBoom = window.triggerBoom;
+if(typeof _origTriggerBoom === "function"){
+  window.triggerBoom = function(x, roundIdx, px, py){
+    if(roundIdx != null && roundIdx !== crBoomedIdx){
+      crBoomAnim = 0;
+      crBoomT = 0;
+    }
+    return _origTriggerBoom.apply(this, arguments);
+  };
+}
+
+/* 2. Мгновенная визуализация автовывода в списке ставок и на кнопке без отката цифр */
+setInterval(function(){
+  if(typeof isCrash === "undefined" || !isCrash) return;
+  if(crPhase === "fly" && crPlaced && !crCashed && crAutoOn && crAutoX > 1.01){
+    if(crMult >= crAutoX){
+      crCashed = true;
+      crFrozen = crAutoX;
+      var btn = document.getElementById("cr-action");
+      if(btn){
+        btn.className = "cool";
+        btn.innerText = "✅ Автовывод x" + crAutoX.toFixed(2);
+      }
+      var wEl = document.getElementById("cr-win");
+      if(wEl) wEl.textContent = "Автовывод: x" + crAutoX.toFixed(2) + " → +" + Math.floor(crBet * crAutoX) + " ⭐";
+      if(Array.isArray(crRows)){
+        crRows.forEach(function(r){
+          if(r.mine){ r.cash = true; r.mlt = crAutoX; }
+        });
+      }
+    }
+  }
+}, 50);
+
+/* 3. Защита пре-ставки от срабатывания на текущий раунд и от конфликта с ручной ставкой */
+setInterval(function(){
+  if(typeof isCrash === "undefined" || !isCrash) return;
+  var preBar = document.getElementById("cr-pre");
+  if(!preBar) return;
+  /* Если игрок уже поставил вручную в фазе ожидания — скрываем панель пре-ставки */
+  if(crPhase === "bet" && crPlaced){
+    preBar.style.display = "none";
+  }
+}, 200);
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 122 ===== -->
 </body>
 </html>
