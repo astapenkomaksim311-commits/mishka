@@ -7063,5 +7063,138 @@ window.crashTick = function(){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 120 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 121 · ИДЕАЛЬНОЕ МЕНЮ, ВХОД В РЕЖИМЫ И ПОЛИРОВКА UI ===== -->
+<style>
+/* 1. Кнопки закрытия режимов (✕) всегда поверх шапки HUD и без задержек */
+.close-modal,.m-close{
+  z-index:85!important;
+  background:rgba(30,41,59,.92)!important;
+  border:1.5px solid rgba(148,163,184,.35)!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.45)!important;
+}
+
+/* 2. Идеальный строгий порядок всех элементов в главном меню (исправляет Колесо/Достижения/Историю) */
+#menu{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  padding-top:calc(54px + env(safe-area-inset-top))!important;
+  padding-bottom:28px!important;
+}
+#menu h1{order:1!important}
+#menu .tagline{order:2!important}
+#menu .rec-line{order:3!important}
+#menu .m-lvlwrap{order:4!important}
+#menu .m-lvltxt{order:5!important}
+#menu .btn-runner{order:6!important}
+#menu .btn-crash{order:7!important}
+#menu .btn-tower{order:8!important}
+#menu .btn-arena{order:9!important}
+#menu #m-pass-btn{order:10!important}
+#menu #m-case-btn{order:11!important}
+#menu #m-q-btn{order:12!important}
+#menu #m-dice-btn{order:13!important}
+#menu #m-upg-btn{order:14!important}
+#menu .btn-row{order:20!important}
+#menu .m-menu-row{order:22!important}
+#menu .m-menu-btn,#menu .m-menu-btn5{order:24!important}
+
+/* 3. Плавная безрывковая загрузка при входе в режимы */
+#load104{
+  z-index:9998!important;
+  backdrop-filter:blur(6px)!important;
+  background:radial-gradient(circle at 50% 35%,rgba(30,58,138,.94),rgba(7,11,25,.98))!important;
+  transition:opacity .16s ease!important;
+}
+
+/* 4. Аккуратный скролл и видимость кнопки "Забрать" в Башне */
+#tower-screen{padding-bottom:32px!important}
+#tw-status{
+  position:sticky;bottom:0;z-index:10;
+  background:rgba(12,16,34,.92);padding:8px 6px;border-radius:14px;
+  backdrop-filter:blur(6px);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if(window.__p121)return;window.__p121=1;
+
+/* 1. Единый плавный контроллер экрана загрузки при переключении режимов (убирает двойное мигание) */
+var ldBox = document.getElementById("load104");
+var ldTimer = null;
+var lastSwitchAt = 0;
+
+function smoothTransition(){
+  if(!ldBox) return;
+  var now = Date.now();
+  if(now - lastSwitchAt < 350) return;
+  lastSwitchAt = now;
+  clearTimeout(ldTimer);
+  ldBox.style.display = "flex";
+  ldBox.classList.add("on");
+  ldTimer = setTimeout(function(){
+    ldBox.classList.remove("on");
+    setTimeout(function(){
+      if(!ldBox.classList.contains("on")) ldBox.style.display = "none";
+    }, 160);
+  }, 320);
+}
+
+[
+  "openCrash","exitCrash",
+  "openTower","exitTower",
+  "openArena","exitArena",
+  "startRunner","exitRunner",
+  "openUpgrade","exitUpgrade",
+  "openMishkaPass","inviteFriend"
+].forEach(function(fn){
+  if(typeof window[fn] === "function" && !window[fn].__p121){
+    var orig = window[fn];
+    window[fn] = function(){
+      smoothTransition();
+      return orig.apply(this, arguments);
+    };
+    window[fn].__p121 = true;
+  }
+});
+
+/* 2. Гарантируем правильную раскладку кнопок меню, даже если они добавились с задержкой */
+function normalizeMenuOrder(){
+  var menu = document.getElementById("menu");
+  if(!menu) return;
+  var btns = menu.querySelectorAll("button");
+  for(var i = 0; i < btns.length; i++){
+    var b = btns[i];
+    if(b.closest(".btn-row") || b.closest(".m-menu-row")) continue;
+    var txt = b.textContent || "";
+    if(txt.indexOf("Колесо") >= 0) b.style.order = "23";
+    else if(txt.indexOf("Достижения") >= 0) b.style.order = "24";
+    else if(txt.indexOf("История") >= 0) b.style.order = "25";
+  }
+}
+normalizeMenuOrder();
+setTimeout(normalizeMenuOrder, 800);
+setTimeout(normalizeMenuOrder, 2000);
+
+/* 3. Автоматическая прокрутка Башни к кнопке "Забрать" при открытии этажа */
+if(typeof window.renderTowerActive === "function"){
+  var _rta121 = window.renderTowerActive;
+  window.renderTowerActive = function(){
+    var res = _rta121.apply(this, arguments);
+    try{
+      var scr = document.getElementById("tower-screen");
+      var st = document.getElementById("tw-status");
+      if(scr && st && typeof twGame !== "undefined" && twGame && twGame.floor > 0){
+        st.scrollIntoView({behavior: "smooth", block: "nearest"});
+      }
+    }catch(e){}
+    return res;
+  };
+}
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 121 ===== -->
 </body>
 </html>
