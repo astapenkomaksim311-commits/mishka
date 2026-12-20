@@ -5422,10 +5422,12 @@ window.crashTick=function(){
   }
 
   /* Мгновенный взрыв в момент окончания прошлого раунда */
-  if(crLastFly&&crLastFly.idx<cur.idx&&crBoomedIdx!==crLastFly.idx){
-    triggerBoom(crLastFly.mult,crLastFly.idx,crLastFly.x,crLastFly.y);
+  if(crLastFly&&crLastFly.idx<cur.idx){
+    if(crBoomedIdx!==crLastFly.idx){
+      triggerBoom(crLastFly.mult,crLastFly.idx,crLastFly.x,crLastFly.y);
+    }
+    crLastFly=null;
   }
-  if(crLastFly&&ms-crLastFly.endMs>=2200)crLastFly=null;
 
   /* Чистый сброс при начале нового раунда */
   if(crSeenIdx!==cur.idx){
@@ -6651,13 +6653,6 @@ window.doneReq = async function(id, cancel){
   if(typeof fetchRequests === "function") fetchRequests(true);
 };
 
-setInterval(function(){
-  if(typeof isCrash !== "undefined" && isCrash && typeof crPhase !== "undefined" && crPhase === "fly"){
-    if(typeof crashPoll === "function" && !crPollBusy){
-      crashPoll();
-    }
-  }
-}, 220);
 
 if(typeof window.dieRunner === "function" && !window.dieRunner.__q116){
   var _dr116 = window.dieRunner;
