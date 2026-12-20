@@ -892,12 +892,7 @@ def cr_state_response(user, ms):
         phase = "bet"
         m = 1.0
         rate = cr_rate_of(idx)
-    _, start = cr_anchor(ms)
-    sched = []
-    s_idx, s_start = idx, start
-    for _ in range(8):
-        m2 = cr_mult_of(s_idx)
-        fly2 = cr_fly_ms(m2)
+        start = cr_anchor(ms)
     sched = []
     s_idx, s_start = idx, start
     for _ in range(8):
@@ -1422,29 +1417,32 @@ def cb_requests(c):
                 pass
             bot.answer_callback_query(c.id)
             return
-        if d.startswith("gft_auto_"):
-            parts = d.split("_")
-            uid = parts[2]
-            with LOCK:
-                rids = [r["id"] for r in REQUESTS if r.get("uid") == uid and r.get("type") == "gift"]
-            for rid in rids:
-                req = next((r for r in REQUESTS if r.get("id") == rid), None)
-                if req:
-                    gid = req.get("id_gift") or req.get("gid")
-                    if gid:
-                        grant_to(uid, "gift", gid)
-                    try:
-                        bot.send_message(int(uid), "🎁 Подарок отправлен тебе!\nОт @MishkaRunGame_bot ❤️")
-                    except Exception:
-                        pass
-                    log_withdraw(uid, req.get("name") or "", int(req.get("stars", 0) or 0))
-                    remove_request(rid)
-            try:
-                bot.edit_message_text("🎁 Подарок выдан автоматически.", c.message.chat.id, c.message.message_id)
-            except Exception:
-                pass
-            bot.answer_callback_query(c.id)
-            return
+     if d.startswith("gft_auto_"):
+         parts = d.split("_")
+         uid = parts[2]
+         with LOCK:
+             rids = [r["id"] for r in REQUESTS if r.get("uid") == uid and r.get("type") == "gift"]
+         for rid in rids:
+             req = next((r for r in REQUESTS if r.get("id") == rid), None)
+             if req:
+                 gid = req.get("id_gift") or req.get("gid")
+                 sent = send_real_gift(uid, gid) if gid else False
+                 if not sent and gid:
+                     grant_to(uid, "gift", gid)
+                 msg_ok = "🎁 Подарок отправлен тебе!\nОт @MishkaRunGame_bot ❤️"
+                 msg_no = "🎁 Подарок возвращён в инвентарь (не хватило звёзд на балансе бота)."
+                 try:
+                     bot.send_message(int(uid), msg_ok if sent else msg_no)
+                 except Exception:
+                     pass
+                 log_withdraw(uid, req.get("name") or "", int(req.get("stars", 0) or 0))
+                 remove_request(rid)
+         try:
+             bot.edit_message_text("🎁 Подарок выдан автоматически.", c.message.chat.id, c.message.message_id)
+         except Exception:
+             pass
+         bot.answer_callback_query(c.id)
+         return
         if d.startswith("wd_ok_") or d.startswith("wd_no_"):
             parts = d.split("_")
             uid, n = parts[2], int(parts[3])
@@ -1729,19 +1727,22 @@ class ApiHandler(BaseHTTPRequestHandler):
                 with LOCK:
                     req = next((r for r in REQUESTS if r.get("id") == rid), None)
                 uid = str(req.get("uid") or "") if req else ""
-                if req and mode == "auto" and req.get("type") != "stars":
-                    gid = req.get("id_gift") or req.get("gid")
-                    if gid:
-                        grant_to(uid, "gift", gid)
-                    try:
-                        bot.send_message(int(uid), "🎁 Подарок отправлен тебе!\nОт @MishkaRunGame_bot ❤️")
-                    except Exception:
-                        pass
-                    log_withdraw(uid, req.get("name") or "", int(req.get("stars", 0) or 0) or int(req.get("n", 0) or 0))
-                    remove_request(rid)
-                    notify_admin(f"🎁 Автоподарок выдан: {esc(req.get('name'))} — {_gift_display_name(gid)}")
-                    self._reply(200, b'{"ok": true}')
-                    return
+             if req and mode == "auto" and req.get("type") != "stars":
+                 gid = req.get("id_gift") or req.get("gid")
+                 sent = send_real_gift(uid, gid) if gid else False
+                 if not sent and gid:
+                     grant_to(uid, "gift", gid)
+                 msg_ok = "🎁 Подарок отправлен тебе!\nОт @MishkaRunGame_bot ❤️"
+                 msg_no = "🎁 Подарок возвращён в инвентарь (не хватило звёзд на балансе бота)."
+                 try:
+                     bot.send_message(int(uid), msg_ok if sent else msg_no)
+                 except Exception:
+                     pass
+                 log_withdraw(uid, req.get("name") or "", int(req.get("stars", 0) or 0) or int(req.get("n", 0) or 0))
+                 remove_request(rid)
+                 notify_admin(f"🎁 Автоподарок выдан: {esc(req.get('name'))} — {_gift_display_name(gid)}")
+                 self._reply(200, b'{"ok": true}')
+                 return
                 if req and cancel:
                     uid = str(req.get("uid") or "")
                     remove_request(rid)
@@ -2408,6 +2409,16 @@ class ApiHandler(BaseHTTPRequestHandler):
                     if not me:
                         self._reply(200, b'{"ok": false, "error": "nouser"}')
                         return
+                with LOCK:
+                    me = PLAYERS.get(uid)
+                    if not me:
+                        self._reply(200, b'{"ok": false, "error": "nouser"}')
+                        return
+                    now_d = time.time()
+                    if now_d - float(me.get("_lastDice", 0) or 0) < 1.2:
+                        self._reply(200, b'{"ok": false, "error": "fast"}')
+                        return
+                    me["_lastDice"] = now_d
                     try:
                         bet = int(data.get("bet", 0) or 0)
                     except Exception:
