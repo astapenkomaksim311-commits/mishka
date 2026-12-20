@@ -1541,6 +1541,15 @@ def arena_draw(r):
     if not r["players"] or total <= 0:
         r["phase"] = "finished"
         r["finished"] = time.time()
+    r["phase"] = "finished"
+    r["finished"] = time.time()
+    ARENA["last"] = {
+        "id": r["id"],
+        "name": winner["name"],
+        "avatar": winner["avatar"],
+        "win": win,
+        "mult": mx,
+    }
         r["result"] = None
         return
     h = int(hashlib.sha256(f"{r['seed']}:draw".encode()).hexdigest()[:12], 16) % total
