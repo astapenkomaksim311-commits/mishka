@@ -1541,6 +1541,24 @@ def arena_draw(r):
     if not r["players"] or total <= 0:
         r["phase"] = "finished"
         r["finished"] = time.time()
+        r["result"] = None
+        return
+    h = int(hashlib.sha256(f"{r['seed']}:draw".encode()).hexdigest()[:12], 16) % total
+    acc = 0
+    winner = r["players"][0]
+    for pl in r["players"]:
+        acc += pl["stake"]
+        if h < acc:
+            winner = pl
+            break
+    win = int(total * (1 - ARENA_FEE))
+    mx = round(win / max(1, winner["stake"]), 2)
+    grant_to(winner["uid"], "stars", win)
+    if len(r["players"]) >= 2:
+        for pl in r["players"]:
+            _pass_add_xp(pl["uid"], pl["stake"] * 0.2)
+    r["phase"] = "finished"
+    r["finished"] = time.time()
     ARENA["last"] = {
         "id": r["id"],
         "name": winner["name"],
