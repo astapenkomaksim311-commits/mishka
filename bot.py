@@ -883,6 +883,7 @@ def crash_auto_loop():
 
 def cr_state_response(user, ms):
     idx, ph, t, left, prev_idx = cr_phase(ms)
+    _, start = cr_anchor(ms)
     if ph == "fly":
         cr_settle_auto(idx, ms)
         rate = cr_rate_of(idx)
@@ -892,7 +893,6 @@ def cr_state_response(user, ms):
         phase = "bet"
         m = 1.0
         rate = cr_rate_of(idx)
-        start = cr_anchor(ms)
     sched = []
     s_idx, s_start = idx, start
     for _ in range(8):
@@ -1380,8 +1380,10 @@ def got_payment(message):
     _ref_reward_deposit(uid, amount, name)
     notify_admin(f"💰 ПОПОЛНЕНИЕ! Игрок {esc(name)} купил {amount} звёзд — начислено на сервере.")
     markup = InlineKeyboardMarkup()
-    markup.add(InlineKeyboardButton("🎮 Открыть игру",
-                                    url=f"https://t.me/{BOT_USERNAME}/{APP_SHORT_NAME}?startapp=menu&v=25"))
+    markup.add(InlineKeyboardButton(
+        "🎮 Открыть игру",
+        web_app=telebot.types.WebAppInfo(url="https://" + "mishka-bosss-mishkaadmins.mia0.amvera.tech")
+    ))
     bot.send_message(message.chat.id,
                      f"✅ Оплата прошла! {amount} ⭐ уже зачислены.\n"
                      "Открой игру — звёзды будут на месте (перезайди, если она уже открыта):",
