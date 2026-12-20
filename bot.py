@@ -929,8 +929,11 @@ def cr_state_response(user, ms):
         if p:
             my_stars = int(p.get("stars", 0) or 0)
     hist = [cr_mult_of(idx - 1 - k) for k in range(20) if idx - 1 - k >= 0]
+    last_idx = idx - 1 if ph == "bet" else idx - 1
+    last_m = cr_mult_of(last_idx) if last_idx >= 0 else 1.01
     return {"ok": True, "now": ms, "idx": idx,
-            "lastMult": cr_mult_of(idx - 1) if idx > 0 else 1.01,
+            "lastIdx": last_idx,
+            "lastMult": last_m,
             "phase": phase, "t": t, "left": left,
             "mult": m, "rate": rate,
             "nextMs": left, "bets": bets, "me": my, "wallet": my_stars,
