@@ -6575,5 +6575,50 @@ try{
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 115 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 116 · ЗАЩИТА АДМИНКИ И ТОЧНОСТЬ КРАША ===== -->
+<style>
+#m-gar18{display:none!important}
+</style>
+
+<script>
+(function(){
+"use strict";
+if(window.__p116)return;window.__p116=1;
+
+window.autoGift = async function(id){
+  await apiPost("/api/requests/done", {initData: tg.initData || "", id: id, mode: "auto"});
+  if(typeof sfx === "function") sfx("click");
+  toast("🎁 Подарок выдан игроку автоматически");
+  if(typeof fetchRequests === "function") fetchRequests(true);
+};
+window.doneReq = async function(id, cancel){
+  await apiPost("/api/requests/done", {initData: tg.initData || "", id: id, cancel: !!cancel});
+  if(typeof sfx === "function") sfx("click");
+  toast(cancel ? "✕ Отклонено — игроку придёт уведомление" : "✓ Принято — игроку придёт уведомление");
+  if(typeof fetchRequests === "function") fetchRequests(true);
+};
+
+setInterval(function(){
+  if(typeof isCrash !== "undefined" && isCrash && typeof crPhase !== "undefined" && crPhase === "fly"){
+    if(typeof crashPoll === "function" && !crPollBusy){
+      crashPoll();
+    }
+  }
+}, 220);
+
+if(typeof window.dieRunner === "function" && !window.dieRunner.__q116){
+  var _dr116 = window.dieRunner;
+  window.dieRunner = function(){
+    var r = _dr116.apply(this, arguments);
+    if(typeof score !== "undefined" && score >= 50 && tg.initData){
+      apiPost("/api/sync", {initData: tg.initData, best: state.best || 0, avatar: state.avatar, runDone: 1}).catch(function(){});
+    }
+    return r;
+  };
+  window.dieRunner.__q116 = true;
+}
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 116 ===== -->
 </body>
 </html>
