@@ -2825,16 +2825,22 @@ class ApiHandler(BaseHTTPRequestHandler):
                     self._reply(401, b'{"ok": false, "error": "auth"}')
                     return
                 uid = str(user.get("id", ""))
-                ms = int(time.time() * 1000)
-                idx, ph, t, left, _prev = cr_phase(ms)
-                try:
-                    ridx = int(data.get("idx") or 0)
-                except Exception:
-                    ridx = idx
-                if ph != "fly" or ridx != idx:
-                    self._reply(200, b'{"ok": false, "error": "closed"}')
-                    return
-                m = cr_mult_at(ms)
+             ms = int(time.time() * 1000)
+             idx, ph, t, left, _prev = cr_phase(ms)
+             try:
+                 ridx = int(data.get("idx") or 0)
+             except Exception:
+                 ridx = idx
+             # Льготное окно 120мс на сетевой пинг при нажатии «Забрать»
+             if (ph != "fly" or ridx != idx) and ridx == idx - 1:
+                 _, ph_grace, t_grace, _, _ = cr_phase(ms - 120)
+                 if ph_grace == "fly":
+                     ms = ms - 120
+                     idx, ph, t = ridx, "fly", t_grace
+             if ph != "fly" or ridx != idx:
+                 self._reply(200, b'{"ok": false, "error": "closed"}')
+                 return
+             m = cr_mult_at(ms)
                 fed_crash = None
                 with LOCK:
                     rd = CRASH_BETS.get(idx)
