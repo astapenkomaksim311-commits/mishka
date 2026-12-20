@@ -1977,8 +1977,18 @@ class ApiHandler(BaseHTTPRequestHandler):
                 req["uid"] = str(user.get("id", "")) or str(req.get("uid", ""))
                 req["username"] = (user.get("username") or "").lstrip("@")
                 req["name"] = display_name(user)
-                if req.get("type") == "gift" and req.get("id"):
-                    req["id_gift"] = req.get("id")
+                if req.get("type") == "gift":
+                    gid = str(req.get("id") or "")
+                    uid = str(user.get("id", ""))
+                    with LOCK:
+                        me = PLAYERS.get(uid)
+                        inv = me.get("inv", []) if me else []
+                        if not me or not gid or gid not in inv:
+                            self._reply(200, b'{"ok": false, "error": "nogift"}')
+                            return
+                        inv.remove(gid)
+                        save_players(immediate=True)
+                    req["id_gift"] = gid
                 if req.get("type") == "stars":
                     try:
                         n = int(req.get("n", 0) or 0)
