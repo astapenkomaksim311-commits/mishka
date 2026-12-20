@@ -6620,5 +6620,50 @@ if(typeof window.dieRunner === "function" && !window.dieRunner.__q116){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 116 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 117 · ФИКС БАШНИ И ПОРЯДКА КНОПОК МЕНЮ ===== -->
+<style>
+/* Фиксируем порядок кнопок в главном меню через CSS flex order, чтобы ничего не скакало */
+#menu{display:flex!important;flex-direction:column!important;align-items:center!important}
+#menu h1{order:1}
+#menu .tagline{order:2}
+#menu .rec-line{order:3}
+#menu .m-lvlwrap{order:4}
+#menu .m-lvltxt{order:5}
+#menu .btn-runner{order:6}
+#menu .btn-crash{order:7}
+#menu .btn-tower{order:8}
+#menu .btn-arena{order:9}
+#menu #m-pass-btn{order:10}
+#menu #m-case-btn{order:11}
+#menu #m-q-btn{order:12}
+#menu #m-dice-btn{order:13}
+#menu #m-upg-btn{order:14}
+#menu .btn-row{order:20}
+#menu .m-menu-row{order:25}
+</style>
+
+<script>
+(function(){
+"use strict";
+if(window.__p117)return;window.__p117=1;
+
+/* Мгновенный отклик кнопки "Забрать" в Башне без зависания после выбора двери */
+var _origTwPick = window.twPick;
+if(typeof _origTwPick === "function"){
+  window.twPick = async function(door){
+    var res = await _origTwPick.apply(this, arguments);
+    setTimeout(function(){
+      if(typeof twLock !== "undefined") twLock = false;
+      var cw = document.getElementById("tw-cash");
+      if(cw && typeof twGame !== "undefined" && twGame && twGame.floor > 0){
+        cw.disabled = false;
+      }
+    }, 150);
+    return res;
+  };
+}
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 117 ===== -->
 </body>
 </html>
