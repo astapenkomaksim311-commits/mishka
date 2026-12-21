@@ -1813,7 +1813,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                 if not rec:
                     self._reply(400, b'{"ok": false, "error": "bad user"}')
                     return
-                if int(data.get("runStars", 0) or 0) > 0:
+                if int(data.get("runDone", 0) or 0) > 0 or int(data.get("best", 0) or 0) > 0:
                     qprog(uid, "run", 1)
                 if int(data.get("best", 0) or 0) > 0:
                     qprog(uid, "runbest", int(data.get("best", 0) or 0), mode="max")
