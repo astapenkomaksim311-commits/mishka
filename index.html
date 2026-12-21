@@ -7887,5 +7887,91 @@ setInterval(function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 139 ===== -->
+<!-- ===== ПАКЕТ 140 · ГЛУБОКАЯ ОПТИМИЗАЦИЯ ПАМЯТИ, ЗВУКА И БАЛАНСА ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p140) return;
+window.__p140 = 1;
+
+/* 1. Защита музыкального движка Пакета 67 от запуска дублирующих циклов pumpM */
+var pumpRunning140 = false;
+if (typeof window.__pumpM67 === "function") {
+  var _origPump140 = window.__pumpM67;
+  window.__pumpM67 = function() {
+    if (pumpRunning140) return;
+    pumpRunning140 = true;
+    try {
+      return _origPump140.apply(this, arguments);
+    } finally {
+      setTimeout(function() { pumpRunning140 = false; }, 110);
+    }
+  };
+}
+
+/* 2. Защита кнопки "Забрать" в Краше от двойного нажатия во время запроса */
+var cashoutBusy140 = false;
+if (typeof window.doCashout === "function") {
+  var _origCash140 = window.doCashout;
+  window.doCashout = async function() {
+    if (cashoutBusy140) return;
+    cashoutBusy140 = true;
+    try {
+      return await _origCash140.apply(this, arguments);
+    } finally {
+      setTimeout(function() { cashoutBusy140 = false; }, 500);
+    }
+  };
+}
+
+/* 3. Защита от отката баланса старыми запросами syncToServer во время ставок */
+var lastBetTs140 = 0;
+var _origApiPost140 = window.apiPost;
+if (typeof _origApiPost140 === "function") {
+  window.apiPost = async function(ep, body) {
+    var path = String(ep || "");
+    if (path.indexOf("/bet") >= 0 || path.indexOf("/start") >= 0 || path.indexOf("/open") >= 0 || path.indexOf("/roll") >= 0 || path.indexOf("/dice") >= 0) {
+      lastBetTs140 = Date.now();
+    }
+    if (path === "/api/sync" && Date.now() - lastBetTs140 < 4000) {
+      return {ok: false, skipped: true};
+    }
+    return _origApiPost140.apply(this, arguments);
+  };
+}
+
+/* 4. Очистка геометрий и материалов Three.js при выходе из 3D-раннера (устраняет утечку памяти на iPhone) */
+function disposeObj3d(obj) {
+  if (!obj) return;
+  if (obj.geometry && typeof obj.geometry.dispose === "function") obj.geometry.dispose();
+  if (obj.material) {
+    if (Array.isArray(obj.material)) obj.material.forEach(function(m) { if (m && m.dispose) m.dispose(); });
+    else if (typeof obj.material.dispose === "function") obj.material.dispose();
+  }
+  if (obj.children) obj.children.forEach(disposeObj3d);
+}
+
+var _origExit140 = window.exitRunner;
+if (typeof _origExit140 === "function") {
+  window.exitRunner = function() {
+    var res = _origExit140.apply(this, arguments);
+    try {
+      if (typeof r3d !== "undefined" && r3d.scene) {
+        (r3d.obs || []).forEach(function(o) { disposeObj3d(o.m); r3d.scene.remove(o.m); });
+        r3d.obs = [];
+        (r3d.debris || []).forEach(function(d) { disposeObj3d(d.m); r3d.scene.remove(d.m); });
+        r3d.debris = [];
+        (r3d.sparks || []).forEach(function(s) { disposeObj3d(s.m); r3d.scene.remove(s.m); });
+        r3d.sparks = [];
+        (r3d.prints || []).forEach(function(p) { disposeObj3d(p.m); r3d.scene.remove(p.m); });
+        r3d.prints = [];
+      }
+    } catch (e) {}
+    return res;
+  };
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 140 ===== -->
 </body>
 </html>
