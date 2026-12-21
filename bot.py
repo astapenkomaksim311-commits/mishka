@@ -1691,6 +1691,10 @@ class ApiHandler(BaseHTTPRequestHandler):
                     self._reply(200, html_bytes, "text/html; charset=utf-8")
                 else:
                     self._reply(404, b"index.html not found", "text/plain")
+        except Exception as e:
+            print("GET error:", e)
+            self._reply(500, b'{"ok": false}')
+
 
     def do_POST(self):
         try:
