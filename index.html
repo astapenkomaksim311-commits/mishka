@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<style id="p134-hide">#menu,#hud,#runner-hud{display:none!important;opacity:0!important;visibility:hidden!important}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Mishka App</title>
@@ -7385,5 +7386,109 @@ Object.keys(modeLabels).forEach(function(fn) {
 })();
 </script>
 <!-- ===== /ПАКЕТ 132 ===== -->
+<!-- ===== ПАКЕТ 133 · ЧИСТЫЙ СТАРТ И 3D-РАННЕР ===== -->
+<style>
+#mishka-boot{
+  position:fixed!important;inset:0!important;z-index:999999!important;
+  background:#070d1f!important;opacity:1!important;
+}
+body.runner-active #menu,
+body.runner-active #hud{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+body.runner-active #game{display:none!important}
+body.runner-active #runner-3d-canvas{
+  display:block!important;position:fixed!important;inset:0!important;
+  width:100vw!important;height:100vh!important;z-index:28!important;pointer-events:none!important;
+}
+body.runner-active #runner-hud{display:flex!important;z-index:40!important}
+body.runner-active #game-over{z-index:50!important;pointer-events:auto!important}
+</style>
+
+<script>
+(function(){
+"use strict";
+if(window.__p134)return;window.__p134=1;
+
+function revealApp(){
+  var hs=document.getElementById("p134-hide");
+  if(hs&&hs.parentNode)hs.parentNode.removeChild(hs);
+  var hs2=document.getElementById("boot-hide-style");
+  if(hs2&&hs2.parentNode)hs2.parentNode.removeChild(hs2);
+  var b=document.getElementById("mishka-boot");
+  if(b){
+    b.style.opacity="0";
+    b.style.pointerEvents="none";
+    setTimeout(function(){if(b&&b.parentNode)b.parentNode.removeChild(b)},250);
+  }
+}
+if(document.readyState==="complete")setTimeout(revealApp,400);
+else window.addEventListener("load",function(){setTimeout(revealApp,400)});
+setTimeout(revealApp,1500);
+
+window.startRunner=function(){
+  if(typeof sfx==="function")sfx("click");
+  window.MISHKA_SPRINT=false;
+  document.body.classList.add("runner-active");
+  var m=document.getElementById("menu");
+  if(m)m.style.setProperty("display","none","important");
+  var go=document.getElementById("game-over");
+  if(go)go.style.display="none";
+  var rh=document.getElementById("runner-hud");
+  if(rh)rh.style.display="flex";
+
+  isRunner=true;rOver=false;paused=false;
+  speed=BASE_SPEED;score=0;dist=0;tick=0;jumpBuf=0;spawnCd=60;
+  bearY=0;bearVy=0;onG=true;bearLane=1;bearX=0;leanZ=0;runPhase=0;printAlt=false;
+
+  function launch(){
+    if(!isRunner)return;
+    if(window.THREE&&!window.THREE.CapsuleGeometry){
+      window.THREE.CapsuleGeometry=function(r,l,c,s){
+        return new window.THREE.CylinderGeometry(r||0.4,r||0.4,(l||0.4)+(r||0.4)*1.4,Math.max(8,s||12));
+      };
+    }
+    if(typeof init3d==="function")init3d();
+    if(cv)cv.style.display="none";
+    if(r3d&&r3d.cv3){
+      r3d.cv3.id="runner-3d-canvas";
+      r3d.cv3.style.display="block";
+      r3d.cv3.style.zIndex="28";
+      r3d.obs.forEach(function(o){r3d.scene.remove(o.m)});r3d.obs=[];
+      r3d.debris.forEach(function(d){r3d.scene.remove(d.m)});r3d.debris=[];
+      r3d.sparks.forEach(function(s){r3d.scene.remove(s.m)});r3d.sparks=[];
+      r3d.prints.forEach(function(p){r3d.scene.remove(p.m)});r3d.prints=[];
+      r3d.trees.forEach(function(t){r3d.scene.remove(t.m)});r3d.trees=[];
+      if(typeof initSideTrees==="function")initSideTrees();
+      if(r3d.bear){r3d.bear.visible=true;r3d.bear.rotation.set(0,Math.PI,0);r3d.bear.position.set(0,0,0)}
+      r3d.deadT=0;r3d.deadVy=0;r3d.deadRest=false;r3d.orbA=0;
+      if(r3d.cam)r3d.cam.position.set(0,2.9,6.4);
+      if(typeof resize3d==="function")resize3d();
+    }
+    if(typeof updateRunnerHud==="function")updateRunnerHud();
+    if(typeof setMusic==="function")setMusic("runner");
+    if(typeof sound!=="undefined"&&sound.on&&typeof startRainAudio==="function")startRainAudio();
+  }
+
+  if(window.THREE)launch();
+  else{
+    toast("⏳ Загружаю 3D-трассу…");
+    loadThree(function(ok){
+      if(ok&&isRunner&&!rOver)launch();
+      else if(isRunner){toast("❌ Ошибка загрузки 3D",true);exitRunner()}
+    });
+  }
+};
+
+var _ex134=window.exitRunner;
+window.exitRunner=function(){
+  document.body.classList.remove("runner-active");
+  if(typeof _ex134==="function")_ex134.apply(this,arguments);
+  var m=document.getElementById("menu");
+  if(m)m.style.setProperty("display","flex","important");
+};
+})();
+</script>
+<!-- ===== /ПАКЕТ 133 ===== -->
 </body>
 </html>
