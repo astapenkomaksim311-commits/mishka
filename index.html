@@ -45,7 +45,7 @@ h1{color:#7fd4ff;font-size:30px;margin:0 0 4px;animation:glowPulse 2.6s ease-in-
 @keyframes popTop{from{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.92)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
 #game-over{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(20,20,25,.95);padding:18px;border-radius:18px;text-align:center;display:none;border:2px solid #e74c3c;width:90%;max-width:320px;z-index:40;animation:popCenter .25s ease}
 @keyframes popCenter{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-#runner-hud{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:12;pointer-events:none}
+#runner-hud{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:none;flex-direction:column;align-items:center;gap:4px;z-index:12;pointer-events:none}
 .rh-line{background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:8px 18px;font-weight:900;text-align:center;white-space:nowrap;backdrop-filter:blur(4px)}
 .rh-score{color:#ffffff;font-size:24px;text-shadow:0 2px 8px rgba(0,0,0,.85)}
 .rh-best{color:#ffffff;font-size:15px;text-shadow:0 2px 8px rgba(0,0,0,.85)}
@@ -7180,38 +7180,87 @@ Object.keys(enterMap).forEach(function(fn) {
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 128 ===== -->
-<!-- ===== ПАКЕТ 130 · ФИКС СТАРТА И 3D-РАННЕРА ===== -->
+<!-- ===== ПАКЕТ 132 · НЕПРОЗРАЧНЫЙ СТАРТ, ЧИСТЫЕ ПЕРЕХОДЫ И 100% РАБОЧИЙ 3D-РАННЕР ===== -->
 <style>
-#menu:not([data-ready="1"]) > * { opacity: 0 !important; }
-body.runner-active #menu { display: none !important; pointer-events: none !important; }
-body.runner-active #game { display: none !important; }
-body.runner-active #runner-3d-canvas,
-body.runner-active canvas:not(#game):not(#m-snow18):not(#m-confetti) {
-  display: block !important; position: fixed !important; inset: 0 !important;
-  width: 100vw !important; height: 100vh !important; z-index: 28 !important; pointer-events: none !important;
+/* 1. Полностью непрозрачный стартовый экран поверх всего до готовности нового меню */
+#mishka-boot {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 999999 !important;
+  background: #070d1f !important;
+  background-image: radial-gradient(circle at 50% 25%, #1d3b7a 0%, #0d1838 55%, #060a17 100%) !important;
+  opacity: 1 !important;
 }
-body.runner-active #runner-hud { display: flex !important; z-index: 40 !important; }
-body.runner-active #game-over { z-index: 50 !important; }
+
+/* 2. Прячем старое меню и HUD до полной сборки нового зимнего меню */
+body:not(.app-ready) #menu,
+body:not(.app-ready) #hud {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+/* 3. Жёсткое скрытие меню и 2D-холста при запуске 3D-раннера */
+body.runner-active #menu,
+body.runner-active #hud {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body.runner-active #game {
+  display: none !important;
+}
+body.runner-active #runner-3d-canvas {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 28 !important;
+  pointer-events: none !important;
+}
+body.runner-active #runner-hud {
+  display: flex !important;
+  z-index: 40 !important;
+}
+body.runner-active #game-over {
+  z-index: 50 !important;
+  pointer-events: auto !important;
+}
+
+/* 4. Единый непрозрачный экран перехода между режимами */
 #load104 {
-  position: fixed !important; inset: 0 !important; z-index: 99998 !important;
-  background: radial-gradient(circle at 50% 25%, #1d3b7a 0%, #0d1838 52%, #060a17 100%) !important;
-  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
-  gap: 14px !important; opacity: 0 !important; pointer-events: none !important; transition: opacity 0.18s ease !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99998 !important;
+  background: #070d1f !important;
+  background-image: radial-gradient(circle at 50% 25%, #1d3b7a 0%, #0d1838 55%, #060a17 100%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.18s ease !important;
 }
-#load104.show-130 { opacity: 1 !important; pointer-events: auto !important; }
+#load104.show-132 {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
 </style>
 
 <script>
 (function(){
 "use strict";
-if (window.__p130) return;
-window.__p130 = 1;
+if (window.__p132) return;
+window.__p132 = 1;
 
 var bootEl = document.getElementById("mishka-boot");
 var bootFill = document.getElementById("mb-fill");
-if (bootFill) setTimeout(function(){ bootFill.style.width = "85%"; }, 80);
+if (bootFill) setTimeout(function(){ bootFill.style.width = "85%"; }, 60);
 
 function finishBoot() {
+  document.body.classList.add("app-ready");
   var menu = document.getElementById("menu");
   if (menu) menu.setAttribute("data-ready", "1");
   if (bootFill) bootFill.style.width = "100%";
@@ -7219,40 +7268,50 @@ function finishBoot() {
     setTimeout(function() {
       bootEl.style.opacity = "0";
       bootEl.style.pointerEvents = "none";
-      setTimeout(function() { if (bootEl && bootEl.parentNode) bootEl.parentNode.removeChild(bootEl); }, 280);
-    }, 220);
+      setTimeout(function() {
+        if (bootEl && bootEl.parentNode) bootEl.parentNode.removeChild(bootEl);
+      }, 260);
+    }, 260);
   }
 }
-if (document.readyState === "complete") setTimeout(finishBoot, 250);
-else window.addEventListener("load", function(){ setTimeout(finishBoot, 250); });
-setTimeout(finishBoot, 1800);
 
+if (document.readyState === "complete") setTimeout(finishBoot, 350);
+else window.addEventListener("load", function(){ setTimeout(finishBoot, 350); });
+setTimeout(finishBoot, 1600);
+
+/* Единый экран перехода при входе в режимы */
 var ld = document.getElementById("load104");
 var ldTimer = null;
 if (ld) {
   ld.innerHTML =
     '<div style="width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2563eb,#1e1b4b);border:2.5px solid #38bdf8;box-shadow:0 0 28px rgba(56,189,248,.45);display:flex;align-items:center;justify-content:center;font-size:42px">🐻</div>' +
     '<div style="font-size:20px;font-weight:900;color:#e0f2fe">Mishka Game</div>' +
-    '<div id="ld130-sub" style="font-size:13px;font-weight:700;color:#93c5fd">❄️ Загрузка…</div>';
+    '<div id="ld132-sub" style="font-size:13px;font-weight:700;color:#93c5fd">❄️ Загрузка…</div>';
 }
 
 function showStepLoader(text, ms) {
   if (!ld) return;
   clearTimeout(ldTimer);
-  var sub = document.getElementById("ld130-sub");
+  var sub = document.getElementById("ld132-sub");
   if (sub) sub.textContent = text;
-  ld.classList.remove("on", "active-128");
-  ld.classList.add("show-130");
-  ldTimer = setTimeout(function() { ld.classList.remove("show-130"); }, ms || 320);
+  ld.classList.remove("on", "active-128", "show-130");
+  ld.classList.add("show-132");
+  ldTimer = setTimeout(function() { ld.classList.remove("show-132"); }, ms || 340);
 }
 
 function hideStepLoader() {
   clearTimeout(ldTimer);
-  if (ld) ld.classList.remove("show-130", "on", "active-128");
+  if (ld) ld.classList.remove("show-132", "show-130", "on", "active-128");
 }
 
+/* Гарантированный запуск 3D-раннера */
 var _baseInit3d = window.init3d;
 window.init3d = function() {
+  if (window.THREE && !window.THREE.CapsuleGeometry) {
+    window.THREE.CapsuleGeometry = function(r, l, c, s) {
+      return new window.THREE.CylinderGeometry(r || 0.4, r || 0.4, (l || 0.4) + (r || 0.4) * 1.4, Math.max(8, s || 12));
+    };
+  }
   if (typeof _baseInit3d === "function") _baseInit3d.apply(this, arguments);
   if (r3d && r3d.cv3) {
     r3d.cv3.id = "runner-3d-canvas";
@@ -7263,7 +7322,7 @@ window.init3d = function() {
 
 var _baseStartRunner = window.startRunner;
 window.startRunner = function() {
-  showStepLoader("🏂 Готовим 3D-трассу…", 360);
+  showStepLoader("🏂 Готовим 3D-трассу…", 420);
   document.body.classList.add("runner-active");
   var m = document.getElementById("menu");
   if (m) m.style.setProperty("display", "none", "important");
@@ -7271,18 +7330,20 @@ window.startRunner = function() {
 
   var res = typeof _baseStartRunner === "function" ? _baseStartRunner.apply(this, arguments) : undefined;
 
-  setTimeout(function() {
-    if (typeof isRunner !== "undefined" && isRunner) {
-      document.body.classList.add("runner-active");
-      if (m) m.style.setProperty("display", "none", "important");
-      if (cv) cv.style.display = "none";
-      if (r3d && r3d.cv3) {
-        r3d.cv3.style.display = "block";
-        r3d.cv3.style.zIndex = "28";
-      }
+  var checks = 0;
+  var watch = setInterval(function() {
+    checks++;
+    if (!isRunner || checks > 30) { clearInterval(watch); return; }
+    document.body.classList.add("runner-active");
+    if (m) m.style.setProperty("display", "none", "important");
+    if (cv) cv.style.display = "none";
+    if (r3d && r3d.cv3) {
+      r3d.cv3.id = "runner-3d-canvas";
+      r3d.cv3.style.display = "block";
+      r3d.cv3.style.zIndex = "28";
       if (typeof resize3d === "function") resize3d();
     }
-  }, 80);
+  }, 100);
 
   return res;
 };
@@ -7308,21 +7369,21 @@ var modeLabels = {
   openMishkaPass: "👑 Открываем Mishka Pass…"
 };
 Object.keys(modeLabels).forEach(function(fn) {
-  if (typeof window[fn] === "function" && !window[fn].__p130) {
+  if (typeof window[fn] === "function" && !window[fn].__p132) {
     var orig = window[fn];
     window[fn] = function() { showStepLoader(modeLabels[fn], 300); return orig.apply(this, arguments); };
-    window[fn].__p130 = true;
+    window[fn].__p132 = true;
   }
 });
 ["exitCrash", "exitTower", "exitArena", "exitUpgrade"].forEach(function(fn) {
-  if (typeof window[fn] === "function" && !window[fn].__p130) {
+  if (typeof window[fn] === "function" && !window[fn].__p132) {
     var orig = window[fn];
     window[fn] = function() { hideStepLoader(); return orig.apply(this, arguments); };
-    window[fn].__p130 = true;
+    window[fn].__p132 = true;
   }
 });
 })();
 </script>
-<!-- ===== /ПАКЕТ 130 ===== -->
+<!-- ===== /ПАКЕТ 132 ===== -->
 </body>
 </html>
