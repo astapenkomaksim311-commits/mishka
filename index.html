@@ -9174,5 +9174,54 @@ if (typeof _origDraw146 === "function") {
 })();
 </script>
 <!-- ===== /ПАКЕТ 146 ===== -->
+<!-- ===== ПАКЕТ 147 · ЧИСТОЕ КОЛЕСО БЕЗ ЛИШНИХ ЩЕЛЧКОВ И МИГАНИЯ КНОПКИ ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p147) return;
+window.__p147 = 1;
+
+/* 1. Блокируем старый обработчик трещётки из Пакета 6, чтобы не тикал на потраченном спине */
+document.addEventListener("click", function(e) {
+  var btn = e.target && e.target.closest ? e.target.closest("#m-wspin") : null;
+  if (!btn) return;
+  var spent = false;
+  try {
+    var d = JSON.parse(localStorage.getItem("mWheel") || "{}");
+    spent = (d.day === mskDay());
+  } catch (err) {}
+  if (btn.disabled || spent || (btn.textContent || "").indexOf("Завтра") >= 0) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    toast("🎡 Спин уже потрачен — приходи завтра!", true);
+  }
+}, true);
+
+/* 2. При каждом открытии Колеса мгновенно выставляем правильное состояние кнопки без мигания */
+var _origOpenWheel147 = window.openWheel;
+if (typeof _origOpenWheel147 === "function") {
+  window.openWheel = function() {
+    var spent = false;
+    try {
+      var d = JSON.parse(localStorage.getItem("mWheel") || "{}");
+      spent = (d.day === mskDay());
+    } catch (err) {}
+    var btn = document.getElementById("m-wspin");
+    if (btn) {
+      btn.disabled = spent;
+      btn.textContent = spent ? "Завтра снова 🌙" : "Крутить! 🎡";
+    }
+    var res = _origOpenWheel147.apply(this, arguments);
+    var btn2 = document.getElementById("m-wspin");
+    if (btn2) {
+      btn2.disabled = spent;
+      btn2.textContent = spent ? "Завтра снова 🌙" : "Крутить! 🎡";
+    }
+    return res;
+  };
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 147 ===== -->
 </body>
 </html>
