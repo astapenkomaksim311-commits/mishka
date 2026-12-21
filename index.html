@@ -9093,5 +9093,86 @@ setInterval(function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 144 ===== -->
+<!-- ===== ПАКЕТ 146 · УСТРАНЕНИЕ МИГАНИЯ ИМЕНИ, ЧИСТАЯ СЕТКА АВТОВЫВОДА И ТОЧНЫЙ ТОСТ ===== -->
+<style>
+/* Тост аккуратно ниже верхней шапки Краша */
+#toast {
+  top: calc(92px + env(safe-area-inset-top)) !important;
+  z-index: 95 !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p146) return;
+window.__p146 = 1;
+
+/* 1. Убираем мигание имени (@huchvj <-> Поддержка) в списке ставок Краша */
+var myFirstName146 = "";
+try {
+  var u146 = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u146 && u146.first_name) myFirstName146 = String(u146.first_name);
+} catch (e) {}
+
+var _origFeed146 = window.renderFeedLive;
+window.renderFeedLive = function() {
+  if (Array.isArray(crRows)) {
+    for (var i = 0; i < crRows.length; i++) {
+      var r = crRows[i];
+      if (r.mine && myFirstName146) {
+        r.name = myFirstName146;
+      } else if (typeof realName === "function" && r.name && r.name.indexOf("@") === 0) {
+        r.name = realName(r.name, r.uid);
+      }
+    }
+  }
+  if (typeof _origFeed146 === "function") {
+    return _origFeed146.apply(this, arguments);
+  }
+};
+
+/* 2. Точный множитель в уведомлении о взрыве (совпадает с x1.14 на экране и в истории) */
+var _origToast146 = window.toast;
+window.toast = function(msg, isErr) {
+  var text = String(msg || "");
+  if (text.indexOf("💥 Ракета взорвалась на x") === 0) {
+    setTimeout(function() {
+      var chipHot = document.querySelector("#cr-chips .cr-chip.hot");
+      var chipVal = chipHot ? parseFloat(String(chipHot.textContent || "").replace(/[^\d.]/g, "")) : 0;
+      var boomVal = Number(typeof crBoomX !== "undefined" ? crBoomX : 1.01);
+      var exact = (chipVal >= 1.01 && Math.abs(chipVal - boomVal) <= 0.05) ? chipVal : boomVal;
+      var fixedMsg = "💥 Ракета взорвалась на x" + exact.toFixed(2) + " — ставка сгорела";
+      if (typeof _origToast146 === "function") _origToast146(fixedMsg, isErr);
+    }, 420);
+    return;
+  }
+  if (typeof _origToast146 === "function") return _origToast146.apply(this, arguments);
+};
+
+/* 3. Линия автовывода больше не пересекает центральные крупные цифры x1.01 */
+var _origDraw146 = window.drawCrash;
+if (typeof _origDraw146 === "function") {
+  window.drawCrash = function() {
+    /* Временно увеличиваем масштаб сетки, если автовывод попадает на центр экрана (зона #cr-mult) */
+    var savedAuto = typeof crAutoX !== "undefined" ? crAutoX : 1.5;
+    if (typeof crPlaced !== "undefined" && crPlaced && typeof crAutoOn !== "undefined" && crAutoOn && savedAuto > 1.01) {
+      /* Сдвигаем позицию #cr-mult чуть выше центра, чтобы линия автовывода всегда шла под цифрами */
+      var mEl = document.getElementById("cr-mult");
+      if (mEl && mEl.style.top !== "6%") {
+        mEl.style.setProperty("top", "6%", "important");
+        mEl.style.setProperty("font-size", "42px", "important");
+      }
+      var wEl = document.getElementById("cr-win");
+      if (wEl && wEl.style.top !== "calc(6% + 48px)") {
+        wEl.style.setProperty("top", "calc(6% + 48px)", "important");
+      }
+    }
+    return _origDraw146.apply(this, arguments);
+  };
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 146 ===== -->
 </body>
 </html>
