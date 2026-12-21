@@ -327,14 +327,14 @@ h1{color:#8fe0ff;font-size:26px;margin:0 0 2px;text-shadow:0 0 20px rgba(110,210
   <canvas id="m-crgraph"></canvas>
   <div id="cr-chips"></div>
   <div id="cr-pre">
-    <div id="pre-edit">
-      <button id="pre-dec">−</button>
-      <input id="pre-amt" type="number" inputmode="numeric" min="1" max="500" value="10">
-      <button id="pre-inc">+</button>
-      <button id="pre-go">🚀 Ставка на след. раунд</button>
-    </div>
-    <div id="pre-queued">⏳ Ставка <b id="pre-qamt"></b> на след. раунд <button id="pre-cancel">✕</button></div>
+  <div id="pre-edit">
+    <button id="pre-dec" onclick="preStep(-10)">−</button>
+    <input id="pre-amt" type="number" inputmode="numeric" min="1" max="500" value="10">
+    <button id="pre-inc" onclick="preStep(10)">+</button>
+    <button id="pre-go" onclick="preQueue()">🚀 Ставка на след. раунд</button>
   </div>
+  <div id="pre-queued">⏳ Ставка <b id="pre-qamt"></b> на след. раунд <button id="pre-cancel" onclick="preCancel()">✕</button></div>
+</div>
   <div id="cr-timerline"><span id="cr-timer">—</span><div id="cr-timerbar"><div id="cr-timerfill" style="width:0%"></div></div></div>
   <div id="cr-bets"><div class="cb-head"><span>Игрок</span><span>Коэффициент</span></div><div id="cb-list"></div></div>
   <button id="cr-action" onclick="crashAction()">Сделать ставку ⭐</button>
