@@ -227,49 +227,14 @@ h1{color:#7fd4ff;font-size:30px;margin:0 0 4px;animation:glowPulse 2.6s ease-in-
 </style>
 </head>
 <body>
-<!-- SPLASH START -->
-<div id="splash">
-  <div class="sp-rocket">🚀</div>
-  <div class="sp-title">МИШКА РАННЕР</div>
-  <div class="sp-mult" id="spMult">x1.00</div>
-  <div class="sp-bar"><div class="sp-fill" id="spFill"></div></div>
+<div id="mishka-boot" style="position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at 50% 25%,#1d3b7a 0%,#0d1838 52%,#060a17 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .25s ease">
+  <div style="width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2563eb,#1e1b4b);border:2.5px solid #38bdf8;box-shadow:0 0 32px rgba(56,189,248,.45);display:flex;align-items:center;justify-content:center;font-size:46px">🐻</div>
+  <div style="font-size:22px;font-weight:900;color:#e0f2fe;letter-spacing:.5px">Mishka Game</div>
+  <div id="mb-txt" style="font-size:13px;font-weight:700;color:#93c5fd">❄️ Загружаем новогодний мир…</div>
+  <div style="width:180px;height:6px;background:rgba(15,23,42,.9);border-radius:99px;overflow:hidden;border:1px solid rgba(56,189,248,.3)">
+    <div id="mb-fill" style="width:30%;height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8,#fde047);border-radius:99px;transition:width .4s ease"></div>
+  </div>
 </div>
-<style>
-#splash{position:fixed;inset:0;z-index:99999;
-  background:radial-gradient(circle at 50% 30%,#1b2a4a 0%,#0b1226 55%,#060a18 100%);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
-  transition:opacity .5s ease}
-#splash.sp-hide{opacity:0;pointer-events:none}
-.sp-rocket{font-size:64px;animation:spFly 1.4s ease-in-out infinite}
-@keyframes spFly{0%,100%{transform:translateY(8px) rotate(45deg)}50%{transform:translateY(-12px) rotate(45deg)}}
-.sp-title{color:#fff;font-size:22px;font-weight:800;letter-spacing:3px;text-shadow:0 0 18px rgba(255,170,60,.6)}
-.sp-mult{color:#ffb347;font-size:42px;font-weight:900;text-shadow:0 0 24px rgba(255,170,60,.8)}
-.sp-bar{width:64%;max-width:280px;height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
-.sp-fill{width:0%;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffb347,#ff5e3a);transition:width .1s linear}
-</style>
-<script>
-(function(){
-  var s=document.getElementById('splash');
-  if(!s)return;
-  var m=document.getElementById('spMult'),f=document.getElementById('spFill');
-  var DUR=2200,t0=Date.now();
-  function tick(){
-    var p=Math.min(1,(Date.now()-t0)/DUR);
-    if(m)m.textContent='x'+(1+24*p).toFixed(2);
-    if(f)f.style.width=(p*100)+'%';
-    if(p<1){requestAnimationFrame(tick);}
-    else{
-      if(m){m.textContent='GO!';m.style.color='#7CFC00';}
-      setTimeout(function(){
-        s.classList.add('sp-hide');
-        setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},600);
-      },350);
-    }
-  }
-  requestAnimationFrame(tick);
-})();
-</script>
-<!-- SPLASH END -->
 <div id="hud">
   <div class="hud-box"><span id="hud-ava"></span>⭐ <span id="stars">0</span></div>
 </div>
@@ -7215,5 +7180,149 @@ Object.keys(enterMap).forEach(function(fn) {
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 128 ===== -->
+<!-- ===== ПАКЕТ 130 · ФИКС СТАРТА И 3D-РАННЕРА ===== -->
+<style>
+#menu:not([data-ready="1"]) > * { opacity: 0 !important; }
+body.runner-active #menu { display: none !important; pointer-events: none !important; }
+body.runner-active #game { display: none !important; }
+body.runner-active #runner-3d-canvas,
+body.runner-active canvas:not(#game):not(#m-snow18):not(#m-confetti) {
+  display: block !important; position: fixed !important; inset: 0 !important;
+  width: 100vw !important; height: 100vh !important; z-index: 28 !important; pointer-events: none !important;
+}
+body.runner-active #runner-hud { display: flex !important; z-index: 40 !important; }
+body.runner-active #game-over { z-index: 50 !important; }
+#load104 {
+  position: fixed !important; inset: 0 !important; z-index: 99998 !important;
+  background: radial-gradient(circle at 50% 25%, #1d3b7a 0%, #0d1838 52%, #060a17 100%) !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+  gap: 14px !important; opacity: 0 !important; pointer-events: none !important; transition: opacity 0.18s ease !important;
+}
+#load104.show-130 { opacity: 1 !important; pointer-events: auto !important; }
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p130) return;
+window.__p130 = 1;
+
+var bootEl = document.getElementById("mishka-boot");
+var bootFill = document.getElementById("mb-fill");
+if (bootFill) setTimeout(function(){ bootFill.style.width = "85%"; }, 80);
+
+function finishBoot() {
+  var menu = document.getElementById("menu");
+  if (menu) menu.setAttribute("data-ready", "1");
+  if (bootFill) bootFill.style.width = "100%";
+  if (bootEl) {
+    setTimeout(function() {
+      bootEl.style.opacity = "0";
+      bootEl.style.pointerEvents = "none";
+      setTimeout(function() { if (bootEl && bootEl.parentNode) bootEl.parentNode.removeChild(bootEl); }, 280);
+    }, 220);
+  }
+}
+if (document.readyState === "complete") setTimeout(finishBoot, 250);
+else window.addEventListener("load", function(){ setTimeout(finishBoot, 250); });
+setTimeout(finishBoot, 1800);
+
+var ld = document.getElementById("load104");
+var ldTimer = null;
+if (ld) {
+  ld.innerHTML =
+    '<div style="width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2563eb,#1e1b4b);border:2.5px solid #38bdf8;box-shadow:0 0 28px rgba(56,189,248,.45);display:flex;align-items:center;justify-content:center;font-size:42px">🐻</div>' +
+    '<div style="font-size:20px;font-weight:900;color:#e0f2fe">Mishka Game</div>' +
+    '<div id="ld130-sub" style="font-size:13px;font-weight:700;color:#93c5fd">❄️ Загрузка…</div>';
+}
+
+function showStepLoader(text, ms) {
+  if (!ld) return;
+  clearTimeout(ldTimer);
+  var sub = document.getElementById("ld130-sub");
+  if (sub) sub.textContent = text;
+  ld.classList.remove("on", "active-128");
+  ld.classList.add("show-130");
+  ldTimer = setTimeout(function() { ld.classList.remove("show-130"); }, ms || 320);
+}
+
+function hideStepLoader() {
+  clearTimeout(ldTimer);
+  if (ld) ld.classList.remove("show-130", "on", "active-128");
+}
+
+var _baseInit3d = window.init3d;
+window.init3d = function() {
+  if (typeof _baseInit3d === "function") _baseInit3d.apply(this, arguments);
+  if (r3d && r3d.cv3) {
+    r3d.cv3.id = "runner-3d-canvas";
+    r3d.cv3.style.zIndex = "28";
+    r3d.cv3.style.pointerEvents = "none";
+  }
+};
+
+var _baseStartRunner = window.startRunner;
+window.startRunner = function() {
+  showStepLoader("🏂 Готовим 3D-трассу…", 360);
+  document.body.classList.add("runner-active");
+  var m = document.getElementById("menu");
+  if (m) m.style.setProperty("display", "none", "important");
+  if (cv) cv.style.display = "none";
+
+  var res = typeof _baseStartRunner === "function" ? _baseStartRunner.apply(this, arguments) : undefined;
+
+  setTimeout(function() {
+    if (typeof isRunner !== "undefined" && isRunner) {
+      document.body.classList.add("runner-active");
+      if (m) m.style.setProperty("display", "none", "important");
+      if (cv) cv.style.display = "none";
+      if (r3d && r3d.cv3) {
+        r3d.cv3.style.display = "block";
+        r3d.cv3.style.zIndex = "28";
+      }
+      if (typeof resize3d === "function") resize3d();
+    }
+  }, 80);
+
+  return res;
+};
+
+var _baseExitRunner = window.exitRunner;
+window.exitRunner = function() {
+  hideStepLoader();
+  document.body.classList.remove("runner-active");
+  var res = typeof _baseExitRunner === "function" ? _baseExitRunner.apply(this, arguments) : undefined;
+  var m = document.getElementById("menu");
+  if (m) {
+    m.setAttribute("data-ready", "1");
+    m.style.setProperty("display", "flex", "important");
+  }
+  return res;
+};
+
+var modeLabels = {
+  openCrash: "🚀 Запускаем Краш…",
+  openTower: "🏰 Открываем Башню…",
+  openArena: "🏟 Входим на Арену…",
+  openUpgrade: "⬆️ Загружаем Апгрейд…",
+  openMishkaPass: "👑 Открываем Mishka Pass…"
+};
+Object.keys(modeLabels).forEach(function(fn) {
+  if (typeof window[fn] === "function" && !window[fn].__p130) {
+    var orig = window[fn];
+    window[fn] = function() { showStepLoader(modeLabels[fn], 300); return orig.apply(this, arguments); };
+    window[fn].__p130 = true;
+  }
+});
+["exitCrash", "exitTower", "exitArena", "exitUpgrade"].forEach(function(fn) {
+  if (typeof window[fn] === "function" && !window[fn].__p130) {
+    var orig = window[fn];
+    window[fn] = function() { hideStepLoader(); return orig.apply(this, arguments); };
+    window[fn].__p130 = true;
+  }
+});
+})();
+</script>
+<!-- ===== /ПАКЕТ 130 ===== -->
 </body>
 </html>
