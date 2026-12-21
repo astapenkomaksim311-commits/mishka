@@ -741,28 +741,23 @@ def cr_mult_of(idx):
     return res
 
 # Плавный разгон как в FrogCaseBot: до x2 — 10.5 с, полный разгон до x25 — ~30 с
-CR_SEG_DUR = {
-    2: 10.5, 3: 4.2, 4: 2.5, 5: 1.8, 6: 1.35, 7: 1.05,
-    8: 0.85, 9: 0.70, 10: 0.60, 11: 0.52, 12: 0.45, 13: 0.40,
-    14: 0.35, 15: 0.31, 16: 0.28, 17: 0.25, 18: 0.23, 19: 0.21,
-    20: 0.19, 21: 0.175, 22: 0.16, 23: 0.15, 24: 0.14, 25: 0.13,
-}
-CR_CUM = {1: 0.0}
-_acc = 0.0
-for _k in range(2, 26):
-    _acc += CR_SEG_DUR[_k]
-    CR_CUM[_k] = _acc
+CRASH_SPEED_K = 0.085
 
 def cr_mult_from_t(t):
-    """Икс по времени полёта t (мс): кусочно-линейно по таблице, шаг 0.01."""
-    s = t / 1000.0
-    n = 1
-    while n < 25 and s >= CR_CUM[n + 1]:
-        n += 1
-    if n >= 25:
+    """Плавный экспоненциальный рост без ступенек и замедления."""
+    s = max(0.0, t) / 1000.0
+    m = math.exp(CRASH_SPEED_K * s)
+    if m >= 25.0:
         return 25.0
-    m = n + (s - CR_CUM[n]) / CR_SEG_DUR[n + 1]
     return math.floor(m * 100) / 100.0
+
+
+def cr_fly_ms(m):
+    if m <= 1.01:
+        return 350
+    if m >= 25.0:
+        return int(math.log(25.0) / CRASH_SPEED_K * 1000)
+    return int(math.log(max(1.01, float(m))) / CRASH_SPEED_K * 1000)
 
 
 def cr_fly_ms(m):
