@@ -1645,6 +1645,8 @@ class ApiHandler(BaseHTTPRequestHandler):
     def _reply(self, code, body, ctype="application/json; charset=utf-8"):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
+        if "text/html" in ctype:
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
@@ -3034,15 +3036,18 @@ QUEST_BONUS = 3
 QUESTS_MEM = {}
 
 
+_QUESTS_LOADED = False
+
 def _quests_today(uid):
+    global _QUESTS_LOADED
     day = time.strftime("%Y-%m-%d")
+    if not _QUESTS_LOADED:
+        saved = load_json(QUESTS_FILE, {})
+        if isinstance(saved, dict):
+            QUESTS_MEM.update(saved)
+        _QUESTS_LOADED = True
     st = QUESTS_MEM.get(uid)
     if st and st.get("day") == day:
-        return st
-    saved = load_json(QUESTS_FILE, {})
-    st = saved.get(uid)
-    if st and st.get("day") == day:
-        QUESTS_MEM[uid] = st
         return st
     seed = int(hashlib.md5((day + "|" + uid).encode("utf-8")).hexdigest()[:8], 16)
     rnd = random.Random(seed)
@@ -3057,9 +3062,8 @@ def _quests_today(uid):
 
 def _quests_save(uid, st):
     try:
-        saved = load_json(QUESTS_FILE, {})
-        saved[uid] = st
-        save_json(QUESTS_FILE, saved)
+        QUESTS_MEM[uid] = st
+        save_json(QUESTS_FILE, QUESTS_MEM)
     except Exception:
         pass
 
