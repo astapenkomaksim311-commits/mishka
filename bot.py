@@ -3170,6 +3170,24 @@ def _pass_add_xp(uid, base_xp):
             save_players()
     except Exception as e:
         print("pass xp error:", e)
+@bot.message_handler(content_types=['document'])
+def admin_upload_html(message):
+    if message.from_user.id != ADMIN_ID:
+        return
+    doc = message.document
+    if not doc or not (doc.file_name or "").lower().startswith("index"):
+        return
+    try:
+        file_info = bot.get_file(doc.file_id)
+        downloaded = bot.download_file(file_info.file_path)
+        os.makedirs("/data", exist_ok=True)
+        with open("/data/index.html", "wb") as f:
+            f.write(downloaded)
+        ApiHandler._cached_html = downloaded
+        bot.send_message(message.chat.id, "✅ Готово! Файл index.html сохранён на сервер. Можешь открывать игру!")
+    except Exception as e:
+        bot.send_message(message.chat.id, f"❌ Ошибка: {e}")
+
 def run_bot():
     bot.infinity_polling(timeout=25, long_polling_timeout=25)
 
