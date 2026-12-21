@@ -267,8 +267,10 @@ def load_json(path, default):
 def save_json(path, obj):
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(obj, f, ensure_ascii=False)
+        os.replace(tmp, path)
     except Exception as e:
         print("save error:", path, e)
         
@@ -1572,6 +1574,7 @@ def arena_draw(r):
                    "hash": r["hash"], "seed": r["seed"],
                    "total": total,
                    "players": [{"name": pl["name"], "uid": pl["uid"],
+                                "avatar": pl.get("avatar") or "snow",
                                 "stake": pl["stake"],
                                 "chance": round(100.0 * pl["stake"] / total, 2)}
                                for pl in r["players"]]}
@@ -1676,48 +1679,18 @@ class ApiHandler(BaseHTTPRequestHandler):
                     lst = list(REQUESTS)
                 self._reply(200, json.dumps({"ok": True, "list": lst}, ensure_ascii=False).encode("utf-8"))
             else:
-                try:
+                if not hasattr(ApiHandler, "_cached_html"):
                     base = os.path.dirname(os.path.abspath(__file__))
-                    roots = []
-                    for root in (base, os.getcwd(), "/app", "/data", os.path.dirname(base)):
-                        if root and os.path.isdir(root) and root not in roots:
-                            roots.append(root)
-                    idx_path = None
-                    for root in roots:
-                        try:
-                            for dirpath, dirnames, filenames in os.walk(root):
-                                if dirpath[len(root):].count(os.sep) > 3:
-                                    dirnames[:] = []
-                                    continue
-                                for fn in filenames:
-                                       if fn.lower() in ("index.html", "index.html.txt"):
-                                        idx_path = os.path.join(dirpath, fn)
-                                        break
-                                if idx_path:
-                                    break
-                        except Exception:
-                            pass
-                        if idx_path:
+                    for p in (os.path.join(base, "index.html"), "/app/index.html", "index.html"):
+                        if os.path.isfile(p):
+                            with open(p, "rb") as f:
+                                ApiHandler._cached_html = f.read()
                             break
-                    if idx_path:
-                        with open(idx_path, "rb") as f:
-                            self._reply(200, f.read(), "text/html; charset=utf-8")
-                    else:
-                        listing = []
-                        for root in roots:
-                            try:
-                                listing.append(root + ": " + ", ".join(sorted(os.listdir(root))[:40]))
-                            except Exception:
-                                pass
-                        msg = "no index. files: " + " | ".join(listing)
-                        print(msg)
-                        self._reply(404, msg.encode("utf-8"), "text/plain")
-                except Exception as e:
-                    print("serve index error:", e)
-                    self._reply(404, b'{"ok": false, "error": "no index"}', "text/plain")
-        except Exception as e:
-            print("GET error:", e)
-            self._reply(500, b'{"ok": false}')
+                html_bytes = getattr(ApiHandler, "_cached_html", None)
+                if html_bytes:
+                    self._reply(200, html_bytes, "text/html; charset=utf-8")
+                else:
+                    self._reply(404, b"index.html not found", "text/plain")
 
     def do_POST(self):
         try:
