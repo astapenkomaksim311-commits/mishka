@@ -6956,5 +6956,308 @@ if (typeof _origExit125 === "function") {
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 125 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 126 · НЕУБИВАЕМЫЙ 3D-РАННЕР (WEBGL + FALLBACK) ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p126) return;
+window.__p126 = 1;
+
+var useFallback2D = false;
+
+/* 1. Безопасная инициализация WebGL без крашей на мобильных WebView */
+var _origInit3d = window.init3d;
+window.init3d = function() {
+  if (r3d.ready || useFallback2D) return;
+  try {
+    var T = window.THREE;
+    if (!T) throw new Error("No THREE");
+
+    r3d.cv3 = document.createElement("canvas");
+    r3d.cv3.style.cssText = "position:absolute;inset:0;width:100vw;height:100vh;z-index:5;background:linear-gradient(#7cc2f5 0%,#bce0fa 50%,#eaf5fd 100%);display:none;pointer-events:none";
+    document.body.appendChild(r3d.cv3);
+
+    r3d.ren = new T.WebGLRenderer({
+      canvas: r3d.cv3,
+      antialias: false,
+      alpha: false,
+      powerPreference: "high-performance"
+    });
+    r3d.ren.setClearColor(0xbfe0f7, 1);
+    r3d.ren.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+
+    r3d.scene = new T.Scene();
+    r3d.scene.fog = new T.Fog(0xcfe6f8, 28, 110);
+    r3d.cam = new T.PerspectiveCamera(62, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 200);
+    r3d.cam.position.set(0, 2.9, 6.4);
+
+    var hemi = new T.HemisphereLight(0xffffff, 0x9fb8d8, 1.2);
+    r3d.scene.add(hemi);
+    var sunLight = new T.DirectionalLight(0xfff4d6, 1.1);
+    sunLight.position.set(-8, 18, -6);
+    r3d.scene.add(sunLight);
+
+    var ground = new T.Mesh(
+      new T.PlaneGeometry(30, 260),
+      new T.MeshStandardMaterial({color: 0xf2f8ff, roughness: 0.95})
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.z = -105;
+    r3d.scene.add(ground);
+
+    for (var i = 0; i < 14; i++) {
+      var h = new T.Mesh(
+        new T.SphereGeometry(1.6 + Math.random() * 1.4, 8, 6),
+        new T.MeshStandardMaterial({color: 0xf6faff, roughness: 1})
+      );
+      h.scale.y = 0.5;
+      h.position.set((i % 2 ? 1 : -1) * (6.5 + Math.random() * 6), 0, -i * 17 - 10);
+      r3d.scene.add(h);
+      r3d.hills.push(h);
+    }
+
+    for (var j = 0; j < 10; j++) {
+      var t = new T.Mesh(
+        new T.BoxGeometry(0.45, 0.02, 3),
+        new T.MeshStandardMaterial({color: 0xc9dbf2, roughness: 0.7})
+      );
+      t.position.set((j % 2 ? 1 : -1) * 0.85, 0.012, -j * 9);
+      r3d.scene.add(t);
+      r3d.tracks.push(t);
+    }
+
+    var sg = new T.BufferGeometry();
+    var N = 260;
+    var pos = new Float32Array(N * 3);
+    for (var k = 0; k < N; k++) {
+      pos[k * 3] = (Math.random() - 0.5) * 40;
+      pos[k * 3 + 1] = Math.random() * 16;
+      pos[k * 3 + 2] = -Math.random() * 110;
+      r3d.snowV.push({s: 0.5 + Math.random() * 0.8, ph: Math.random() * 6.28});
+    }
+    sg.setAttribute("position", new T.BufferAttribute(pos, 3));
+    r3d.snow = new T.Points(sg, new T.PointsMaterial({color: 0xffffff, size: 0.15, transparent: true, opacity: 0.85}));
+    r3d.scene.add(r3d.snow);
+
+    r3d.shadow = new T.Mesh(
+      new T.CircleGeometry(0.55, 16),
+      new T.MeshBasicMaterial({color: 0x7a94b8, transparent: true, opacity: 0.28})
+    );
+    r3d.shadow.rotation.x = -Math.PI / 2;
+    r3d.scene.add(r3d.shadow);
+
+    r3d.flash = document.createElement("div");
+    r3d.flash.style.cssText = "position:absolute;inset:0;background:rgba(255,255,255,0.85);opacity:0;pointer-events:none;z-index:6;transition:opacity .12s";
+    document.body.appendChild(r3d.flash);
+
+    window.buildBear();
+    r3d.trees = [];
+    initSideTrees();
+    resize3d();
+    r3d.ready = true;
+  } catch (e) {
+    console.warn("WebGL fallback to 2.5D:", e);
+    useFallback2D = true;
+    if (r3d.cv3 && r3d.cv3.parentNode) r3d.cv3.parentNode.removeChild(r3d.cv3);
+    r3d.cv3 = null;
+    r3d.ready = false;
+  }
+};
+
+/* 2. Псевдо-3D рендер на Canvas 2D (работает даже без интернета/CDN и без WebGL) */
+var fbObs = [], fbSpawn = 40;
+function drawFallbackRunner() {
+  var c = ctx;
+  if (!c) return;
+  c.clearRect(0, 0, W, H);
+
+  var sky = c.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#5ba8e6");
+  sky.addColorStop(0.52, "#b8e0fc");
+  sky.addColorStop(0.53, "#eef7ff");
+  sky.addColorStop(1, "#cfe3f7");
+  c.fillStyle = sky;
+  c.fillRect(0, 0, W, H);
+
+  var horY = H * 0.52;
+  var cx = W * 0.5;
+
+  /* Перспективная снежная трасса */
+  c.fillStyle = "#ffffff";
+  c.beginPath();
+  c.moveTo(cx - W * 0.08, horY);
+  c.lineTo(cx + W * 0.08, horY);
+  c.lineTo(cx + W * 0.65, H);
+  c.lineTo(cx - W * 0.65, H);
+  c.closePath();
+  c.fill();
+
+  /* Разделители 3 полос */
+  c.strokeStyle = "#bcd4ee";
+  c.lineWidth = 2;
+  [-0.33, 0.33].forEach(function(k) {
+    c.beginPath();
+    c.moveTo(cx + W * 0.08 * k, horY);
+    c.lineTo(cx + W * 0.65 * k, H);
+    c.stroke();
+  });
+
+  /* Движение и спавн препятствий в 2.5D */
+  if (!paused && !rOver) {
+    fbSpawn--;
+    if (fbSpawn <= 0) {
+      var ln = Math.floor(Math.random() * 3);
+      var tp = ["🌲", "⛄", "🧊"][Math.floor(Math.random() * 3)];
+      fbObs.push({lane: ln, z: 0.02, icon: tp});
+      fbSpawn = 42 + Math.floor(Math.random() * 35);
+    }
+    for (var i = fbObs.length - 1; i >= 0; i--) {
+      var o = fbObs[i];
+      o.z += speed * 0.0032;
+      if (o.z > 1.15) { fbObs.splice(i, 1); continue; }
+      if (o.z > 0.84 && o.z < 0.96 && o.lane === bearLane && bearY < 0.55) {
+        dieRunner();
+        break;
+      }
+    }
+  }
+
+  /* Сортировка и отрисовка препятствий по глубине */
+  fbObs.sort(function(a, b) { return a.z - b.z; });
+  fbObs.forEach(function(o) {
+    var p = Math.pow(o.z, 1.45);
+    var oy = horY + (H * 0.88 - horY) * p;
+    var spread = (W * 0.05) + (W * 0.42 - W * 0.05) * p;
+    var ox = cx + (o.lane - 1) * spread;
+    var sz = Math.round(18 + 56 * p);
+    c.font = sz + "px serif";
+    c.textAlign = "center";
+    c.textBaseline = "bottom";
+    c.fillText(o.icon, ox, oy);
+  });
+
+  /* Медведь на трассе */
+  var bx = cx + (bearX / 2.2) * (W * 0.28);
+  var by = H * 0.88 - bearY * 140;
+  var bounce = (!rOver && onG) ? Math.abs(Math.sin(runPhase)) * 8 : 0;
+
+  c.fillStyle = "rgba(100,130,170,0.35)";
+  c.beginPath();
+  c.ellipse(bx, H * 0.88 + 4, 28 / (1 + bearY), 9 / (1 + bearY), 0, 0, Math.PI * 2);
+  c.fill();
+
+  c.save();
+  c.translate(bx, by - bounce);
+  if (rOver) c.rotate(Math.min(1.5, (r3d.deadT || 0) * 0.08));
+  c.font = "64px serif";
+  c.textAlign = "center";
+  c.textBaseline = "bottom";
+  c.fillText("🐻", 0, 0);
+  c.restore();
+}
+
+var _origDrawRunner = window.drawRunner;
+window.drawRunner = function() {
+  if (useFallback2D || !r3d.ready) {
+    if (rOver) r3d.deadT = (r3d.deadT || 0) + 1;
+    drawFallbackRunner();
+    return;
+  }
+  return _origDrawRunner.apply(this, arguments);
+};
+
+/* 3. Быстрый запуск с таймаутом 2 сек на загрузку Three.js */
+window.startRunner = function() {
+  if (typeof sfx === "function") sfx("click");
+  window.MISHKA_SPRINT = false;
+  fbObs = [];
+  fbSpawn = 35;
+
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("game-over").style.display = "none";
+  document.getElementById("hud").style.display = "none";
+  document.getElementById("runner-hud").style.display = "flex";
+
+  isRunner = true;
+  rOver = false;
+  paused = false;
+  speed = BASE_SPEED;
+  score = 0;
+  dist = 0;
+  tick = 0;
+  jumpBuf = 0;
+  spawnCd = 60;
+  bearY = 0;
+  bearVy = 0;
+  onG = true;
+  bearLane = 1;
+  bearX = 0;
+  leanZ = 0;
+  runPhase = 0;
+  printAlt = false;
+
+  function launchNow() {
+    if (!isRunner) return;
+    if (window.THREE && !useFallback2D) {
+      window.init3d();
+    } else {
+      useFallback2D = true;
+    }
+
+    if (r3d.ready && !useFallback2D) {
+      cv.style.display = "none";
+      r3d.cv3.style.display = "block";
+      if (r3d.flash) r3d.flash.style.opacity = 0;
+
+      r3d.obs.forEach(function(o) { r3d.scene.remove(o.m); }); r3d.obs = [];
+      r3d.debris.forEach(function(d) { r3d.scene.remove(d.m); }); r3d.debris = [];
+      r3d.sparks.forEach(function(s) { r3d.scene.remove(s.m); }); r3d.sparks = [];
+      r3d.prints.forEach(function(p) { r3d.scene.remove(p.m); }); r3d.prints = [];
+      r3d.trees.forEach(function(t) { r3d.scene.remove(t.m); }); r3d.trees = [];
+      initSideTrees();
+
+      r3d.bear.visible = true;
+      r3d.bear.rotation.set(0, Math.PI, 0);
+      r3d.bear.position.set(0, 0, 0);
+      r3d.deadT = 0;
+      r3d.deadVy = 0;
+      r3d.deadRest = false;
+      r3d.orbA = 0;
+      r3d.cam.position.set(0, 2.9, 6.4);
+      resize3d();
+    } else {
+      if (r3d.cv3) r3d.cv3.style.display = "none";
+      cv.style.display = "block";
+      resizeCv();
+    }
+
+    updateRunnerHud();
+    if (typeof setMusic === "function") setMusic("runner");
+    if (sound.on && typeof startRainAudio === "function") startRainAudio();
+  }
+
+  if (window.THREE || useFallback2D) {
+    launchNow();
+  } else {
+    var done = false;
+    var guard = setTimeout(function() {
+      if (done) return;
+      done = true;
+      useFallback2D = true;
+      launchNow();
+    }, 2000);
+
+    loadThree(function(ok) {
+      if (done) return;
+      done = true;
+      clearTimeout(guard);
+      if (!ok) useFallback2D = true;
+      launchNow();
+    });
+  }
+};
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 126 ===== -->
 </body>
 </html>
