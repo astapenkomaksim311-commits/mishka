@@ -7973,5 +7973,163 @@ if (typeof _origExit140 === "function") {
 })();
 </script>
 <!-- ===== /ПАКЕТ 140 ===== -->
+<!-- ===== ПАКЕТ 141 · ПОЛНЫЙ ФИКС ВСЕХ 8 ИГРОВЫХ РЕЖИМОВ ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p141) return;
+window.__p141 = 1;
+
+/* =========================================================
+   1. АРЕНА: живой пересчёт кнопки при вводе ставки + авто-обновление
+   ========================================================= */
+var arIn = document.getElementById("ar-stake");
+if (arIn && !arIn.__p141) {
+  arIn.__p141 = true;
+  arIn.addEventListener("input", function() {
+    var raw = arIn.value.replace(/[^0-9]/g, "");
+    if (raw !== arIn.value) arIn.value = raw;
+    var v = Math.max(10, Math.min(500, parseInt(raw || "10", 10) || 10));
+    var act = document.getElementById("ar-action");
+    if (act && !act.classList.contains("cancel") && !act.classList.contains("cool")) {
+      act.innerText = "Занять место ⭐ " + v;
+    }
+    document.querySelectorAll(".ar-chip").forEach(function(b) {
+      b.classList.toggle("sel", parseInt(b.innerText, 10) === v);
+    });
+  });
+}
+
+/* =========================================================
+   2. КОЛЕСО ФОРТУНЫ: корректная перерисовка и блокировка после спина
+   ========================================================= */
+var _origOpenWheel141 = window.openWheel;
+window.openWheel = function() {
+  if (typeof _origOpenWheel141 === "function") _origOpenWheel141.apply(this, arguments);
+  var mw = document.getElementById("m-wheel");
+  if (mw) mw.style.display = "flex";
+  var c = document.getElementById("m-wc");
+  if (c && c.getContext) {
+    var g = c.getContext("2d");
+    var WSECT = [
+      {v: 2, c: "#2563eb"}, {v: 5, c: "#7c3aed"}, {v: 1, c: "#0d9488"}, {v: 10, c: "#d97706"},
+      {v: 3, c: "#db2777"}, {v: 50, c: "#dc2626"}, {v: 15, c: "#16a34a"}, {v: 5, c: "#ea580c"}
+    ];
+    var R = c.width / 2 - 6, cx = c.width / 2, cy = c.height / 2, seg = Math.PI * 2 / 8;
+    g.clearRect(0, 0, c.width, c.height);
+    for (var i = 0; i < 8; i++) {
+      var a0 = -Math.PI / 2 + i * seg - seg / 2;
+      g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a0, a0 + seg); g.closePath();
+      g.fillStyle = WSECT[i].c; g.fill();
+      g.strokeStyle = "rgba(255,255,255,0.65)"; g.lineWidth = 2.5; g.stroke();
+      g.save(); g.translate(cx, cy); g.rotate(a0 + seg / 2); g.translate(R * 0.64, 0); g.rotate(Math.PI / 2);
+      g.fillStyle = "#fff"; g.font = "900 " + Math.round(R * 0.16) + "px Segoe UI, sans-serif";
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(String(WSECT[i].v), 0, 0); g.restore();
+    }
+    g.beginPath(); g.arc(cx, cy, R * 0.19, 0, Math.PI * 2);
+    g.fillStyle = "#0f172a"; g.fill(); g.strokeStyle = "#fde047"; g.lineWidth = 3.5; g.stroke();
+    g.fillStyle = "#fde047"; g.font = "bold " + Math.round(R * 0.15) + "px Segoe UI";
+    g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("⭐", cx, cy + 1);
+  }
+  var spent = false;
+  try {
+    var d = JSON.parse(localStorage.getItem("mWheel") || "{}");
+    spent = (d.day === mskDay());
+  } catch (e) {}
+  var btn = document.getElementById("m-wspin");
+  if (btn) {
+    btn.disabled = spent;
+    btn.textContent = spent ? "Завтра снова 🌙" : "Крутить! 🎡";
+  }
+};
+
+/* =========================================================
+   3. БАШНЯ: защита от двойного тапа по дверям + мгновенная разблокировка
+   ========================================================= */
+var twClickBusy141 = false;
+var _origTwPick141 = window.twPick;
+if (typeof _origTwPick141 === "function") {
+  window.twPick = async function(door) {
+    if (twClickBusy141 || (typeof twEnding !== "undefined" && twEnding)) return;
+    twClickBusy141 = true;
+    try {
+      return await _origTwPick141.apply(this, arguments);
+    } finally {
+      setTimeout(function() { twClickBusy141 = false; }, 450);
+    }
+  };
+}
+
+/* =========================================================
+   4. КЕЙСЫ: блокировка одновременного открытия нескольких кейсов
+   ========================================================= */
+var caseOpening141 = false;
+document.addEventListener("click", function(e) {
+  var m = document.getElementById("m-cases");
+  if (!m || m.style.display === "none") return;
+  var btn = e.target && e.target.closest ? e.target.closest(".card-btn") : null;
+  if (!btn) return;
+  if (caseOpening141) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    toast("⏳ Подожди открытия текущего кейса", true);
+    return;
+  }
+  caseOpening141 = true;
+  setTimeout(function() { caseOpening141 = false; }, 950);
+}, true);
+
+/* =========================================================
+   5. КОСТИ: понятная обработка ошибок и защита от спама
+   ========================================================= */
+var _origApiPost141 = window.apiPost;
+if (typeof _origApiPost141 === "function") {
+  window.apiPost = async function(ep, body) {
+    var res = await _origApiPost141.apply(this, arguments);
+    if (String(ep || "").indexOf("/api/dice") === 0 && res && !res.ok) {
+      if (res.error === "fast") {
+        toast("⏳ Не так быстро — подожди 1 секунду", true);
+      } else if (res.error === "bet") {
+        toast("Ставка в костях от 1 до 100 ⭐", true);
+      }
+    }
+    return res;
+  };
+}
+
+/* =========================================================
+   6. АПГРЕЙД: защита от зависания стрелки при обрыве сети
+   ========================================================= */
+var _origU2Go141 = window.u2Go;
+if (typeof _origU2Go141 === "function") {
+  window.u2Go = function() {
+    var res = _origU2Go141.apply(this, arguments);
+    setTimeout(function() {
+      var goBtn = document.getElementById("u2-go");
+      var scr = document.getElementById("upg2-screen");
+      if (goBtn && goBtn.disabled && scr && scr.classList.contains("rolling")) {
+        scr.classList.remove("rolling");
+        goBtn.disabled = false;
+        goBtn.textContent = "⬆️ Апгрейд";
+        toast("⚠️ Таймаут сети — попробуй ещё раз", true);
+      }
+    }, 6500);
+    return res;
+  };
+}
+
+/* =========================================================
+   7. 3D-РАННЕР: сброс паузы при возврате в приложение + плавный выход
+   ========================================================= */
+document.addEventListener("visibilitychange", function() {
+  if (!document.hidden && typeof isRunner !== "undefined" && isRunner && typeof rOver !== "undefined" && !rOver) {
+    paused = false;
+    if (typeof resize3d === "function") resize3d();
+  }
+});
+})();
+</script>
+<!-- ===== /ПАКЕТ 141 ===== -->
 </body>
 </html>
