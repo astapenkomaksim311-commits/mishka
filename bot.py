@@ -601,26 +601,29 @@ def _feed_send_card(photo_buf, caption):
 def feed_win(mode, uid, name, bet, mult, win, extra="", img="", meta=None):
     if int(win) < FEED_MIN_WIN:
         return
-    meta = meta or {}
-    mode_map = {
-        "crash": ("Краш", "Автовывод" if meta.get("auto") else "Ручной вывод", "Краш раунда", meta.get("crash_at", f"×{float(mult):.2f}")),
-        "tower": ("Башня", meta.get("floor_txt", "Проход этажа"), "Макс. этаж", "9 этажей"),
-        "arena": ("Арена", f"Шанс {meta.get('chance', '—')}%", "Банк раунда", f"{feed_money(meta.get('bank', win))} ⭐"),
-        "case": ("Кейсы", "Звёзды", "Кейс", meta.get("tier_name", "Mishka")),
-        "upgrade": ("Апгрейд", "Реальный подарок", "Шанс", f"{meta.get('chance', '—')}%"),
-        "dice": ("Кости", "Победа в дуэли", "Выплата", "×1,90"),
-    }
-    m_title, sub_st, s3_lbl, s3_val = mode_map.get(img, ("Игра", "Победа", "Множитель", f"×{float(mult):.2f}"))
-    link = f'<a href="tg://user?id={int(uid)}">{esc(name)}</a>' if uid else esc(name)
-    caption = f"<b>{link}</b> выигрывает <b>{feed_money(win)} ⭐</b> в режиме «{m_title}»"
-    if extra:
-        caption += f"\n{extra}"
+    meta = dict(meta or {})
 
-    try:
-        card_buf = _render_live_card(img or "crash", m_title, name, sub_st, bet, mult, win, s3_lbl, s3_val, meta)
-        _feed_send_card(card_buf, caption)
-    except Exception as e:
-        print("render card error:", e)
+    def _worker():
+        mode_map = {
+            "crash": ("Краш", "Автовывод" if meta.get("auto") else "Ручной вывод", "Краш раунда", meta.get("crash_at", f"×{float(mult):.2f}")),
+            "tower": ("Башня", meta.get("floor_txt", "Проход этажа"), "Макс. этаж", "9 этажей"),
+            "arena": ("Арена", f"Шанс {meta.get('chance', '—')}%", "Банк раунда", f"{feed_money(meta.get('bank', win))} ⭐"),
+            "case": ("Кейсы", "Звёзды", "Кейс", meta.get("tier_name", "Mishka")),
+            "upgrade": ("Апгрейд", "Реальный подарок", "Шанс", f"{meta.get('chance', '—')}%"),
+            "dice": ("Кости", "Победа в дуэли", "Выплата", "×1,90"),
+        }
+        m_title, sub_st, s3_lbl, s3_val = mode_map.get(img, ("Игра", "Победа", "Множитель", f"×{float(mult):.2f}"))
+        link = f'<a href="tg://user?id={int(uid)}">{esc(name)}</a>' if uid else esc(name)
+        caption = f"<b>{link}</b> выигрывает <b>{feed_money(win)} ⭐</b> в режиме «{m_title}»"
+        if extra:
+            caption += f"\n{extra}"
+        try:
+            card_buf = _render_live_card(img or "crash", m_title, name, sub_st, bet, mult, win, s3_lbl, s3_val, meta)
+            _feed_send_card(card_buf, caption)
+        except Exception as e:
+            print("render card error:", e)
+
+    threading.Thread(target=_worker, daemon=True).start()
         
 
 def feed_load():
@@ -715,18 +718,27 @@ CRASH_BANDS = [
     (1.000,          18.01, 25.00), #  0.2% — редкий занос x18–x25
 ]
 
+_CR_MULT_CACHE = {}
+
 def cr_mult_of(idx):
+    if idx in _CR_MULT_CACHE:
+        return _CR_MULT_CACHE[idx]
     digest = hmac.new(CRASH_SECRET.encode(), f"round_v2:{idx}".encode(), hashlib.sha256).hexdigest()
     r = int(digest[:12], 16) / float(0x1000000000000)
     prev = 0.0
+    res = 1.01
     for top, lo, hi in CRASH_BANDS:
         if r < top:
             cnt = int(round((hi - lo) * 100)) + 1
             f = (r - prev) / (top - prev) if top > prev else 0.0
             i = min(int(f * cnt), cnt - 1)
-            return round(lo + i * 0.01, 2)
+            res = round(lo + i * 0.01, 2)
+            break
         prev = top
-    return 1.01
+    if len(_CR_MULT_CACHE) > 500:
+        _CR_MULT_CACHE.clear()
+    _CR_MULT_CACHE[idx] = res
+    return res
 
 # Плавный разгон как в FrogCaseBot: до x2 — 10.5 с, полный разгон до x25 — ~30 с
 CR_SEG_DUR = {
@@ -1684,7 +1696,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                 if not hasattr(ApiHandler, "_cached_html"):
                     base = os.path.dirname(os.path.abspath(__file__))
                     roots = []
-                    for r in (base, os.getcwd(), "/app", "/data", os.path.dirname(base)):
+                    for r in ("/data", base, os.getcwd(), "/app", os.path.dirname(base)):
                         if r and os.path.isdir(r) and r not in roots:
                             roots.append(r)
                     found = None
@@ -1717,7 +1729,7 @@ class ApiHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            length = int(self.headers.get("Content-Length", 0) or 0)
+            length = min(int(self.headers.get("Content-Length", 0) or 0), 1024 * 1024)
             raw = self.rfile.read(length) if length else b"{}"
             try:
                 data = json.loads(raw)
@@ -1838,6 +1850,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                                    "skins": rec.get("skins", []), "currentSkin": rec.get("currentSkin"),
                                    "avatar": rec.get("avatar") or "snow",
                                    "boostUntil": rec.get("boostUntil", 0), "level": lvl,
+                                   "passXp": rec.get("passXp", 0),
                                    "seasonPts": rec.get("seasonPts", 0)},
                                    "towerActive": tower_active,
                            "grant": [],
@@ -3062,8 +3075,10 @@ def _quests_today(uid):
 
 def _quests_save(uid, st):
     try:
-        QUESTS_MEM[uid] = st
-        save_json(QUESTS_FILE, QUESTS_MEM)
+        with LOCK:
+            QUESTS_MEM[uid] = st
+            snap = dict(QUESTS_MEM)
+        save_json(QUESTS_FILE, snap)
     except Exception:
         pass
 
