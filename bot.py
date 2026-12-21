@@ -2355,6 +2355,39 @@ class ApiHandler(BaseHTTPRequestHandler):
                                                       "emoji": g["emoji"], "price": g["price"]},
                                              "stars": stars, "seed": seed, "hash": ghash},
                                             ensure_ascii=False).encode("utf-8"))
+            elif self.path.startswith("/api/inv/sell"):
+                user = validate_init_data(data.get("initData", ""))
+                if not user:
+                    self._reply(401, b'{"ok": false, "error": "auth"}')
+                    return
+                uid = str(user.get("id", ""))
+                gid = str(data.get("gift_id") or "")
+                with LOCK:
+                    me = PLAYERS.get(uid)
+                    inv = me.get("inv", []) if me else []
+                    if not me or not gid or gid not in inv:
+                        self._reply(200, b'{"ok": false, "error": "nogift"}')
+                        return
+                    price = 0
+                    if gid in UPGRADE_GIFTS:
+                        price = int(UPGRADE_GIFTS[gid]["price"])
+                    elif gid in GIFT_CATALOG:
+                        price = int(GIFT_CATALOG[gid]["price"])
+                    else:
+                        mlist = refresh_gift_market()
+                        mg = next((x for x in mlist if x["id"] == gid or "tg_" + x["id"] == gid), None)
+                        if mg:
+                            price = int(mg["price"])
+                    if price <= 0:
+                        price = 15
+                    inv.remove(gid)
+                    me["stars"] = int(me.get("stars", 0) or 0) + price
+                    me["ts"] = time.time()
+                    save_players(immediate=True)
+                    stars = me["stars"]
+                    inv_copy = list(inv)
+                self._reply(200, json.dumps({"ok": True, "sold": price, "stars": stars, "inv": inv_copy}).encode("utf-8"))
+
             elif self.path.startswith("/api/wd_history"):
                 user = validate_init_data(data.get("initData", ""))
                 if not user:
