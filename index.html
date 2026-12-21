@@ -2668,6 +2668,16 @@ if(typeof toast==="function"&&!toast.__mCf){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 24 ===== -->
+<script>
+(function(){
+  var spT=null;
+  function runnerOn(){var h=document.getElementById("runner-hud");return !!(h&&h.offsetParent!==null)}
+  function spOn(e){if(!runnerOn()||(e&&e.target&&e.target.closest&&e.target.closest("button")))return;clearTimeout(spT);spT=setTimeout(function(){if(runnerOn())window.MISHKA_SPRINT=true},250)}
+  function spOff(){clearTimeout(spT);window.MISHKA_SPRINT=false}
+  ["pointerdown","touchstart"].forEach(function(ev){document.addEventListener(ev,spOn,{passive:true,capture:true})});
+  ["pointerup","pointercancel","touchend","touchcancel"].forEach(function(ev){document.addEventListener(ev,spOff,{passive:true,capture:true})});
+})();
+</script>
 <!-- ===== MISHKA UPGRADES · ПАКЕТ 40 · ЗАРЯД СПРИНТА ===== -->
 <script>
 (function(){
@@ -3447,7 +3457,6 @@ if(_olb){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 50 · ИСТОРИЯ ВЫВОДОВ ===== -->
-<style>
 <script>
 // ПАКЕТ 52: ПОЛНОЕ ОТКЛЮЧЕНИЕ ВСЕГО ЗВУКА В БОТЕ (музыка, эффекты, тики — всё)
 (function(){
