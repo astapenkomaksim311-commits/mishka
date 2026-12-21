@@ -7793,5 +7793,99 @@ window.toast = function(msg, isErr) {
 })();
 </script>
 <!-- ===== /ПАКЕТ 138 ===== -->
+<!-- ===== ПАКЕТ 139 · ТУРБО-ОПТИМИЗАЦИЯ 60 FPS И УСТРАНЕНИЕ ЗАТУПОВ ===== -->
+<style>
+/* 1. Убираем тяжёлый blur (главная причина лагов в Telegram на iPhone) */
+.hud-box, .rh-line, #m124-profile, #load104, #tw-status {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 2. Изолируем отрисовку игровых экранов */
+#crash-screen, #tower-screen, #arena-screen, #pass-screen, #upg2-screen {
+  contain: layout style;
+}
+
+/* 3. Отключаем фоновый холст меню во время игр */
+body.in-game #game {
+  display: none !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p139) return;
+window.__p139 = 1;
+
+/* 1. Таймаут 4.5 сек на apiGet, чтобы Лидеры и Заявки не зависали при слабом интернете */
+window.apiGet = async function(ep) {
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var tm = ctrl ? setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, 4500) : null;
+  try {
+    var r = await fetch(API + ep, {signal: ctrl ? ctrl.signal : undefined});
+    if (tm) clearTimeout(tm);
+    return await r.json();
+  } catch (e) {
+    if (tm) clearTimeout(tm);
+    return null;
+  }
+};
+
+/* 2. Защита от двойного клика при запуске режимов */
+var navLock = 0;
+["openCrash", "openTower", "openArena", "startRunner", "openUpgrade", "openMishkaPass"].forEach(function(fn) {
+  if (typeof window[fn] === "function" && !window[fn].__p139) {
+    var orig = window[fn];
+    window[fn] = function() {
+      var now = Date.now();
+      if (now - navLock < 450) return;
+      navLock = now;
+      return orig.apply(this, arguments);
+    };
+    window[fn].__p139 = true;
+  }
+});
+
+/* 3. Останавливаем рендер фона главного меню, когда меню не на экране */
+var _origMenuTick139 = window.menuTick;
+if (typeof _origMenuTick139 === "function") {
+  window.menuTick = function() {
+    if (document.body.classList.contains("in-game")) return;
+    var m = document.getElementById("menu");
+    if (!m || m.style.display === "none") return;
+    return _origMenuTick139.apply(this, arguments);
+  };
+}
+
+/* 4. Останавливаем лишнюю перерисовку Колеса Фортуны, когда оно закрыто */
+var _origDrawWheel139 = window.drawCleanWheel;
+if (typeof _origDrawWheel139 === "function") {
+  var wheelPainted = false;
+  window.drawCleanWheel = function() {
+    var mw = document.getElementById("m-wheel");
+    if (!mw || mw.style.display === "none") return;
+    if (wheelPainted) return;
+    wheelPainted = true;
+    return _origDrawWheel139.apply(this, arguments);
+  };
+}
+
+/* 5. Автовосстановление 3D-раннера после сворачивания Telegram */
+setInterval(function() {
+  if (typeof r3d !== "undefined" && r3d.cv3 && !r3d.cv3.__ctxHooked) {
+    r3d.cv3.__ctxHooked = true;
+    r3d.cv3.addEventListener("webglcontextlost", function(e) {
+      e.preventDefault();
+      r3d.ready = false;
+    }, false);
+    r3d.cv3.addEventListener("webglcontextrestored", function() {
+      if (typeof init3d === "function") init3d();
+    }, false);
+  }
+}, 1500);
+})();
+</script>
+<!-- ===== /ПАКЕТ 139 ===== -->
 </body>
 </html>
