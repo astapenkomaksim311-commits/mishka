@@ -1681,11 +1681,27 @@ class ApiHandler(BaseHTTPRequestHandler):
             else:
                 if not hasattr(ApiHandler, "_cached_html"):
                     base = os.path.dirname(os.path.abspath(__file__))
-                    for p in (os.path.join(base, "index.html"), "/app/index.html", "index.html"):
-                        if os.path.isfile(p):
-                            with open(p, "rb") as f:
-                                ApiHandler._cached_html = f.read()
+                    roots = []
+                    for r in (base, os.getcwd(), "/app", "/data", os.path.dirname(base)):
+                        if r and os.path.isdir(r) and r not in roots:
+                            roots.append(r)
+                    found = None
+                    for r in roots:
+                        for dirpath, dirnames, filenames in os.walk(r):
+                            if dirpath[len(r):].count(os.sep) > 3:
+                                dirnames[:] = []
+                                continue
+                            for fn in filenames:
+                                if fn.lower() in ("index.html", "index.html.txt"):
+                                    found = os.path.join(dirpath, fn)
+                                    break
+                            if found:
+                                break
+                        if found:
                             break
+                    if found:
+                        with open(found, "rb") as f:
+                            ApiHandler._cached_html = f.read()
                 html_bytes = getattr(ApiHandler, "_cached_html", None)
                 if html_bytes:
                     self._reply(200, html_bytes, "text/html; charset=utf-8")
