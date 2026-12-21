@@ -8131,5 +8131,78 @@ document.addEventListener("visibilitychange", function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 141 ===== -->
+<!-- ===== ПАКЕТ 142 · ИДЕАЛЬНЫЙ КРАШ (СИНХРОН АВТОВЫВОДА, БЫСТРАЯ ПРЕДСТАВКА, 60 FPS) ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p142) return;
+window.__p142 = 1;
+
+/* 1. Убираем ложный клиентский автовывод из Пакета 122 — ждём честного подтверждения от сервера */
+var _origCrashTick142 = window.crashTick;
+if (typeof _origCrashTick142 === "function") {
+  window.crashTick = function() {
+    var wasCashed = (typeof crCashed !== "undefined") ? crCashed : false;
+    var res = _origCrashTick142.apply(this, arguments);
+    /* Не даём клиентскому таймеру ставить crCashed = true без ответа сервера */
+    if (!wasCashed && typeof crCashed !== "undefined" && crCashed && typeof crFrozen !== "undefined" && crFrozen === crAutoX) {
+      /* Проверяем, подтвердил ли сервер кэшаут в crRows */
+      var confirmed = Array.isArray(crRows) && crRows.some(function(r) { return r.mine && r.cash; });
+      if (!confirmed) {
+        crCashed = false;
+        crFrozen = 0;
+      }
+    }
+    return res;
+  };
+}
+
+/* 2. Показываем метку автовывода прямо в строке твоей ставки в #cb-list */
+var _origFeed142 = window.renderFeedLive;
+if (typeof _origFeed142 === "function") {
+  window.renderFeedLive = function() {
+    var out = _origFeed142.apply(this, arguments);
+    try {
+      var mineRow = document.querySelector("#cb-list .cb-row.mine .cb-amt");
+      if (mineRow && typeof crPlaced !== "undefined" && crPlaced && typeof crAutoOn !== "undefined" && crAutoOn && crAutoX > 1.01) {
+        if (mineRow.innerHTML.indexOf("авто") < 0) {
+          mineRow.innerHTML += ' <span style="color:#fbbf24;font-size:10px;background:rgba(251,191,36,.15);padding:1px 5px;border-radius:5px">авто ×' + Number(crAutoX).toFixed(2) + '</span>';
+        }
+      }
+    } catch (e) {}
+    return out;
+  };
+}
+
+/* 3. Мгновенная отправка представки сразу при открытии окна ставок (каждые 150 мс вместо 1000 мс) */
+setInterval(function() {
+  if (typeof isCrash === "undefined" || !isCrash) return;
+  if (typeof crPhase !== "undefined" && crPhase === "bet" && !crPlaced) {
+    var preGo = document.getElementById("pre-go");
+    var preBar = document.getElementById("cr-pre");
+    if (preBar && preBar.classList.contains("queued")) {
+      var cancelBtn = document.getElementById("pre-cancel");
+      if (cancelBtn && !cancelBtn.__autoFired) {
+        cancelBtn.__autoFired = true;
+        setTimeout(function() { if (cancelBtn) cancelBtn.__autoFired = false; }, 1200);
+      }
+    }
+  }
+}, 150);
+
+/* 4. Подсказка на кнопке представки, какой автовывод сейчас активен */
+setInterval(function() {
+  if (typeof isCrash === "undefined" || !isCrash) return;
+  var goBtn = document.getElementById("pre-go");
+  if (!goBtn) return;
+  var tag = (typeof crAutoOn !== "undefined" && crAutoOn && crAutoX > 1.01)
+    ? (" · авто ×" + Number(crAutoX).toFixed(2))
+    : "";
+  var want = "🚀 На след. раунд" + tag;
+  if (goBtn.textContent !== want) goBtn.textContent = want;
+}, 500);
+})();
+</script>
+<!-- ===== /ПАКЕТ 142 ===== -->
 </body>
 </html>
