@@ -2840,9 +2840,9 @@ class ApiHandler(BaseHTTPRequestHandler):
                     ridx = int(data.get("idx") or 0)
                 except Exception:
                     ridx = idx
-                # Льготное окно 120мс на сетевой пинг при нажатии «Забрать»
+                # Льготное окно 250мс на сетевой пинг при нажатии «Забрать»
                 if (ph != "fly" or ridx != idx) and ridx == idx - 1:
-                    _, ph_grace, t_grace, _, _ = cr_phase(ms - 120)
+                    _, ph_grace, t_grace, _, _ = cr_phase(ms - 250)
                     if ph_grace == "fly":
                         ms = ms - 250
                         idx, ph, t = ridx, "fly", t_grace
