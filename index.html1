@@ -1567,3 +1567,269 @@ function renderTowerActive() {
       const pk = (twGame.path && twGame.path[i - 1] != null) ? twGame.path[i - 1] : 1;
       for (let d = 0; d < 3; d++) h += d === pk ? `<div class="tw-door tw-pass">✅<span>x${TW_MULTS[i - 1].toFixed(2)}</span></div>` : '<div class="tw-door tw-dim"></div>';
     } else if (cur) {
+      for (let d = 0; d < 3; d++) h += `<button class="tw-door" onclick="twPick(${d})">🚪</button>`;
+    } else h += '<div class="tw-door tw-locked">🔒</div>'.repeat(3);
+    h += "</div>";
+  }
+  $("tw-tower").innerHTML = h;
+  $("tw-start").disabled = true; $("tw-bet").disabled = true;
+  const cw = $("tw-cash");
+  if (twGame.floor > 0) {
+    cw.style.display = ""; cw.disabled = false;
+    cw.textContent = `Забрать ${Math.floor(twGame.bet * TW_MULTS[twGame.floor - 1])} ⭐`;
+    $("tw-info").textContent = `Этаж ${twGame.floor}/9 · след. x${TW_MULTS[twGame.floor].toFixed(2)}`;
+    $("tw-status").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } else { cw.style.display = "none"; $("tw-info").textContent = "Выбери дверь на 1-м этаже"; }
+}
+function renderTowerHist() {
+  const arr = state.twHist || [];
+  $("tw-hist").innerHTML = arr.length ? arr.slice(0, 12).map(x => x.ok ? `<div class="tw-hchip">🏰 x${Number(x.mult).toFixed(2)} +${x.win}</div>` : `<div class="tw-hchip lost">💣 −${x.bet}</div>`).join("") : '<span style="color:#64748b;font-size:11px">История башни</span>';
+}
+const twSetBet = n => { if (!twGame) { $("tw-bet").value = n; sfx("click"); } };
+const twAddBet = n => { if (!twGame) { $("tw-bet").value = Math.min(500, (parseInt($("tw-bet").value, 10) || 0) + n); sfx("click"); } };
+async function twStart() {
+  if (twGame || twLock) return;
+  const bet = parseInt($("tw-bet").value, 10) || 0;
+  if (bet < 1 || bet > 500 || bet > state.stars) { toast("Проверь сумму ставки", true); return; }
+  twLock = true;
+  const r = await apiPost("/api/tower/start", { initData: tg.initData || "", bet });
+  twLock = false;
+  if (r && r.ok) { state.stars = r.stars; saveState(); twGame = { bet, floor: 0, path: [], hash: r.game.hash }; renderTowerActive(); sfx("go"); }
+  else toast("Не удалось начать игру", true);
+}
+async function twPick(door) {
+  if (!twGame || twLock) return;
+  twLock = true;
+  const r = await apiPost("/api/tower/pick", { initData: tg.initData || "", door });
+  if (!r || !r.ok) { twLock = false; return; }
+  if (r.boom) {
+    const tb = twGame.bet; twFairLast = { hash: r.hash, seed: r.seed, floor: r.floor, bet: tb };
+    const row = document.querySelector(`#tw-tower .tw-floor[data-floor="${r.floor + 1}"]`);
+    if (row) row.querySelectorAll(".tw-door").forEach((el, i) => {
+      if (i === door) { el.classList.add("tw-boom"); el.textContent = "💣"; }
+      else if (i === r.safe) { el.classList.add("tw-safeok"); el.textContent = "✅"; }
+    });
+    sfx("boom"); haptic("heavy");
+    state.twHist = [{ ok: false, bet: tb }].concat(state.twHist || []).slice(0, 20);
+    saveState(); renderTowerHist(); addHist("🏰 Башня", -tb, "");
+    twGame = null; setTimeout(() => { twLock = false; renderTowerIdle(); }, 950);
+    return;
+  }
+  if (r.top) {
+    state.stars = r.stars; saveState(); twGame = null; twLock = false;
+    sfx("cash"); toast(`👑 Джекпот Башни +${r.win} ⭐!`); renderTowerIdle(); syncPassQuiet(); return;
+  }
+  twGame.floor = r.floor; (twGame.path = twGame.path || []).push(door);
+  sfx("jump"); haptic("light"); renderTowerActive();
+  setTimeout(() => { twLock = false; }, 220);
+}
+async function twCashout() {
+  if (!twGame || twLock || twGame.floor < 1) return;
+  twLock = true;
+  const tb = twGame.bet, tf = twGame.floor;
+  const r = await apiPost("/api/tower/cashout", { initData: tg.initData || "" });
+  twLock = false;
+  if (r && r.ok) {
+    state.stars = r.stars; saveState(); twFairLast = { hash: r.hash, seed: r.seed, floor: tf, bet: tb };
+    state.twHist = [{ ok: true, mult: r.mult, win: r.win }].concat(state.twHist || []).slice(0, 20);
+    saveState(); renderTowerHist(); addHist("🏰 Башня", r.win - tb, `x${Number(r.mult).toFixed(2)}`);
+    toast(`🎉 Забрал +${r.win} ⭐!`); sfx("cash"); twGame = null; renderTowerIdle(); syncPassQuiet();
+  }
+}
+async function openFair() {
+  sfx("click"); const g = twGame || twFairLast;
+  if (!g) { $("fair-box").textContent = "Сыграй раунд в Башне"; $("fair").style.display = "flex"; return; }
+  let txt = `Этаж: ${g.floor} · Ставка: ${g.bet} ⭐\nХэш: ${g.hash}`;
+  if (g.seed) { const h = await sha256(g.seed); txt += `\n\nСид: ${g.seed}\nПроверка: ${h === g.hash ? "✅ Честно" : "❌ Ошибка"}`; }
+  $("fair-box").innerText = txt; $("fair").style.display = "flex";
+}
+
+/* ===== АРЕНА ===== */
+let isArena = false, arState = null, arLastPoll = 0, arShownRes = -1, arSig = "";
+function openArena() { flashLoad(); sfx("click"); $("menu").style.display = "none"; $("arena-screen").style.display = "flex"; isArena = true; arPoll(true); }
+function exitArena() { flashLoad(); isArena = false; $("arena-screen").style.display = "none"; $("ar-res").style.display = "none"; $("menu").style.display = "flex"; }
+function arSetStake(n) { $("ar-stake").value = n; document.querySelectorAll(".ar-chip").forEach(b => b.classList.toggle("sel", Number(b.textContent) === n)); }
+async function arPoll(force) {
+  if (!isArena) return;
+  const now = Date.now(); if (!force && now - arLastPoll < 550) return; arLastPoll = now;
+  const r = await apiPost("/api/arena/state", { initData: tg.initData || "" });
+  if (!r || !r.ok) return;
+  arState = r; if (r.stars != null) { state.stars = r.stars; saveState(); }
+  const rnd = r.round, panel = $("ar-panel");
+  if (!rnd || !rnd.players || !rnd.players.length) {
+    $("ar-empty").style.display = "flex"; $("ar-center").style.display = "none";
+    panel.querySelectorAll(".ar-seg").forEach(s => s.remove()); arSig = "";
+    $("ar-phase").textContent = "Ожидание игроков — займи место первым!";
+    $("ar-timerfill").style.width = "0%";
+    $("ar-action").className = ""; $("ar-action").textContent = `Занять место ⭐ ${$("ar-stake").value}`;
+    $("ap-list").innerHTML = "";
+    return;
+  }
+  $("ar-empty").style.display = "none"; $("ar-center").style.display = "flex";
+  $("ar-total").textContent = "⭐ " + rnd.total;
+  const sig = rnd.players.map(p => `${p.uid}:${p.stake}`).join("|");
+  if (sig !== arSig) {
+    arSig = sig; panel.querySelectorAll(".ar-seg").forEach(s => s.remove());
+    rnd.players.forEach((p, i) => {
+      const seg = document.createElement("div"); seg.className = "ar-seg";
+      seg.style.background = ["#2563eb", "#16a34a", "#e11d48", "#7c3aed"][i % 4];
+      seg.style.width = (p.stake / rnd.total * 100) + "%";
+      seg.innerHTML = `${avaHTML(p.avatar, 44)}<div class="ar-amt">⭐ ${p.stake} · ${p.chance}%</div>`;
+      panel.appendChild(seg);
+    });
+  }
+  $("ap-list").innerHTML = rnd.players.map(p => `<div class="ap-row"><span class="ap-name">${escH(p.name)}</span><span class="ap-amt">⭐ ${p.stake}</span><span class="ap-chance">${p.chance}%</span></div>`).join("");
+  const mine = rnd.players.some(p => p.uid === myUid());
+  if (rnd.phase === "countdown") {
+    $("ar-phase").textContent = rnd.players.length < 2 ? "⏳ Ждём второго игрока…" : `⏱ До розыгрыша: ${rnd.left} с`;
+    $("ar-timerfill").style.width = rnd.players.length < 2 ? "0%" : `${(20 - rnd.left) / 20 * 100}%`;
+    $("ar-action").className = mine ? "cancel" : "";
+    $("ar-action").textContent = mine ? "✕ Отменить ставку" : `Занять место ⭐ ${$("ar-stake").value}`;
+  } else {
+    $("ar-phase").textContent = "🎉 Раунд завершён"; $("ar-timerfill").style.width = "100%";
+    $("ar-action").className = "cool"; $("ar-action").textContent = "Ждём новый раунд…";
+    if (rnd.result && arShownRes !== rnd.id) {
+      arShownRes = rnd.id;
+      const res = rnd.result;
+      $("ar-res-name").textContent = res.name; $("ar-res-ava").innerHTML = avaHTML(res.avatar, 42);
+      $("ar-res-mult").textContent = "x" + Number(res.mult).toFixed(2); $("ar-res-win").textContent = res.win;
+      $("ar-res-role").textContent = res.uid === myUid() ? "Победитель — это ты! 🎉" : "Победитель";
+      $("ar-res").style.display = "flex";
+      if (res.uid === myUid()) { state.stats.arenaWins = (state.stats.arenaWins || 0) + 1; saveState(); sfx("win"); }
+    }
+  }
+}
+async function arAction() {
+  const rnd = arState && arState.round;
+  if (rnd && rnd.phase === "countdown" && rnd.players.some(p => p.uid === myUid())) {
+    const r = await apiPost("/api/arena/cancel", { initData: tg.initData || "" });
+    if (r && r.ok) { toast("Ставка отменена"); arPoll(true); }
+    return;
+  }
+  const stake = parseInt($("ar-stake").value, 10) || 10;
+  const r = await apiPost("/api/arena/bet", { initData: tg.initData || "", stake });
+  if (r && r.ok) { state.stars = r.stars; saveState(); toast("🏟 Место занято!"); sfx("cash"); arPoll(true); }
+  else toast("Не удалось занять место", true);
+}
+const arCloseRes = () => { $("ar-res").style.display = "none"; };
+
+/* ===== ЛЁГКИЙ 2D РАННЕР (ПЛАВНЫЕ 60 FPS НА ЛЮБОМ ТЕЛЕФОНЕ) ===== */
+const rcv = $("game"), rctx = rcv.getContext("2d");
+let rW = 360, rH = 640, isRunner = false, rOver = false, score = 0, rSpeed = 6;
+let bearLane = 1, bearX = 0, bearY = 0, bearVy = 0, obs = [], spawnT = 0;
+
+function resizeRunner() {
+  rW = window.innerWidth; rH = window.innerHeight;
+  rcv.width = rW * DPR; rcv.height = rH * DPR;
+  rctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+function startRunner() {
+  flashLoad(); sfx("click");
+  $("menu").style.display = "none"; $("hud").style.display = "none";
+  $("game-over").style.display = "none"; $("runner-hud").style.display = "flex";
+  resizeRunner();
+  isRunner = true; rOver = false; score = 0; rSpeed = 6.5;
+  bearLane = 1; bearX = rW / 2; bearY = 0; bearVy = 0; obs = []; spawnT = 30;
+}
+function restartRunner() { startRunner(); }
+function exitRunner() {
+  flashLoad(); isRunner = false;
+  $("runner-hud").style.display = "none"; $("game-over").style.display = "none";
+  $("hud").style.display = "flex"; $("menu").style.display = "flex";
+  updateHUD();
+}
+
+let tX0 = 0, tY0 = 0;
+document.addEventListener("touchstart", e => {
+  if (!isRunner || rOver) return;
+  tX0 = e.touches[0].clientX; tY0 = e.touches[0].clientY;
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (!isRunner || rOver) return;
+  const dx = e.changedTouches[0].clientX - tX0, dy = e.changedTouches[0].clientY - tY0;
+  if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
+    bearLane = Math.max(0, Math.min(2, bearLane + (dx > 0 ? 1 : -1)));
+    sfx("tick");
+  } else if (bearY === 0) {
+    bearVy = 13.5; sfx("jump"); haptic("light");
+  }
+});
+
+function runnerStep() {
+  if (!isRunner) return;
+  const laneW = Math.min(110, rW * 0.28);
+  const lanes = [rW / 2 - laneW, rW / 2, rW / 2 + laneW];
+
+  if (!rOver) {
+    score += 0.28;
+    rSpeed = Math.min(13, 6.5 + score / 450);
+    bearX += (lanes[bearLane] - bearX) * 0.22;
+    if (bearY > 0 || bearVy > 0) {
+      bearY += bearVy; bearVy -= 0.72;
+      if (bearY <= 0) { bearY = 0; bearVy = 0; }
+    }
+    if (--spawnT <= 0) {
+      obs.push({ lane: Math.floor(Math.random() * 3), y: rH * 0.28, e: ["🌲", "⛄", "🧊"][Math.floor(Math.random() * 3)] });
+      spawnT = Math.max(24, Math.round(58 - rSpeed * 2.2));
+    }
+    const bearBaseY = rH - 110;
+    for (let i = obs.length - 1; i >= 0; i--) {
+      const o = obs[i];
+      o.y += rSpeed * (0.45 + (o.y / rH) * 0.9);
+      if (o.y > rH + 40) { obs.splice(i, 1); continue; }
+      if (o.lane === bearLane && Math.abs(o.y - bearBaseY) < 24 && bearY < 32) {
+        rOver = true; sfx("boom"); haptic("heavy");
+        state.stats.games = (state.stats.games || 0) + 1;
+        const sc = Math.floor(score);
+        if (sc > (state.best || 0)) state.best = sc;
+        saveState();
+        $("final-score").textContent = `Счёт: ${sc} (Рекорд: ${Math.floor(state.best)})`;
+        $("game-over").style.display = "block";
+        if (sc >= 50) syncToServer({ runDone: 1 }).then(() => syncPassQuiet());
+      }
+    }
+    $("rh-score").textContent = "🏆 Счёт: " + Math.floor(score);
+    $("rh-best").textContent = "Рекорд: " + Math.floor(state.best || 0);
+  }
+
+  rctx.clearRect(0, 0, rW, rH);
+  const sky = rctx.createLinearGradient(0, 0, 0, rH);
+  sky.addColorStop(0, "#1e3a8a"); sky.addColorStop(0.32, "#60a5fa"); sky.addColorStop(0.33, "#e0f2fe"); sky.addColorStop(1, "#bae6fd");
+  rctx.fillStyle = sky; rctx.fillRect(0, 0, rW, rH);
+
+  rctx.strokeStyle = "rgba(14,116,144,.25)"; rctx.lineWidth = 2;
+  [-1.5, -0.5, 0.5, 1.5].forEach(k => {
+    rctx.beginPath(); rctx.moveTo(rW / 2 + k * 24, rH * 0.32); rctx.lineTo(rW / 2 + k * laneW, rH); rctx.stroke();
+  });
+
+  obs.forEach(o => {
+    const p = Math.max(0.2, (o.y - rH * 0.25) / (rH * 0.75));
+    const ox = rW / 2 + (o.lane - 1) * (24 + (laneW - 24) * p);
+    rctx.font = `${Math.round(18 + 34 * p)}px serif`; rctx.textAlign = "center";
+    rctx.fillText(o.e, ox, o.y);
+  });
+
+  const by = rH - 110 - bearY;
+  rctx.fillStyle = "rgba(15,23,42,.25)"; rctx.beginPath(); rctx.ellipse(bearX, rH - 96, 22, 8, 0, 0, 6.28); rctx.fill();
+  rctx.font = "46px serif"; rctx.textAlign = "center";
+  rctx.fillText("🐻", bearX, by);
+}
+
+/* ===== ЕДИНЫЙ ГЛАВНЫЙ ЦИКЛ (1 requestAnimationFrame НА ВСЁ ПРИЛОЖЕНИЕ) ===== */
+function mainLoop() {
+  try {
+    if (isCrash) { crashTick(); drawCrash(); }
+    else if (isArena) { arPoll(); }
+    else if (isRunner) { runnerStep(); }
+  } catch(e) {}
+  requestAnimationFrame(mainLoop);
+}
+
+window.addEventListener("resize", () => { if (isCrash) resizeCrash(); if (isRunner) resizeRunner(); });
+updateHUD();
+requestAnimationFrame(mainLoop);
+syncToServer().then(() => syncPassQuiet());
+setInterval(() => { if (!isCrash && !isRunner) syncToServer(); }, 25000);
+</script>
+</body>
+</html>
