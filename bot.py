@@ -767,7 +767,7 @@ def cr_mult_from_t(t):
 
 def cr_fly_ms(m):
     if m <= 1.01:
-        return 0
+        return 350
     if m >= 25.0:
         return int(CR_CUM[25] * 1000)
     n = int(math.floor(m))
@@ -822,7 +822,7 @@ def cr_mult_at(ms):
 
 def cr_auto_cross_ms(idx, auto):
     cap = cr_mult_of(idx)
-    if auto is None or auto <= 1.01 or auto >= cap:
+    if auto is None or auto <= 1.01 or auto > cap:
         return None
     return cr_fly_ms(auto)
 
@@ -2844,7 +2844,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                 if (ph != "fly" or ridx != idx) and ridx == idx - 1:
                     _, ph_grace, t_grace, _, _ = cr_phase(ms - 120)
                     if ph_grace == "fly":
-                        ms = ms - 120
+                        ms = ms - 250
                         idx, ph, t = ridx, "fly", t_grace
                 if ph != "fly" or ridx != idx:
                     self._reply(200, b'{"ok": false, "error": "closed"}')
