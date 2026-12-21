@@ -7770,5 +7770,28 @@ window.drawCrash = function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 137 ===== -->
+<!-- ===== ПАКЕТ 138 · ТОЧНЫЙ МНОЖИТЕЛЬ В УВЕДОМЛЕНИИ КРАША ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p138) return;
+window.__p138 = 1;
+
+var _origToast138 = window.toast;
+window.toast = function(msg, isErr) {
+  var text = String(msg || "");
+  if (text.indexOf("💥 Ракета взорвалась на x") === 0) {
+    setTimeout(function() {
+      var exact = Number(typeof crBoomX !== "undefined" ? crBoomX : 1.01).toFixed(2);
+      var fixedMsg = "💥 Ракета взорвалась на x" + exact + " — ставка сгорела";
+      if (typeof _origToast138 === "function") _origToast138(fixedMsg, isErr);
+    }, 220);
+    return;
+  }
+  if (typeof _origToast138 === "function") return _origToast138.apply(this, arguments);
+};
+})();
+</script>
+<!-- ===== /ПАКЕТ 138 ===== -->
 </body>
 </html>
