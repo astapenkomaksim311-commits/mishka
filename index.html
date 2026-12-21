@@ -8988,5 +8988,110 @@ window.drawCrash = function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 143 ===== -->
+<!-- ===== ПАКЕТ 144 · ПОЛНОЕ ВОССТАНОВЛЕНИЕ ВСЕХ КНОПОК, КОЛЕСА И КРАША ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p144) return;
+window.__p144 = 1;
+
+/* 1. Полностью глушим старую фоновую музыку и лишние клики */
+window.__pumpM67 = function() {};
+window.__detect67 = function() {};
+window.setMusic = function() {};
+window.musicTick = function() {};
+try { if (typeof musicStop === "function") musicStop(); } catch (e) {}
+
+/* 2. Прямые функции открытия всех мини-режимов (чтобы плитки меню работали безотказно) */
+window.openCasesDirect = function() {
+  var b = document.getElementById("m-case-btn");
+  if (b) { b.click(); return; }
+  var m = document.getElementById("m-cases");
+  if (m) m.style.display = "flex";
+};
+
+window.openDiceDirect = function() {
+  var b = document.getElementById("m-dice-btn");
+  if (b) { b.click(); return; }
+  var m = document.getElementById("m-dice");
+  if (m) m.style.display = "flex";
+};
+
+window.openQuestsDirect = function() {
+  var b = document.getElementById("m-q-btn");
+  if (b) { b.click(); return; }
+  var m = document.getElementById("m-quests");
+  if (m) m.style.display = "flex";
+};
+
+window.openHistDirect = function() {
+  var mh = document.getElementById("m-hist");
+  if (mh) mh.style.display = "flex";
+};
+
+window.openAchDirect = function() {
+  var ma = document.getElementById("m-ach");
+  if (ma) ma.style.display = "flex";
+};
+
+/* 3. Перепривязываем плитки меню на прямые вызовы (устраняет неработающие кнопки) */
+function fixMenuTiles144() {
+  var grid = document.getElementById("m124-grid");
+  if (!grid || grid.__fixed144) return;
+  var tiles = grid.querySelectorAll(".m124-tile");
+  if (!tiles.length) return;
+  grid.__fixed144 = true;
+
+  var map = {
+    "Кейсы":      function() { window.openCasesDirect(); },
+    "Кости":      function() { window.openDiceDirect(); },
+    "Апгрейд":    function() { if (typeof openUpgrade === "function") openUpgrade(); },
+    "Колесо":     function() { if (typeof openWheel === "function") openWheel(); },
+    "Задания":    function() { window.openQuestsDirect(); },
+    "Бонус дня":  function() { if (typeof dailyBonus === "function") dailyBonus(); },
+    "Подарки":    function() { if (typeof renderGifts === "function") renderGifts(); },
+    "Лидеры":     function() { if (typeof openLeaderboard === "function") openLeaderboard(); },
+    "Друзья":     function() { if (typeof inviteFriend === "function") inviteFriend(); },
+    "Аватарки":   function() { if (typeof renderAvatars === "function") renderAvatars(); },
+    "Промокод":   function() { if (typeof renderPromo === "function") renderPromo(); },
+    "История":    function() { window.openHistDirect(); },
+    "Достижения": function() { window.openAchDirect(); },
+    "Статистика": function() { if (typeof renderStats === "function") renderStats(); },
+    "Заявки":     function() { if (typeof renderAdmin === "function") renderAdmin(); }
+  };
+
+  tiles.forEach(function(tile) {
+    var label = (tile.textContent || "").trim();
+    Object.keys(map).forEach(function(key) {
+      if (label.indexOf(key) >= 0) {
+        var clone = tile.cloneNode(true);
+        tile.parentNode.replaceChild(clone, tile);
+        clone.addEventListener("click", function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          map[key]();
+        });
+      }
+    });
+  });
+}
+
+fixMenuTiles144();
+setInterval(fixMenuTiles144, 500);
+
+/* 4. Гарантируем, что кнопка Mishka Pass всегда видна и кликабельна в меню */
+setInterval(function() {
+  var passSlot = document.getElementById("m124-pass-slot");
+  var passBtn = document.getElementById("m-pass-btn");
+  if (passSlot && passBtn) {
+    passBtn.style.setProperty("display", "block", "important");
+    passBtn.style.setProperty("visibility", "visible", "important");
+    passBtn.style.setProperty("opacity", "1", "important");
+    if (passBtn.parentNode !== passSlot) passSlot.appendChild(passBtn);
+  }
+}, 400);
+})();
+</script>
+<!-- ===== /ПАКЕТ 144 ===== -->
 </body>
 </html>
