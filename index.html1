@@ -1172,3 +1172,398 @@ const CR_CUM = { 1: 0 };
 (() => { let s = 0; for (let k = 2; k <= 25; k++) { s += CR_SEG[k]; CR_CUM[k] = s; } })();
 function crMultFromT(t) {
   const s = Math.max(0, t) / 1000; let n = 1;
+  while (n < 25 && s >= CR_CUM[n + 1]) n++;
+  if (n >= 25) return 25;
+  return Math.floor((n + (s - CR_CUM[n]) / CR_SEG[n + 1]) * 100) / 100;
+}
+function crColor(m) {
+  const v = Number(m) || 1.01;
+  if (v <= 1.50) return "#94a3b8"; if (v <= 2.00) return "#38bdf8"; if (v <= 4.00) return "#22d3ee";
+  if (v <= 6.00) return "#4ade80"; if (v <= 8.00) return "#a3e635"; if (v <= 10.00) return "#facc15";
+  if (v <= 12.50) return "#fbbf24"; if (v <= 15.00) return "#fb923c"; if (v <= 17.50) return "#f87171";
+  if (v <= 20.00) return "#f43f5e"; if (v <= 22.49) return "#c084fc"; return "#e879f9";
+}
+const hexRgba = (hex, a) => {
+  const n = parseInt(String(hex || "#38bdf8").replace("#", ""), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+};
+const serverMs = () => crSrvNow + (Date.now() - crLocNow);
+
+function resizeCrash() {
+  cW = ccv.clientWidth || 340; cH = ccv.clientHeight || 250;
+  ccv.width = cW * DPR; ccv.height = cH * DPR;
+  cctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+function openCrash() {
+  flashLoad(); sfx("click");
+  $("menu").style.display = "none"; $("crash-screen").style.display = "flex";
+  isCrash = true; crSched = null; crSeenIdx = -1; crBoomedIdx = -1; crLastFly = null;
+  crBoomAnim = 0; crBoomT = 0; crPlaced = false; crCashed = false;
+  resizeCrash(); crashPoll();
+}
+function exitCrash() {
+  flashLoad(); isCrash = false;
+  $("crash-screen").style.display = "none"; $("menu").style.display = "flex";
+  syncToServer();
+}
+
+function triggerBoom(x, roundIdx, px, py) {
+  if (roundIdx != null && roundIdx === crBoomedIdx) return;
+  crBoomAnim = 1; crBoomT = 0; crBoomX = Number(x || 1.01);
+  if (roundIdx != null) crBoomedIdx = roundIdx;
+  crBoomPX = px != null ? px : crRocketX;
+  crBoomPY = py != null ? py : crRocketY;
+  boomSeeded = false;
+  sfx("boom"); haptic("heavy");
+  if (crPlaced && !crCashed) {
+    toast(`💥 Краш на x${crBoomX.toFixed(2)} — ставка сгорела`, true);
+    addHist("🚀 Краш", -crBet, `x${crBoomX.toFixed(2)}`);
+  }
+}
+
+async function crashPoll() {
+  if (crPollBusy || !isCrash) return;
+  crPollBusy = true;
+  const tSend = Date.now();
+  try {
+    const r = await apiPost("/api/crash/state", { initData: tg.initData || "" });
+    const tRecv = Date.now(), halfRtt = Math.min(300, Math.max(0, (tRecv - tSend) / 2));
+    if (r && r.ok && r.schedule && r.schedule.length) {
+      crSched = r.schedule; crSrvNow = Number(r.now) + halfRtt; crLocNow = tRecv;
+      if (r.lastIdx != null) srvLastIdx = Number(r.lastIdx);
+      if (r.lastMult != null) srvLastMult = Number(r.lastMult);
+
+      const wasCash = crCashed;
+      crPlaced = !!r.me;
+      if (r.me) {
+        if (r.me.amt) crBet = Number(r.me.amt);
+        if (r.me.auto != null && Number(r.me.auto) > 1.01) { crAutoOn = true; crAutoX = Number(r.me.auto); }
+        crCashed = !!r.me.cash;
+        crFrozen = crCashed ? Number(r.me.mult) : 0;
+      } else { crCashed = false; crFrozen = 0; }
+
+      if (!wasCash && crCashed && r.me && r.me.mult) {
+        sfx("cash"); haptic("success");
+        state.stats.crashWins = (state.stats.crashWins || 0) + 1;
+        if (r.me.mult > (state.stats.maxMult || 0)) state.stats.maxMult = r.me.mult;
+        saveState(); syncPassQuiet();
+      }
+      if (r.wallet != null) { state.stars = r.wallet; saveState(); }
+      $("cr-online").textContent = `🟢 Онлайн: ${r.online || 0} 👥`;
+      renderChips(r.hist || []);
+      crRows = (r.bets || []).map(b => ({
+        name: b.name, uid: b.uid, amt: b.amt, cash: b.cash, mlt: b.mult, avatar: b.avatar || "snow", mine: b.uid === myUid()
+      }));
+    }
+  } catch(e) {}
+  crPollBusy = false;
+}
+
+function renderChips(arr) {
+  const el = $("cr-chips");
+  if (el) el.innerHTML = (arr || []).map((m, i) => {
+    const v = Number(m) || 1.01, col = crColor(v);
+    return `<span class="cr-chip${i === 0 ? " hot" : ""}" style="color:${col};border-color:${col}66">x${v.toFixed(2)}</span>`;
+  }).join("");
+  const gc = $("m-crgraph"); if (!gc) return;
+  const g = gc.getContext("2d"), w = gc.clientWidth || 300, h = 42;
+  gc.width = w * 2; gc.height = h * 2; g.setTransform(2, 0, 0, 2, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const vals = (arr || []).slice(0, 18).map(Number).reverse();
+  if (vals.length < 2) return;
+  const yOf = m => 6 + (1 - Math.min(1, Math.max(0, (m - 1) / 10))) * (h - 12);
+  g.strokeStyle = "rgba(148,163,184,.25)"; g.lineWidth = 1.5; g.beginPath();
+  vals.forEach((v, i) => { const x = 8 + (w - 16) * (i / (vals.length - 1)); i ? g.lineTo(x, yOf(v)) : g.moveTo(x, yOf(v)); });
+  g.stroke();
+  vals.forEach((v, i) => {
+    const x = 8 + (w - 16) * (i / (vals.length - 1));
+    g.fillStyle = crColor(v); g.beginPath(); g.arc(x, yOf(v), i === vals.length - 1 ? 3.5 : 2.5, 0, 6.28); g.fill();
+  });
+}
+
+let lastFeedSig = "";
+function renderFeedLive() {
+  const l = $("cb-list"); if (!l) return;
+  const mNow = crPhase === "fly" ? crMult : 1;
+  const sig = crPhase + "#" + crRows.map(x => `${x.uid}|${x.amt}|${x.cash ? 1 : 0}`).join(";");
+  if (sig !== lastFeedSig) {
+    lastFeedSig = sig;
+    l.innerHTML = crRows.length ? crRows.map(x => {
+      const mTxt = x.cash ? `x${Number(x.mlt).toFixed(2)} ✓` : (crPhase === "bet" ? "—" : `x${mNow.toFixed(2)}`);
+      const pot = crPhase === "bet" ? `⭐ ${x.amt}` : `⭐ ${x.amt} → ${Math.floor(x.amt * (x.cash ? x.mlt : mNow))} ⭐`;
+      return `<div class="cb-row${x.mine ? " mine" : ""}" data-uid="${x.uid}">${avaHTML(x.avatar, 26)}<div class="cb-info"><div class="cb-name">${escH(x.name)}${x.mine ? " (ты)" : ""}</div><div class="cb-amt">${pot}</div></div><div class="cb-mult${x.cash ? " ok" : ""}">${mTxt}</div></div>`;
+    }).join("") : '<div style="color:#64748b;font-size:12px;text-align:center;padding:6px">Ставок пока нет 🚀</div>';
+    return;
+  }
+  if (crPhase === "fly") {
+    const rows = l.querySelectorAll(".cb-row");
+    crRows.forEach((x, i) => {
+      if (x.cash || !rows[i]) return;
+      rows[i].querySelector(".cb-mult").textContent = `x${mNow.toFixed(2)}`;
+      rows[i].querySelector(".cb-amt").textContent = `⭐ ${x.amt} → ${Math.floor(x.amt * mNow)} ⭐`;
+    });
+  }
+}
+
+/* Ставки и представка Краша */
+const betSet = n => { $("bet-input").value = n; sfx("click"); };
+const betAdd = n => { $("bet-input").value = Math.min(500, (parseInt($("bet-input").value, 10) || 0) + n); sfx("click"); };
+function openBetModal() {
+  if (crPhase !== "bet") { toast("Ракета уже летит!", true); return; }
+  if (crPlaced) { toast("Ставка уже принята", true); return; }
+  $("bet-modal").style.display = "flex"; sfx("click");
+}
+const closeBetModal = () => { $("bet-modal").style.display = "none"; };
+function toggleAuto() { crAutoOn = !crAutoOn; $("bet-auto-check").className = crAutoOn ? "on" : ""; $("bet-auto-check").textContent = crAutoOn ? "✓" : ""; }
+function autoStep(d) { crAutoX = Math.min(24.99, Math.max(1.10, Math.round((crAutoX + d * 0.1) * 10) / 10)); $("auto-x").textContent = "x " + crAutoX.toFixed(2); }
+async function submitBet() {
+  const amt = parseInt($("bet-input").value, 10) || 0;
+  if (amt < 1 || amt > 500) { toast("Ставка от 1 до 500 ⭐", true); return; }
+  closeBetModal();
+  const r = await apiPost("/api/crash/bet", { initData: tg.initData || "", amount: amt, auto: crAutoOn ? crAutoX : null });
+  if (r && r.ok) {
+    state.stars = r.stars; saveState(); crPlaced = true; crBet = amt; crCashed = false;
+    toast(`⭐ Ставка ${amt} принята`); crashPoll();
+  } else toast("Не удалось сделать ставку", true);
+}
+function crashAction() {
+  if (crPhase === "bet") openBetModal();
+  else if (crPhase === "fly" && crPlaced && !crCashed) doCashout();
+}
+async function doCashout() {
+  if (crCashBusy || !crPlaced || crCashed || crPhase !== "fly") return;
+  crCashBusy = true; $("cr-action").disabled = true;
+  try {
+    const r = await apiPost("/api/crash/cashout", { initData: tg.initData || "", idx: crSeenIdx });
+    if (r && r.ok) {
+      state.stars = r.stars; saveState(); crCashed = true; crFrozen = r.mult;
+      state.stats.crashWins = (state.stats.crashWins || 0) + 1;
+      if (r.mult > (state.stats.maxMult || 0)) state.stats.maxMult = r.mult;
+      saveState(); addHist("🚀 Краш", r.win - crBet, `x${r.mult.toFixed(2)}`);
+      toast(`✅ Забрал x${r.mult.toFixed(2)} → +${r.win} ⭐`);
+      sfx("cash"); haptic("success"); syncPassQuiet();
+    } else toast("Не успел — раунд завершился", true);
+  } finally { crCashBusy = false; $("cr-action").disabled = false; }
+}
+
+function preStep(d) { PRE.amt = Math.min(500, Math.max(1, (parseInt($("pre-amt").value, 10) || 10) + d)); $("pre-amt").value = PRE.amt; }
+function preQueue() { PRE.amt = Math.min(500, Math.max(1, parseInt($("pre-amt").value, 10) || 10)); PRE.on = true; toast(`⏳ Представка ${PRE.amt} ⭐ готова`); }
+function preCancel() { PRE.on = false; }
+async function firePre() {
+  if (!PRE.on || PRE.busy || crPlaced) return;
+  PRE.busy = true; PRE.on = false;
+  const r = await apiPost("/api/crash/bet", { initData: tg.initData || "", amount: PRE.amt, auto: crAutoOn ? crAutoX : null });
+  if (r && r.ok) { state.stars = r.stars; saveState(); crPlaced = true; crBet = PRE.amt; crCashed = false; toast(`🚀 Ставка ${PRE.amt} ⭐ вступила в игру!`); }
+  PRE.busy = false;
+}
+
+function crashTick() {
+  if (!isCrash) return;
+  const now = Date.now(), gap = crPhase === "fly" ? 200 : 450;
+  if (!crPollBusy && now - lastPollCr >= gap) { lastPollCr = now; crashPoll(); }
+  if (!crSched) { $("cr-timer").textContent = "Подключаюсь…"; return; }
+
+  const ms = serverMs();
+  let cur = null;
+  for (let i = 0; i < crSched.length; i++) {
+    const s = crSched[i];
+    if (ms >= s.start && ms < s.start + BET_MS + s.fly) { cur = s; break; }
+  }
+  const startRx = 72, startRy = cH - 44;
+  if (!cur) {
+    if (crLastFly && crBoomedIdx !== crLastFly.idx) {
+      const em = (srvLastIdx === crLastFly.idx && srvLastMult >= 1.01) ? srvLastMult : crLastFly.mult;
+      triggerBoom(em, crLastFly.idx, crLastFly.x || startRx, crLastFly.y || startRy);
+      crLastFly = null;
+    }
+    return;
+  }
+  if (crLastFly && crLastFly.idx < cur.idx) {
+    if (crBoomedIdx !== crLastFly.idx) {
+      const em = (srvLastIdx === crLastFly.idx && srvLastMult >= 1.01) ? srvLastMult : crLastFly.mult;
+      triggerBoom(em, crLastFly.idx, crLastFly.x || startRx, crLastFly.y || startRy);
+    }
+    crLastFly = null;
+  }
+  if (crBoomAnim > 0 && srvLastIdx === crBoomedIdx && srvLastMult >= 1.01) crBoomX = srvLastMult;
+
+  if (crSeenIdx !== cur.idx) {
+    crSeenIdx = cur.idx; crPlaced = false; crCashed = false; crFrozen = 0; crSawFly = false; crLastSec = -1;
+    if (crLastFly && crLastFly.idx < cur.idx - 1) { crBoomAnim = 0; crBoomT = 0; }
+  }
+
+  const off = ms - cur.start, btn = $("cr-action"), mEl = $("cr-mult"), wEl = $("cr-win");
+  const preBar = $("cr-pre");
+  if (preBar) {
+    const showPre = (crPhase === "fly" && (!crPlaced || crCashed)) || PRE.on;
+    preBar.style.display = (showPre && !(crPhase === "bet" && crPlaced)) ? "flex" : "none";
+    preBar.classList.toggle("queued", PRE.on);
+    $("pre-qamt").textContent = PRE.amt + " ⭐";
+  }
+
+  if (off < BET_MS) {
+    crPhase = "bet"; crMult = 1;
+    if (PRE.on && !PRE.busy && !crPlaced) firePre();
+    const prevF = crSched.find(s => s.idx === cur.idx - 1);
+    if (prevF && prevF.fly === 0 && crBoomedIdx !== cur.idx - 1 && off < 1600) triggerBoom(1.01, cur.idx - 1, startRx, startRy);
+    if (off > 1800 && crBoomAnim > 0) { crBoomAnim = 0; crBoomT = 0; }
+
+    const left = BET_MS - off, sec = Math.ceil(left / 1000);
+    $("cr-timer").textContent = `⏱ До взлёта ${sec} с`;
+    $("cr-timerfill").style.width = (left / BET_MS * 100) + "%";
+    if (sec !== crLastSec && sec <= 5 && sec > 0) { crLastSec = sec; sfx("tick"); }
+
+    btn.className = crPlaced ? "cool" : "";
+    btn.textContent = crPlaced ? `⭐ Ставка ${crBet} принята` : "Сделать ставку ⭐";
+    mEl.textContent = crBoomAnim > 0 ? `x${crBoomX.toFixed(2)}` : "x1.01";
+    wEl.textContent = "";
+  } else {
+    crBoomAnim = 0; crBoomT = 0;
+    const t = Math.min(off - BET_MS, cur.fly);
+    crPhase = "fly";
+    const cap = (cur.mult && cur.mult < 25) ? cur.mult : 25;
+    crMult = Math.min(cap, Math.max(1.01, crMultFromT(t)));
+
+    if (crPlaced && !crCashed && crAutoOn && crAutoX > 1.01 && crMult >= crAutoX) {
+      crCashed = true; crFrozen = crAutoX;
+      crRows.forEach(r => { if (r.mine) { r.cash = true; r.mlt = crAutoX; } });
+    }
+    if (!crSawFly) { crSawFly = true; if (t < 450) { sfx("launch"); haptic("light"); } }
+    $("cr-timerfill").style.width = "0%";
+    $("cr-timer").textContent = "🚀 Полёт · забирай до краша!";
+
+    if (crPlaced && !crCashed) { btn.className = "cash"; btn.textContent = `Забрать x${crMult.toFixed(2)} ⭐`; }
+    else if (crCashed) { btn.className = "cool"; btn.textContent = `✅ Забрано x${crFrozen.toFixed(2)}`; }
+    else { btn.className = "cool"; btn.textContent = "Ракета летит…"; }
+
+    mEl.textContent = `x${crMult.toFixed(2)}`;
+    wEl.textContent = crPlaced ? (crCashed ? `Забрано: +${Math.floor(crBet * crFrozen)} ⭐` : `Можно забрать: ${Math.floor(crBet * crMult)} ⭐`) : "";
+    crLastFly = { idx: cur.idx, mult: crMult, endMs: cur.start + BET_MS + cur.fly, x: crRocketX, y: crRocketY };
+  }
+  if (crBoomAnim > 0) { crBoomT++; if (crBoomT > 95) crBoomAnim = 0; }
+  renderFeedLive();
+}
+
+/* Отрисовка Краша на 60 FPS */
+let lastDrawCr = Date.now(), smoothM = 1.01, smoothTop = 2.0, prevRnd = -1, boomSeeded = false;
+const STARS = Array.from({ length: 45 }, () => ({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.4, sp: 0.05 + Math.random() * 0.12 }));
+let BOOM = [];
+
+function drawCrash() {
+  const c = cctx, w = cW, h = cH;
+  const now = Date.now(), dt = Math.min(0.05, (now - lastDrawCr) / 1000); lastDrawCr = now;
+  const tSec = now / 1000;
+  const flying = crPhase === "fly" && crBoomAnim <= 0;
+  const ended = crBoomAnim > 0;
+
+  if (crSeenIdx !== prevRnd) { prevRnd = crSeenIdx; smoothM = 1.01; smoothTop = 2.0; boomSeeded = false; }
+  const targetM = Math.max(1.01, Number(ended ? crBoomX : crMult) || 1.01);
+  if (flying && targetM > smoothM) smoothM += (targetM - smoothM) * Math.min(1, dt * 16);
+  else if (ended) smoothM = targetM;
+  else { smoothM = 1.01; smoothTop = 2.0; }
+
+  c.clearRect(0, 0, w, h);
+  const bg = c.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, "#070d1f"); bg.addColorStop(1, "#152f63");
+  c.fillStyle = bg; c.fillRect(0, 0, w, h);
+
+  const spd = flying ? (0.3 + Math.min(1.4, (smoothM - 1) * 0.12)) : 0.04;
+  c.fillStyle = "rgba(224,242,254,.75)";
+  STARS.forEach(s => {
+    s.x -= s.sp * spd * dt; if (s.x < 0) s.x = 1;
+    c.beginPath(); c.arc(s.x * w, s.y * h, s.r, 0, 6.28); c.fill();
+  });
+
+  const hasAuto = crPlaced && crAutoOn && crAutoX > 1.01;
+  const wantTop = Math.max(2.0, smoothM * 1.32, hasAuto ? crAutoX * 1.15 : 2.0);
+  if (wantTop > smoothTop) smoothTop += (wantTop - smoothTop) * Math.min(1, dt * 3.2);
+
+  const gx1 = 46, gx2 = w - 18, gy1 = 22, gy2 = h - 32;
+  c.font = "800 11px Segoe UI"; c.textAlign = "right"; c.textBaseline = "middle";
+  [{ y: gy2, l: "×1" }, { y: (gy1 + gy2) / 2, l: "×" + (1 + (smoothTop - 1) / 2).toFixed(1) }, { y: gy1, l: "×" + smoothTop.toFixed(1) }].forEach(lv => {
+    c.strokeStyle = "rgba(148,163,184,.16)"; c.beginPath(); c.moveTo(gx1, lv.y); c.lineTo(gx2, lv.y); c.stroke();
+    c.fillStyle = "#cbd5e1"; c.fillText(lv.l, gx1 - 6, lv.y);
+  });
+
+  const sx = gx1 + 6, sy = gy2;
+  const progX = Math.min(0.85, Math.max(0.02, Math.log(smoothM) / Math.log(25)));
+  const ratioY = Math.min(0.91, Math.max(0, (smoothM - 1) / (smoothTop - 1)));
+  const ex = (flying || ended) ? (sx + (gx2 - sx) * progX) : (sx + 18);
+  const ey = (flying || ended) ? (gy2 - (gy2 - gy1) * ratioY + Math.sin(tSec * 6) * 1.6) : (gy2 - 10 + Math.sin(tSec * 2.4) * 2);
+  crRocketX = ex; crRocketY = ey;
+
+  const cxCtrl = sx + (ex - sx) * 0.56, cyCtrl = sy - (sy - ey) * 0.14;
+  const angle = (flying || ended) ? Math.atan2(ey - cyCtrl, ex - cxCtrl) : -0.22;
+  const col = ended ? "#fb7185" : crColor(smoothM);
+
+  if (flying || ended) {
+    const gr = c.createLinearGradient(0, ey, 0, sy);
+    gr.addColorStop(0, hexRgba(col, 0.25)); gr.addColorStop(1, "rgba(7,13,31,0)");
+    c.fillStyle = gr; c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(cxCtrl, cyCtrl, ex, ey); c.lineTo(ex, sy); c.closePath(); c.fill();
+    c.strokeStyle = col; c.lineWidth = 3.5; c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(cxCtrl, cyCtrl, ex, ey); c.stroke();
+  }
+
+  if (hasAuto && crAutoX <= smoothTop) {
+    const ay = gy2 - (gy2 - gy1) * Math.min(0.91, (crAutoX - 1) / (smoothTop - 1));
+    c.save(); c.setLineDash([6, 5]); c.strokeStyle = crCashed ? "#4ade80" : "#fbbf24";
+    c.beginPath(); c.moveTo(gx1, ay); c.lineTo(gx2, ay); c.stroke(); c.restore();
+  }
+
+  if (ended) {
+    if (!boomSeeded) {
+      boomSeeded = true;
+      BOOM = Array.from({ length: 42 }, (_, i) => {
+        const a = Math.random() * 6.28, sp = 1 + Math.random() * 4;
+        return { x: ex, y: ey, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, r: 2 + Math.random() * 2.5, c: ["#fff", "#38bdf8", "#fbbf24", "#fb7185"][i % 4], l: 1 };
+      });
+    }
+    BOOM.forEach(p => {
+      p.vy += 0.06; p.x += p.vx; p.y += p.vy; p.l -= dt * 1.1;
+      if (p.l > 0) { c.globalAlpha = p.l; c.fillStyle = p.c; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.28); c.fill(); }
+    });
+    c.globalAlpha = 1;
+  } else {
+    c.save(); c.translate(ex, ey); c.rotate(angle);
+    const fLen = (flying ? 32 : 12) * (0.9 + Math.sin(tSec * 30) * 0.15);
+    c.fillStyle = "#38bdf8"; c.beginPath(); c.moveTo(-12, -5); c.lineTo(-12 - fLen, 0); c.lineTo(-12, 5); c.fill();
+    c.fillStyle = "#fff"; c.beginPath(); c.moveTo(-12, -7); c.quadraticCurveTo(6, -9, 20, 0); c.quadraticCurveTo(6, 9, -12, 7); c.fill();
+    c.fillStyle = "#fbbf24"; c.beginPath(); c.moveTo(12, -4.5); c.lineTo(25, 0); c.lineTo(12, 4.5); c.fill();
+    c.restore();
+  }
+
+  const mEl = $("cr-mult");
+  if (mEl) mEl.style.color = ended ? "#fb7185" : (flying ? col : "#eef7ff");
+}
+
+/* ===== БАШНЯ ===== */
+const TW_MULTS = [2.55, 7.65, 22.95, 68.85, 206.55, 619.65, 1858.95, 5576.85, 16730.55];
+let isTower = false, twGame = null, twLock = false, twFairLast = null;
+async function sha256(s) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(d)).map(x => x.toString(16).padStart(2, "0")).join("");
+}
+function openTower() {
+  flashLoad(); sfx("click"); $("menu").style.display = "none"; $("tower-screen").style.display = "flex";
+  isTower = true; twLock = false; renderTowerIdle(); renderTowerHist();
+  apiPost("/api/tower/state", { initData: tg.initData || "" }).then(r => {
+    if (r && r.ok && r.game) { twGame = r.game; renderTowerActive(); }
+  });
+}
+function exitTower() { flashLoad(); isTower = false; $("tower-screen").style.display = "none"; $("menu").style.display = "flex"; }
+function renderTowerIdle() {
+  let h = '<div class="tw-floor cur"><div class="tw-fl">1</div>' + '<button class="tw-door" onclick="toast(\'Сначала сделай ставку\',true)">🚪</button>'.repeat(3) + '</div>';
+  for (let i = 2; i <= 9; i++) h += `<div class="tw-floor"><div class="tw-fl">${i}</div>` + '<div class="tw-door tw-locked">🔒</div>'.repeat(3) + '</div>';
+  $("tw-tower").innerHTML = h;
+  $("tw-cash").style.display = "none"; $("tw-start").disabled = false; $("tw-bet").disabled = false;
+  $("tw-info").textContent = "Сделай ставку и нажми Играть";
+}
+function renderTowerActive() {
+  if (!twGame) return;
+  let h = "";
+  for (let i = 1; i <= 9; i++) {
+    const passed = i <= twGame.floor, cur = i === twGame.floor + 1;
+    h += `<div class="tw-floor${passed ? " passed" : ""}${cur ? " cur" : ""}" data-floor="${i}"><div class="tw-fl">${i}</div>`;
+    if (passed) {
+      const pk = (twGame.path && twGame.path[i - 1] != null) ? twGame.path[i - 1] : 1;
+      for (let d = 0; d < 3; d++) h += d === pk ? `<div class="tw-door tw-pass">✅<span>x${TW_MULTS[i - 1].toFixed(2)}</span></div>` : '<div class="tw-door tw-dim"></div>';
+    } else if (cur) {
