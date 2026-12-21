@@ -7029,5 +7029,191 @@ setInterval(function() {
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 127 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 128 · ЕДИНЫЙ НОВОГОДНИЙ ЭКРАН ЗАГРУЗКИ И ПЛАВНЫЕ ПЕРЕХОДЫ ===== -->
+<style>
+/* 1. Убираем старый стартовый сплэш с ракетой и переопределяем единый экран загрузки */
+#splash {
+  display: none !important;
+}
+
+#load104 {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  background: radial-gradient(circle at 50% 25%, #1d3b7a 0%, #0d1838 52%, #060a17 100%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.22s ease !important;
+  backdrop-filter: none !important;
+}
+
+#load104.active-128 {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.ld128-badge {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2563eb, #1e1b4b);
+  border: 2.5px solid #38bdf8;
+  box-shadow: 0 0 32px rgba(56, 189, 248, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 46px;
+  animation: ld128Float 1.4s ease-in-out infinite;
+}
+
+@keyframes ld128Float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-7px) scale(1.05); }
+}
+
+.ld128-title {
+  font-size: 22px;
+  font-weight: 900;
+  color: #e0f2fe;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 14px rgba(56, 189, 248, 0.5);
+}
+
+.ld128-sub {
+  font-size: 13px;
+  font-weight: 700;
+  color: #93c5fd;
+}
+
+.ld128-bar {
+  width: 180px;
+  height: 6px;
+  background: rgba(15, 23, 42, 0.9);
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.ld128-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #818cf8, #fde047);
+  border-radius: 99px;
+  transition: width 0.35s ease;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p128) return;
+window.__p128 = 1;
+
+/* 1. Удаляем старый #splash из DOM сразу при старте */
+var oldSplash = document.getElementById("splash");
+if (oldSplash && oldSplash.parentNode) {
+  oldSplash.parentNode.removeChild(oldSplash);
+}
+
+/* 2. Переоформляем единый экран загрузки #load104 */
+var ld = document.getElementById("load104");
+if (!ld) {
+  ld = document.createElement("div");
+  ld.id = "load104";
+  document.body.appendChild(ld);
+}
+
+ld.innerHTML =
+  '<div class="ld128-badge">🐻</div>' +
+  '<div class="ld128-title">Mishka Game</div>' +
+  '<div class="ld128-sub" id="ld128-txt">❄️ Загрузка зимнего мира…</div>' +
+  '<div class="ld128-bar"><div class="ld128-fill" id="ld128-fill"></div></div>';
+
+var hideTm = null;
+
+function showLoader128(label, durationMs) {
+  if (!ld) return;
+  clearTimeout(hideTm);
+  var txt = document.getElementById("ld128-txt");
+  var fill = document.getElementById("ld128-fill");
+  if (txt) txt.textContent = label || "❄️ Загрузка…";
+  if (fill) {
+    fill.style.transition = "none";
+    fill.style.width = "15%";
+    void fill.offsetWidth;
+    fill.style.transition = "width " + (durationMs || 380) + "ms ease";
+    fill.style.width = "100%";
+  }
+  ld.classList.add("active-128");
+  hideTm = setTimeout(function() {
+    ld.classList.remove("active-128");
+  }, durationMs || 380);
+}
+
+function hideLoaderImmediate() {
+  clearTimeout(hideTm);
+  if (ld) ld.classList.remove("active-128");
+}
+
+/* 3. Показываем красивую загрузку при самом первом входе в бота (850 мс) */
+showLoader128("❄️ Подключаем профиль…", 850);
+
+/* 4. Нейтрализуем старые конфликтующие таймеры из Пакетов 104 / 107 / 114 */
+var _origSetInterval = window.setInterval;
+/* Очищаем зависшие классы .on от старых пакетов */
+setInterval(function() {
+  if (ld && ld.classList.contains("on")) {
+    ld.classList.remove("on");
+  }
+}, 100);
+
+/* 5. Чёткие и плавные переходы:
+   - При ВХОДЕ в игру показываем аккуратную загрузку 320 мс с названием режима
+   - При ВЫХОДЕ в меню убираем загрузку мгновенно без миганий */
+var enterMap = {
+  openCrash: "🚀 Запускаем Краш…",
+  openTower: "🏰 Открываем Башню…",
+  openArena: "🏟 Входим на Арену…",
+  startRunner: "🏂 Готовим 3D-трассу…",
+  openUpgrade: "⬆️ Загружаем Апгрейд…",
+  openMishkaPass: "👑 Открываем Mishka Pass…"
+};
+
+Object.keys(enterMap).forEach(function(fn) {
+  if (typeof window[fn] === "function" && !window[fn].__p128) {
+    var orig = window[fn];
+    window[fn] = function() {
+      showLoader128(enterMap[fn], 340);
+      return orig.apply(this, arguments);
+    };
+    window[fn].__p128 = true;
+  }
+});
+
+[
+  "exitCrash",
+  "exitTower",
+  "exitArena",
+  "exitRunner",
+  "exitUpgrade"
+].forEach(function(fn) {
+  if (typeof window[fn] === "function" && !window[fn].__p128) {
+    var orig = window[fn];
+    window[fn] = function() {
+      hideLoaderImmediate();
+      return orig.apply(this, arguments);
+    };
+    window[fn].__p128 = true;
+  }
+});
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 128 ===== -->
 </body>
 </html>
