@@ -9223,5 +9223,326 @@ if (typeof _origOpenWheel147 === "function") {
 })();
 </script>
 <!-- ===== /ПАКЕТ 147 ===== -->
+<!-- ===== ПАКЕТ 148 · ИНВЕНТАРЬ ПОДАРКОВ И ПРОДАЖА ЗА ⭐ В АПГРЕЙДЕ И ИНВЕНТАРЕ ===== -->
+<style>
+#inv-screen {
+  background: radial-gradient(ellipse at 50% -10%, #1e293b 0%, #0f172a 55%, #060a17 100%) !important;
+  padding: calc(54px + env(safe-area-inset-top)) 14px 96px !important;
+  z-index: 36 !important;
+}
+#inv-list {
+  width: 100%;
+  max-width: 390px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.inv-card {
+  background: linear-gradient(155deg, rgba(23, 34, 64, 0.95), rgba(11, 17, 34, 0.98));
+  border: 1.5px solid rgba(96, 165, 250, 0.3);
+  border-radius: 18px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+.inv-ico {
+  font-size: 42px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+}
+.inv-nm {
+  font-size: 13px;
+  font-weight: 900;
+  color: #f8fafc;
+  text-align: center;
+}
+.inv-pr {
+  font-size: 12px;
+  font-weight: 800;
+  color: #fde047;
+}
+.inv-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-top: 4px;
+}
+.inv-btn-sell {
+  width: 100%;
+  padding: 9px 6px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #1c1000;
+  font-size: 12px;
+  font-weight: 900;
+}
+.inv-btn-wd {
+  width: 100%;
+  padding: 8px 6px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 11px;
+  background: rgba(30, 41, 59, 0.9);
+  color: #bae6fd;
+  font-size: 12px;
+  font-weight: 800;
+}
+#u2-win-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 250px;
+  margin-top: 4px;
+}
+#u2-sell-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 14px;
+  font-weight: 900;
+  font-size: 15px;
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(34, 197, 94, 0.4);
+}
+#u2-keep-btn {
+  width: 100%;
+  padding: 11px;
+  border: 1.5px solid rgba(148, 163, 184, 0.4);
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 14px;
+  background: rgba(30, 41, 59, 0.92);
+  color: #e2e8f0;
+}
+</style>
+
+<div id="inv-screen" class="modal">
+  <button class="close-modal" onclick="closeModal('inv-screen')">✕</button>
+  <div class="modal-header" style="color:#7dd3fc">🎒 Мой инвентарь</div>
+  <div class="modal-sub">Выигранные подарки можно вывести в Telegram или мгновенно продать за звёзды по полной цене.</div>
+  <div id="inv-list"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+if (window.__p148) return;
+window.__p148 = 1;
+
+var GIFT_META_148 = {
+  "5170233102089322756": {n: "Мишка",      e: "🧸", p: 18},
+  "5170145012310081615": {n: "Сердечко",   e: "💝", p: 18},
+  "5168103777563050263": {n: "Роза",       e: "🌹", p: 30},
+  "5170250947678437525": {n: "Подарок",    e: "🎁", p: 30},
+  "5170144170496491616": {n: "Торт",       e: "🎂", p: 60},
+  "6028601630662853006": {n: "Шампанское", e: "🍾", p: 60},
+  "5170314324215857265": {n: "Букет",      e: "💐", p: 60},
+  "5170564780938756245": {n: "Ракета",     e: "🚀", p: 60},
+  "5170690322832818290": {n: "Кольцо",     e: "💍", p: 120},
+  "5168043875654172773": {n: "Кубок",      e: "🏆", p: 120},
+  "5170521118301225164": {n: "Бриллиант",  e: "💎", p: 120},
+  "tg15":                {n: "Мишка",      e: "🧸", p: 15},
+  "tg25":                {n: "Подарочек",  e: "🎁", p: 25},
+  "tg50":                {n: "Ёлочка",     e: "🎄", p: 50},
+  "tg75":                {n: "Снеговик",   e: "⛄", p: 75},
+  "tg100":               {n: "Мишка XL",   e: "🧸", p: 100}
+};
+
+function getGiftInfo148(gid) {
+  gid = String(gid || "");
+  if (GIFT_META_148[gid]) return GIFT_META_148[gid];
+  if (Array.isArray(marketGifts)) {
+    var mg = marketGifts.find(function(x) { return String(x.id) === gid || ("tg_" + x.id) === gid; });
+    if (mg) return {n: mg.name || "Подарок", e: "🎁", p: Number(mg.price) || 15};
+  }
+  return {n: "Подарок", e: "🎁", p: 15};
+}
+
+/* 1. Модернизируем окно выигрыша в Апгрейде: добавляем «Продать за ⭐» и «Оставить в инвентаре» */
+var lastWonUpgradeGift = null;
+
+var _origApiPost148 = window.apiPost;
+if (typeof _origApiPost148 === "function") {
+  window.apiPost = async function(ep, body) {
+    var res = await _origApiPost148.apply(this, arguments);
+    if (String(ep || "").indexOf("/api/upgrade/roll") === 0 && res && res.ok && res.win && res.gift) {
+      lastWonUpgradeGift = {
+        id: String(res.gift.id),
+        n: res.gift.name || "Подарок",
+        e: res.gift.emoji || "🎁",
+        p: Number(res.gift.price) || 18
+      };
+      if (!Array.isArray(state.inv)) state.inv = [];
+      state.inv.push(lastWonUpgradeGift.id);
+      saveState();
+      setTimeout(patchUpgradeWinModal, 50);
+    }
+    if (String(ep || "").indexOf("/api/sync") === 0 && res && res.ok && res.you && Array.isArray(res.you.inv)) {
+      state.inv = res.you.inv;
+    }
+    return res;
+  };
+}
+
+function patchUpgradeWinModal() {
+  var winBox = document.getElementById("u2-win");
+  var wdBtn = document.getElementById("u2-wbtn");
+  if (!winBox || !wdBtn || !lastWonUpgradeGift) return;
+
+  var sub = winBox.querySelector(".sub");
+  if (sub) {
+    sub.textContent = "Ты можешь вывести подарок в Telegram, оставить в инвентаре или сразу продать за " + lastWonUpgradeGift.p + " ⭐.";
+  }
+
+  var wrap = document.getElementById("u2-win-btns");
+  if (!wrap) {
+    wrap = document.createElement("div");
+    wrap.id = "u2-win-btns";
+    wdBtn.parentNode.insertBefore(wrap, wdBtn);
+    wrap.appendChild(wdBtn);
+
+    var sellBtn = document.createElement("button");
+    sellBtn.id = "u2-sell-btn";
+    wrap.appendChild(sellBtn);
+
+    var keepBtn = document.createElement("button");
+    keepBtn.id = "u2-keep-btn";
+    keepBtn.textContent = "🎒 Оставить в инвентаре";
+    keepBtn.onclick = function() {
+      winBox.style.display = "none";
+      if (typeof sfx === "function") sfx("click");
+      toast("🎒 Подарок сохранён в твоём инвентаре!");
+    };
+    wrap.appendChild(keepBtn);
+  }
+
+  var sBtn = document.getElementById("u2-sell-btn");
+  if (sBtn) {
+    sBtn.disabled = false;
+    sBtn.textContent = "💰 Продать за " + lastWonUpgradeGift.p + " ⭐";
+    sBtn.onclick = async function() {
+      if (!lastWonUpgradeGift) return;
+      sBtn.disabled = true;
+      var ok = await sellInventoryGift(lastWonUpgradeGift.id, true);
+      sBtn.disabled = false;
+      if (ok) winBox.style.display = "none";
+    };
+  }
+}
+
+/* 2. Продажа и вывод подарков из Инвентаря и Апгрейда */
+window.sellInventoryGift = async function(gid, fromUpgrade) {
+  if (typeof sfx === "function") sfx("click");
+  var r = await apiPost("/api/inv/sell", {initData: tg.initData || "", gift_id: gid});
+  if (r && r.ok) {
+    state.stars = r.stars;
+    if (Array.isArray(r.inv)) {
+      state.inv = r.inv;
+    } else if (Array.isArray(state.inv)) {
+      var idx = state.inv.indexOf(gid);
+      if (idx >= 0) state.inv.splice(idx, 1);
+    }
+    saveState();
+    if (typeof updateHUD === "function") updateHUD();
+    var u2s = document.getElementById("u2-stars");
+    if (u2s) u2s.textContent = state.stars;
+    toast("💰 Подарок продан за +" + r.sold + " ⭐!");
+    if (typeof sfx === "function") sfx("cash");
+    if (typeof haptic === "function") haptic("success");
+    if (!fromUpgrade) renderInventory();
+    return true;
+  } else {
+    toast("Не удалось продать подарок — обнови инвентарь", true);
+    return false;
+  }
+};
+
+window.withdrawInventoryGift = async function(gid) {
+  if (typeof sfx === "function") sfx("click");
+  var info = getGiftInfo148(gid);
+  var r = await apiPost("/api/request", {
+    initData: tg.initData || "",
+    req: {type: "gift", id: gid, gift: info.n, stars: info.p}
+  });
+  if (r && r.ok) {
+    if (Array.isArray(state.inv)) {
+      var idx = state.inv.indexOf(gid);
+      if (idx >= 0) state.inv.splice(idx, 1);
+    }
+    saveState();
+    toast("🎁 Заявка на вывод отправлена! Админ отправит подарок в Telegram.");
+    if (typeof sfx === "function") sfx("cash");
+    renderInventory();
+  } else {
+    toast("Не удалось отправить заявку на вывод", true);
+  }
+};
+
+function renderInventory() {
+  var box = document.getElementById("inv-list");
+  if (!box) return;
+  var items = Array.isArray(state.inv) ? state.inv.map(function(x) { return typeof x === "object" ? (x.g || x.id) : x; }).filter(Boolean) : [];
+  if (!items.length) {
+    box.style.display = "block";
+    box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:13px;padding:24px 10px">Инвентарь пуст 🎒<br><span style="font-size:11px;color:#64748b">Выигрывай подарки в Апгрейде или Mishka Pass!</span></div>';
+    return;
+  }
+  box.style.display = "grid";
+  box.innerHTML = items.map(function(gid) {
+    var info = getGiftInfo148(gid);
+    return '<div class="inv-card">' +
+      '<div class="inv-ico">' + info.e + '</div>' +
+      '<div class="inv-nm">' + info.n + '</div>' +
+      '<div class="inv-pr">Цена: ' + info.p + ' ⭐</div>' +
+      '<div class="inv-btns">' +
+        '<button class="inv-btn-sell" onclick="sellInventoryGift(\'' + gid + '\', false)">💰 Продать · ' + info.p + ' ⭐</button>' +
+        '<button class="inv-btn-wd" onclick="withdrawInventoryGift(\'' + gid + '\')">🎁 Вывести</button>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+window.openInventory = async function() {
+  if (typeof sfx === "function") sfx("click");
+  var scr = document.getElementById("inv-screen");
+  if (scr) scr.style.display = "flex";
+  renderInventory();
+  if (tg.initData) {
+    var d = await apiPost("/api/sync", {initData: tg.initData, best: state.best || 0, avatar: state.avatar});
+    if (d && d.ok && d.you && Array.isArray(d.you.inv)) {
+      state.inv = d.you.inv;
+      saveState();
+      renderInventory();
+    }
+  }
+};
+
+/* 3. Добавляем плитку «🎒 Инвентарь» в главное меню */
+function injectInventoryTile() {
+  var grid = document.getElementById("m124-grid");
+  if (!grid || document.getElementById("m148-inv-tile")) return;
+  var tile = document.createElement("button");
+  tile.id = "m148-inv-tile";
+  tile.className = "m124-tile";
+  tile.style.borderColor = "rgba(56, 189, 248, 0.45)";
+  tile.innerHTML = '<span class="t-ico">🎒</span><span>Инвентарь</span>';
+  tile.addEventListener("click", function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    window.openInventory();
+  });
+  grid.insertBefore(tile, grid.firstChild);
+}
+
+injectInventoryTile();
+setInterval(injectInventoryTile, 600);
+})();
+</script>
+<!-- ===== /ПАКЕТ 148 ===== -->
 </body>
 </html>
