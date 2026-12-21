@@ -612,9 +612,9 @@ function mskDay(){return new Date(Date.now()+3*3600000).toISOString().slice(0,10
 
 let syncDirty=false;
 function saveState(){try{localStorage.setItem('mishkaV17',JSON.stringify(state))}catch(e){}syncDirty=true;updateHUD()}
-async function apiPost(ep,body){try{const r=await fetch(API+ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();
-if(d&&d.error==='auth'){toast('⚠️ Ошибка авторизации: на сервере стоит не тот токен бота',true)}
-return d}catch(e){return null}}
+async function apiPost(ep,body){const ctrl=typeof AbortController!=='undefined'?new AbortController():null;const tm=ctrl?setTimeout(()=>{try{ctrl.abort()}catch(e){}},4500):null;try{const r=await fetch(API+ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctrl?ctrl.signal:undefined});if(tm)clearTimeout(tm);const d=await r.json();
+if(d&&d.error==='auth'){toast('⚠️ Ошибка авторизации: перезапусти /start',true)}
+return d}catch(e){if(tm)clearTimeout(tm);return null}}
 async function apiGet(ep){try{const r=await fetch(API+ep);return await r.json()}catch(e){return null}}
 
 async function syncToServer(){try{if(!tg.initData)return;
@@ -6049,5 +6049,49 @@ setInterval(function(){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 122 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 123 · НОВЫЙ ГОД И 60 FPS ===== -->
+<style>
+.m-lvlwrap{width:90%;max-width:300px;height:9px;background:#16161f;border:1px solid #2c2c3a;border-radius:8px;margin-top:6px;overflow:hidden}
+.m-lvlfill{height:100%;width:0%;background:linear-gradient(90deg,#7fd4ff,#2f7fd4);border-radius:8px;transition:width .5s ease}
+.m-lvltxt{color:#9fc;font-size:11px;margin-top:3px;margin-bottom:4px;text-align:center}
+#menu{
+  background:radial-gradient(ellipse at 50% 0%,#162856 0%,#0c1532 50%,#070b1a 100%)!important;
+}
+#menu::before{
+  content:"❄️  ✨  🎄  ✨  ❄️";
+  display:block!important;position:static!important;
+  font-size:13px;letter-spacing:6px;opacity:.9;margin-bottom:4px;order:0!important;
+  background:none!important;width:auto!important;height:auto!important;
+}
+body.in-game #m-snow18{display:none!important}
+#m-snow18{opacity:.35!important;z-index:2!important}
+</style>
+<script>
+(function(){
+"use strict";
+if(window.__p123)return;window.__p123=1;
+function lvlUpd(){
+  var menu=document.getElementById("menu");if(!menu)return;
+  var rec=menu.querySelector(".rec-line");if(!rec)return;
+  var m=(rec.textContent||"").match(/\d+/);var best=m?parseInt(m[0],10):0;
+  var lvl=1+Math.floor(best/300),pr=best%300;
+  var wrap=menu.querySelector(".m-lvlwrap");
+  if(!wrap){
+    wrap=document.createElement("div");wrap.className="m-lvlwrap";
+    var f=document.createElement("div");f.className="m-lvlfill";wrap.appendChild(f);
+    var t=document.createElement("div");t.className="m-lvltxt";t.id="m-lvltxt";
+    rec.insertAdjacentElement("afterend",wrap);wrap.insertAdjacentElement("afterend",t);
+  }
+  wrap.querySelector(".m-lvlfill").style.width=Math.min(100,pr/3)+"%";
+  var tt=document.getElementById("m-lvltxt");if(tt)tt.textContent="Уровень "+lvl+" · до следующего: "+(300-pr)+" очков";
+}
+lvlUpd();setInterval(lvlUpd,2000);
+setInterval(function(){
+  var inGame=!!((typeof isCrash!=="undefined"&&isCrash)||(typeof isRunner!=="undefined"&&isRunner)||(typeof isTower!=="undefined"&&isTower)||(typeof isArena!=="undefined"&&isArena));
+  document.body.classList.toggle("in-game",inGame);
+},500);
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 123 ===== -->
 </body>
 </html>
