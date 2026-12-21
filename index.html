@@ -6659,5 +6659,302 @@ setInterval(syncModernMenu, 600);
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 124 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 125 · ПОЛНЫЙ ФИКС 3D-РАННЕРА ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p125) return;
+window.__p125 = 1;
+
+/* 1. Полифилл CapsuleGeometry для Three.js r149 (устраняет краш при создании медведя) */
+function ensureCapsulePolyfill() {
+  var T = window.THREE;
+  if (!T || T.CapsuleGeometry) return;
+  T.CapsuleGeometry = function(radius, length, capSubdivisions, radialSegments) {
+    radius = radius || 0.4;
+    length = length || 0.4;
+    radialSegments = Math.max(8, radialSegments || 12);
+    var geo = new T.CylinderGeometry(radius, radius, length + radius * 1.4, radialSegments);
+    return geo;
+  };
+}
+
+/* 2. Исправленный buildBear без зависимости от CapsuleGeometry */
+window.buildBear = function() {
+  ensureCapsulePolyfill();
+  var T = window.THREE;
+  if (!T || !r3d.scene) return;
+
+  var fur = new T.MeshStandardMaterial({color: 0x8a5a33, roughness: 0.9});
+  var belly = new T.MeshStandardMaterial({color: 0xc79a63, roughness: 0.95});
+  var dark = new T.MeshStandardMaterial({color: 0x2b1a0e, roughness: 0.9});
+  var red = new T.MeshStandardMaterial({color: 0xd8342c, roughness: 0.75});
+  var white = new T.MeshStandardMaterial({color: 0xf7f7f7, roughness: 0.85});
+
+  var g = new T.Group();
+
+  var body = new T.Mesh(new T.SphereGeometry(0.44, 14, 12), fur);
+  body.scale.set(1, 1.35, 0.95);
+  body.position.y = 0.78;
+  g.add(body);
+
+  var tummy = new T.Mesh(new T.SphereGeometry(0.3, 12, 10), belly);
+  tummy.position.set(0, 0.74, 0.28);
+  tummy.scale.set(0.95, 1.15, 0.55);
+  g.add(tummy);
+
+  var head = new T.Group();
+  head.position.y = 1.42;
+  g.add(head);
+
+  var skull = new T.Mesh(new T.SphereGeometry(0.4, 16, 14), fur);
+  head.add(skull);
+
+  var snout = new T.Mesh(new T.SphereGeometry(0.17, 12, 10), belly);
+  snout.position.set(0, -0.08, 0.3);
+  snout.scale.z = 0.9;
+  head.add(snout);
+
+  var nose = new T.Mesh(new T.SphereGeometry(0.055, 10, 10), dark);
+  nose.position.set(0, -0.03, 0.45);
+  head.add(nose);
+
+  var eL = new T.Mesh(new T.SphereGeometry(0.055, 8, 8), dark);
+  eL.position.set(-0.15, 0.1, 0.34);
+  head.add(eL);
+  var eR = eL.clone();
+  eR.position.x = 0.15;
+  head.add(eR);
+
+  var earL = new T.Mesh(new T.SphereGeometry(0.13, 10, 8), fur);
+  earL.position.set(-0.26, 0.32, 0.02);
+  head.add(earL);
+  var earR = earL.clone();
+  earR.position.x = 0.26;
+  head.add(earR);
+
+  var earInL = new T.Mesh(new T.SphereGeometry(0.07, 8, 8), belly);
+  earInL.position.set(-0.26, 0.32, 0.06);
+  head.add(earInL);
+  var earInR = earInL.clone();
+  earInR.position.x = 0.26;
+  head.add(earInR);
+
+  var hat = new T.Group();
+  hat.position.set(0, 0.28, 0);
+  hat.rotation.x = -0.25;
+  head.add(hat);
+
+  var cone = new T.Mesh(new T.ConeGeometry(0.3, 0.55, 12), red);
+  cone.position.y = 0.25;
+  hat.add(cone);
+
+  var brim = new T.Mesh(new T.CylinderGeometry(0.3, 0.3, 0.1, 14), white);
+  brim.position.y = 0.02;
+  hat.add(brim);
+
+  var pom = new T.Mesh(new T.SphereGeometry(0.09, 10, 8), white);
+  pom.position.set(0.1, 0.52, 0.05);
+  hat.add(pom);
+
+  var scarf = new T.Mesh(new T.TorusGeometry(0.3, 0.09, 10, 16), red);
+  scarf.position.y = 1.14;
+  scarf.rotation.x = Math.PI / 2;
+  g.add(scarf);
+
+  var tail = new T.Mesh(new T.SphereGeometry(0.18, 10, 8), fur);
+  tail.position.set(0, 0.52, -0.42);
+  g.add(tail);
+
+  function limb(rad, len, mat) {
+    var p = new T.Group();
+    var m = new T.Mesh(new T.CylinderGeometry(rad * 0.92, rad, len, 10), mat);
+    m.position.y = -len / 2 - rad * 0.2;
+    p.add(m);
+    return p;
+  }
+
+  var aL = limb(0.12, 0.4, fur);
+  aL.position.set(-0.5, 1.04, 0);
+  g.add(aL);
+  var aR = limb(0.12, 0.4, fur);
+  aR.position.set(0.5, 1.04, 0);
+  g.add(aR);
+
+  var pawL = new T.Mesh(new T.SphereGeometry(0.13, 10, 8), belly);
+  pawL.position.y = -0.52;
+  aL.add(pawL);
+  var pawR = pawL.clone();
+  aR.add(pawR);
+
+  var lL = limb(0.15, 0.42, fur);
+  lL.position.set(-0.2, 0.5, 0);
+  g.add(lL);
+  var lR = limb(0.15, 0.42, fur);
+  lR.position.set(0.2, 0.5, 0);
+  g.add(lR);
+
+  var footL = new T.Mesh(new T.SphereGeometry(0.16, 10, 8), dark);
+  footL.position.set(0, -0.52, 0.08);
+  lL.add(footL);
+  var footR = footL.clone();
+  lR.add(footR);
+
+  g.scale.setScalar(1.05);
+  g.rotation.y = Math.PI;
+  r3d.bear = g;
+  r3d.bp = {body: body, head: head, aL: aL, aR: aR, lL: lL, lR: lR};
+  r3d.scene.add(g);
+};
+
+/* 3. Плавное падение 3D-снежинок (исправлена слишком высокая скорость) */
+window.updateFx = function() {
+  if (!r3d.ready) return;
+  for (var i = r3d.sparks.length - 1; i >= 0; i--) {
+    var s = r3d.sparks[i];
+    s.m.position.x += s.vx;
+    s.m.position.y += s.vy;
+    s.m.position.z += s.vz;
+    s.vy -= 0.006;
+    s.l--;
+    if (s.l <= 0) { r3d.scene.remove(s.m); r3d.sparks.splice(i, 1); }
+  }
+  for (var j = r3d.debris.length - 1; j >= 0; j--) {
+    var d = r3d.debris[j];
+    d.m.position.x += d.vx;
+    d.m.position.y += d.vy;
+    d.m.position.z += d.vz;
+    d.vy -= 0.02;
+    if (d.m.position.y < 0) d.m.position.y = 0;
+    d.m.rotation.x += 0.2;
+    d.m.rotation.z += 0.15;
+    d.l--;
+    if (d.l <= 0) { r3d.scene.remove(d.m); r3d.debris.splice(j, 1); }
+  }
+  for (var k = r3d.prints.length - 1; k >= 0; k--) {
+    var p = r3d.prints[k];
+    p.m.position.z += speed * 0.14;
+    p.m.material.opacity = Math.max(0, p.m.material.opacity - 0.003);
+    p.l--;
+    if (p.l <= 0 || p.m.position.z > 10) { r3d.scene.remove(p.m); r3d.prints.splice(k, 1); }
+  }
+  if (r3d.snow) {
+    var pos = r3d.snow.geometry.attributes.position;
+    for (var m = 0; m < pos.count; m++) {
+      var y = pos.getY(m) - r3d.snowV[m].s * 0.07;
+      var x = pos.getX(m) + Math.sin(tick * 0.02 + r3d.snowV[m].ph) * 0.012;
+      if (y < 0) y = 16;
+      if (x < -20) x += 40;
+      if (x > 20) x -= 40;
+      pos.setY(m, y);
+      pos.setX(m, x);
+    }
+    pos.needsUpdate = true;
+  }
+};
+
+/* 4. Безопасный запуск 3D-раннера с защитой от двойного клика и сбросом спринта */
+var runnerStarting = false;
+window.startRunner = function() {
+  if (runnerStarting) return;
+  if (typeof sfx === "function") sfx("click");
+  window.MISHKA_SPRINT = false;
+
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("game-over").style.display = "none";
+  document.getElementById("hud").style.display = "none";
+  document.getElementById("runner-hud").style.display = "flex";
+
+  isRunner = true;
+  rOver = false;
+  paused = false;
+  speed = BASE_SPEED;
+  score = 0;
+  dist = 0;
+  tick = 0;
+  jumpBuf = 0;
+  spawnCd = 60;
+  bearY = 0;
+  bearVy = 0;
+  onG = true;
+  bearLane = 1;
+  bearX = 0;
+  leanZ = 0;
+  runPhase = 0;
+  printAlt = false;
+
+  function begin() {
+    runnerStarting = false;
+    if (!isRunner) return;
+    try {
+      ensureCapsulePolyfill();
+      init3d();
+      cv.style.display = "none";
+      r3d.cv3.style.display = "block";
+      if (r3d.flash) r3d.flash.style.opacity = 0;
+
+      r3d.obs.forEach(function(o) { r3d.scene.remove(o.m); }); r3d.obs = [];
+      r3d.debris.forEach(function(d) { r3d.scene.remove(d.m); }); r3d.debris = [];
+      r3d.sparks.forEach(function(s) { r3d.scene.remove(s.m); }); r3d.sparks = [];
+      r3d.prints.forEach(function(p) { r3d.scene.remove(p.m); }); r3d.prints = [];
+      r3d.trees.forEach(function(t) { r3d.scene.remove(t.m); }); r3d.trees = [];
+      initSideTrees();
+
+      r3d.bear.visible = true;
+      r3d.bear.rotation.set(0, Math.PI, 0);
+      r3d.bear.position.set(0, 0, 0);
+      r3d.deadT = 0;
+      r3d.deadVy = 0;
+      r3d.deadRest = false;
+      r3d.orbA = 0;
+      r3d.cam.position.set(0, 2.9, 6.4);
+      resize3d();
+      updateRunnerHud();
+      if (typeof setMusic === "function") setMusic("runner");
+      if (sound.on && typeof startRainAudio === "function") startRainAudio();
+    } catch (err) {
+      console.error("3D init error:", err);
+      toast("❌ Ошибка запуска 3D: " + err.message, true);
+      exitRunner();
+    }
+  }
+
+  if (window.THREE) {
+    begin();
+  } else {
+    runnerStarting = true;
+    toast("⏳ Загружаю 3D-трассу…");
+    loadThree(function(ok) {
+      runnerStarting = false;
+      if (ok && isRunner && !rOver) begin();
+      else if (isRunner) {
+        toast("❌ Не удалось загрузить 3D — проверь интернет", true);
+        exitRunner();
+      }
+    });
+  }
+};
+
+/* 5. Сброс спринта при столкновении и выходе */
+var _origDie125 = window.dieRunner;
+if (typeof _origDie125 === "function") {
+  window.dieRunner = function() {
+    window.MISHKA_SPRINT = false;
+    return _origDie125.apply(this, arguments);
+  };
+}
+
+var _origExit125 = window.exitRunner;
+if (typeof _origExit125 === "function") {
+  window.exitRunner = function() {
+    window.MISHKA_SPRINT = false;
+    rOver = false;
+    if (r3d && r3d.flash) r3d.flash.style.opacity = 0;
+    return _origExit125.apply(this, arguments);
+  };
+}
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 125 ===== -->
 </body>
 </html>
