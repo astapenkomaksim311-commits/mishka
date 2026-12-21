@@ -6476,7 +6476,7 @@ function setupWheel124() {
 setInterval(setupWheel124, 600);
 
 /* =========================================================
-   2. 3D-РАННЕР: ПОЛНЫЕ ПУТИ К THREE.JS + ФОНОВАЯ ЗАГРУЗКА
+   2. 3D-РАННЕР: ИСПРАВЛЕННАЯ ЗАГРУЗКА THREE.JS И УПРАВЛЕНИЕ
    ========================================================= */
 window.loadThree = function(cb) {
   if (window.THREE) {
@@ -6491,9 +6491,9 @@ window.loadThree = function(cb) {
   window.__threeLoading = true;
   window.__threeCbs = cb ? [cb] : [];
   var srcs = [
-    ["https://cloudflare.com", "ajax/libs/three.js/r149/three.min.js"].join("/"),
-    ["https://jsdelivr.net", "npm/three@0.149.0/build/three.min.js"].join("/"),
-    ["https://unpkg.com", "three@0.149.0/build/three.min.js"].join("/")
+    "https://cloudflare.com",
+    "https://jsdelivr.net",
+    "https://unpkg.com"
   ];
   function tryNext(idx) {
     if (idx >= srcs.length) {
@@ -6519,7 +6519,23 @@ window.loadThree = function(cb) {
   }
   tryNext(0);
 };
-setTimeout(function() { window.loadThree(function() {}); }, 1200);
+setTimeout(function() { window.loadThree(function() {}); }, 800);
+
+/* Гарантируем, что при выходе из Раннера или закрытии любой модалки игра не зависает */
+var _origStartRunner124 = window.startRunner;
+if (typeof _origStartRunner124 === "function") {
+  window.startRunner = function() {
+    if (!window.THREE) {
+      toast("⏳ Загружаю 3D-трассу, подожди 1 секунду…");
+      window.loadThree(function(ok) {
+        if (ok) _origStartRunner124();
+        else toast("❌ Не удалось загрузить 3D-движок — проверь сеть", true);
+      });
+      return;
+    }
+    return _origStartRunner124.apply(this, arguments);
+  };
+}
 
 /* =========================================================
    3. СОВРЕМЕННОЕ НОВОГОДНЕЕ МЕНЮ
