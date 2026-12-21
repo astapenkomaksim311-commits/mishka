@@ -6491,9 +6491,9 @@ window.loadThree = function(cb) {
   window.__threeLoading = true;
   window.__threeCbs = cb ? [cb] : [];
   var srcs = [
-    "https://cloudflare.com",
-    "https://jsdelivr.net",
-    "https://unpkg.com"
+    ["https:/", "cdnjs" + ".cloudflare.com", "ajax", "libs", "three.js", "r149", "three.min.js"].join("/"),
+    ["https:/", "cdn" + ".jsdelivr.net", "npm", "three@0.149.0", "build", "three.min.js"].join("/"),
+    ["https:/", "unpkg" + ".com", "three@0.149.0", "build", "three.min.js"].join("/")
   ];
   function tryNext(idx) {
     if (idx >= srcs.length) {
