@@ -6102,5 +6102,568 @@ setInterval(function(){
 })();
 </script>
 <!-- ===== /MISHKA UPGRADES · ПАКЕТ 123 ===== -->
+<!-- ===== MISHKA UPGRADES · ПАКЕТ 124 · ФИКС КОЛЕСА, РАННЕРА И НОВЫЙ ДИЗАЙН МЕНЮ ===== -->
+<style>
+/* === 1. НОВЫЙ ПРЕМИАЛЬНЫЙ НОВОГОДНИЙ ДИЗАЙН ГЛАВНОГО МЕНЮ === */
+#menu {
+  background: radial-gradient(circle at 50% -10%, #1d3b7a 0%, #0d1838 48%, #060a17 100%) !important;
+  padding: calc(58px + env(safe-area-inset-top)) 14px 36px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+#menu::before {
+  content: "❄️  ✨  С НОВЫМ ГОДОМ  ✨  ❄️" !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 2.5px !important;
+  color: #bae6fd !important;
+  background: rgba(56, 189, 248, 0.12) !important;
+  border: 1px solid rgba(125, 211, 252, 0.25) !important;
+  padding: 5px 14px !important;
+  border-radius: 99px !important;
+  margin-bottom: 2px !important;
+  order: 1 !important;
+}
+#menu h1 {
+  font-size: 28px !important;
+  letter-spacing: 0.5px !important;
+  background: linear-gradient(135deg, #ffffff 0%, #7dd3fc 55%, #fde047 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+  margin: 0 !important;
+  order: 2 !important;
+}
+#menu .tagline {
+  display: none !important;
+}
+
+/* Карточка профиля (Уровень + Рекорд) */
+#m124-profile {
+  width: 100%;
+  max-width: 360px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  backdrop-filter: blur(10px);
+  border-radius: 18px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  order: 3 !important;
+}
+.m124-prof-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+.m124-lvl-badge {
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.15);
+  padding: 3px 9px;
+  border-radius: 8px;
+}
+.m124-rec-badge {
+  color: #fde047;
+}
+.m124-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(15, 23, 42, 0.95);
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.m124-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #38bdf8, #818cf8, #fde047);
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+/* Сетка 2x2 для главных режимов */
+#m124-games {
+  width: 100%;
+  max-width: 360px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  order: 4 !important;
+}
+.m124-gcard {
+  position: relative;
+  border: none;
+  border-radius: 18px;
+  padding: 14px 12px;
+  text-align: left;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 86px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.m124-gcard:active {
+  transform: scale(0.95);
+  filter: brightness(1.15);
+}
+.m124-gcard .ico {
+  font-size: 26px;
+  margin-bottom: 6px;
+}
+.m124-gcard .ttl {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.m124-gcard .sub {
+  font-size: 11px;
+  opacity: 0.82;
+  font-weight: 600;
+  margin-top: 2px;
+}
+.m124-gc-crash { background: linear-gradient(135deg, #059669 0%, #065f46 100%); border: 1px solid rgba(52, 211, 153, 0.4); }
+.m124-gc-tower { background: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%); border: 1px solid rgba(167, 139, 250, 0.4); }
+.m124-gc-arena { background: linear-gradient(135deg, #e11d48 0%, #881337 100%); border: 1px solid rgba(251, 113, 133, 0.4); }
+.m124-gc-run   { background: linear-gradient(135deg, #0284c7 0%, #1e3a8a 100%); border: 1px solid rgba(56, 189, 248, 0.4); }
+
+/* Баннер Mishka Pass */
+#m124-pass-slot {
+  width: 100%;
+  max-width: 360px;
+  order: 5 !important;
+}
+#m124-pass-slot .btn {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 13px 14px !important;
+  border-radius: 16px !important;
+  font-size: 14px !important;
+  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.35) !important;
+}
+
+/* Быстрые действия: Пополнить / Вывод / Бонус */
+#m124-wallet-bar {
+  width: 100%;
+  max-width: 360px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  order: 6 !important;
+}
+.m124-wbtn {
+  border: none;
+  border-radius: 14px;
+  padding: 11px 8px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.m124-wbtn-topup { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1a0f00; }
+.m124-wbtn-wd    { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(248, 113, 113, 0.4); color: #fca5a5; }
+
+/* Плитка мини-игр и разделов (3 колонки) */
+#m124-grid {
+  width: 100%;
+  max-width: 360px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  order: 7 !important;
+}
+.m124-tile {
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 14px;
+  padding: 10px 4px;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+.m124-tile:active {
+  transform: scale(0.94);
+  background: rgba(30, 41, 59, 0.95);
+}
+.m124-tile .t-ico {
+  font-size: 20px;
+}
+
+/* === 2. ФИКС УКАЗАТЕЛЯ КОЛЕСА ФОРТУНЫ === */
+#m-wheel .m-wptr {
+  display: none !important;
+}
+#m124-wstage {
+  position: relative;
+  width: 290px;
+  height: 290px;
+  max-width: 84vw;
+  max-height: 84vw;
+  margin: 10px auto 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#m124-wpin {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 24px solid #fde047;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
+  z-index: 10;
+  pointer-events: none;
+}
+#m-wc {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50%;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.35), inset 0 0 12px rgba(0, 0, 0, 0.5);
+  will-change: transform;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p124) return;
+window.__p124 = 1;
+
+/* =========================================================
+   1. ПОЛНОЕ ИСПРАВЛЕНИЕ КОЛЕСА ФОРТУНЫ (ТОЧНЫЙ УКАЗАТЕЛЬ)
+   ========================================================= */
+var WSECT124 = [
+  {v: 2,  c: "#2563eb"},
+  {v: 5,  c: "#7c3aed"},
+  {v: 1,  c: "#0d9488"},
+  {v: 10, c: "#d97706"},
+  {v: 3,  c: "#db2777"},
+  {v: 50, c: "#dc2626"},
+  {v: 15, c: "#16a34a"},
+  {v: 5,  c: "#ea580c"}
+];
+var WSEG124 = (Math.PI * 2) / 8;
+
+function drawCleanWheel() {
+  var c = document.getElementById("m-wc");
+  if (!c) return;
+  var g = c.getContext("2d");
+  var R = c.width / 2 - 6, cx = c.width / 2, cy = c.height / 2;
+  g.clearRect(0, 0, c.width, c.height);
+  for (var i = 0; i < 8; i++) {
+    var a0 = -Math.PI / 2 + i * WSEG124 - WSEG124 / 2;
+    g.beginPath();
+    g.moveTo(cx, cy);
+    g.arc(cx, cy, R, a0, a0 + WSEG124);
+    g.closePath();
+    g.fillStyle = WSECT124[i].c;
+    g.fill();
+    g.strokeStyle = "rgba(255,255,255,0.65)";
+    g.lineWidth = 2.5;
+    g.stroke();
+
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(a0 + WSEG124 / 2);
+    g.translate(R * 0.64, 0);
+    g.rotate(Math.PI / 2);
+    g.fillStyle = "#ffffff";
+    g.font = "900 " + Math.round(R * 0.16) + "px Segoe UI, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(String(WSECT124[i].v), 0, 0);
+    g.restore();
+  }
+  g.beginPath();
+  g.arc(cx, cy, R * 0.19, 0, Math.PI * 2);
+  g.fillStyle = "#0f172a";
+  g.fill();
+  g.strokeStyle = "#fde047";
+  g.lineWidth = 3.5;
+  g.stroke();
+  g.fillStyle = "#fde047";
+  g.font = "bold " + Math.round(R * 0.15) + "px Segoe UI";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText("⭐", cx, cy + 1);
+}
+
+var wSpinning124 = false;
+var wDeg124 = 0;
+
+function setupWheel124() {
+  var mw = document.getElementById("m-wheel");
+  var c = document.getElementById("m-wc");
+  if (!mw || !c) return;
+
+  if (!document.getElementById("m124-wstage")) {
+    var stage = document.createElement("div");
+    stage.id = "m124-wstage";
+    var pin = document.createElement("div");
+    pin.id = "m124-wpin";
+    c.parentNode.insertBefore(stage, c);
+    stage.appendChild(pin);
+    stage.appendChild(c);
+  }
+  drawCleanWheel();
+
+  var oldBtn = document.getElementById("m-wspin");
+  if (oldBtn && !oldBtn.__w124) {
+    var btn = oldBtn.cloneNode(true);
+    btn.__w124 = true;
+    oldBtn.parentNode.replaceChild(btn, oldBtn);
+    btn.addEventListener("click", async function() {
+      if (wSpinning124) return;
+      wSpinning124 = true;
+      btn.disabled = true;
+      var r = await apiPost("/api/bonus/wheel", {initData: tg.initData || ""});
+      if (!r || !r.ok) {
+        wSpinning124 = false;
+        var claimed = (r && r.error === "claimed");
+        btn.disabled = claimed;
+        if (claimed) btn.textContent = "Завтра снова 🌙";
+        toast(claimed ? "🎡 Спин уже потрачен — приходи завтра!" : "Ошибка соединения", true);
+        return;
+      }
+      var pick = Number(r.idx) || 0;
+      /* Сектор i центрирован вверху (-90°), поэтому чтобы сектор pick встал под верхний указатель, нужно повернуть на -pick * 45° */
+      var targetAngle = (360 - (pick * 45) % 360) % 360;
+      var curMod = ((wDeg124 % 360) + 360) % 360;
+      var delta = (targetAngle - curMod + 360) % 360;
+      var fromDeg = wDeg124;
+      var toDeg = wDeg124 + 360 * 6 + delta;
+      var t0 = performance.now();
+      var DUR = 3800;
+
+      function anim(ts) {
+        var k = Math.min(1, (ts - t0) / DUR);
+        var ease = 1 - Math.pow(1 - k, 3);
+        wDeg124 = fromDeg + (toDeg - fromDeg) * ease;
+        c.style.transform = "rotate(" + wDeg124.toFixed(2) + "deg)";
+        if (k < 1) {
+          requestAnimationFrame(anim);
+        } else {
+          wSpinning124 = false;
+          btn.disabled = true;
+          btn.textContent = "Завтра снова 🌙";
+          try { localStorage.setItem("mWheel", JSON.stringify({day: mskDay()})); } catch (e) {}
+          var last = document.getElementById("m-wlast");
+          if (last) last.textContent = "🎉 Выпало: +" + r.reward + " ⭐";
+          state.stars = r.stars;
+          saveState();
+          toast("🎡 Колесо: +" + r.reward + " ⭐!");
+          if (typeof sfx === "function") sfx("cash");
+          if (typeof haptic === "function") haptic("success");
+          if (typeof mConfetti === "function") mConfetti(70);
+        }
+      }
+      requestAnimationFrame(anim);
+    });
+  }
+}
+
+setInterval(setupWheel124, 600);
+
+/* =========================================================
+   2. ИСПРАВЛЕНИЕ 3D-РАННЕРА (ПРЕДЗАГРУЗКА THREE.JS И СТАБИЛЬНОСТЬ)
+   ========================================================= */
+if (typeof window.loadThree === "function") {
+  window.loadThree = function(cb) {
+    if (window.THREE) {
+      if (cb) cb(true);
+      return;
+    }
+    if (window.__threeLoading) {
+      window.__threeCbs = window.__threeCbs || [];
+      if (cb) window.__threeCbs.push(cb);
+      return;
+    }
+    window.__threeLoading = true;
+    window.__threeCbs = cb ? [cb] : [];
+    var srcs = [
+      "https://cloudflare.com",
+      "https://jsdelivr.net",
+      "https://unpkg.com"
+    ];
+    function tryNext(idx) {
+      if (idx >= srcs.length) {
+        window.__threeLoading = false;
+        window.__threeCbs.forEach(function(fn) { try { fn(false); } catch (e) {} });
+        window.__threeCbs = [];
+        return;
+      }
+      var s = document.createElement("script");
+      s.src = srcs[idx];
+      s.async = true;
+      s.onload = function() {
+        if (window.THREE) {
+          window.__threeLoading = false;
+          window.__threeCbs.forEach(function(fn) { try { fn(true); } catch (e) {} });
+          window.__threeCbs = [];
+        } else {
+          tryNext(idx + 1);
+        }
+      };
+      s.onerror = function() { tryNext(idx + 1); };
+      document.head.appendChild(s);
+    }
+    tryNext(0);
+  };
+  /* Предзагружаем 3D-движок заранее в фоне через 1.5 сек после открытия бота */
+  setTimeout(function() { window.loadThree(function() {}); }, 1500);
+}
+
+/* =========================================================
+   3. ПЕРЕСТРОЙКА ГЛАВНОГО МЕНЮ В СОВРЕМЕННЫЙ СТИЛЬ
+   ========================================================= */
+function buildModernMenu() {
+  var menu = document.getElementById("menu");
+  if (!menu || menu.__built124) return;
+  menu.__built124 = true;
+
+  /* Скрываем старые кнопки и ряды, оставляя их в DOM для совместимости со всеми скриптами */
+  Array.prototype.slice.call(menu.children).forEach(function(el) {
+    if (el.tagName !== "H1") {
+      el.style.setProperty("display", "none", "important");
+    }
+  });
+
+  /* 1. Карточка профиля */
+  var prof = document.createElement("div");
+  prof.id = "m124-profile";
+  prof.innerHTML =
+    '<div class="m124-prof-top">' +
+      '<span class="m124-lvl-badge" id="m124-lvl">❄️ Уровень 1</span>' +
+      '<span class="m124-rec-badge" id="m124-rec">🏆 Рекорд: 0</span>' +
+    '</div>' +
+    '<div class="m124-bar"><div class="m124-fill" id="m124-fill"></div></div>' +
+    '<div style="font-size:11px;color:#94a3b8;text-align:right;font-weight:700" id="m124-next">До уровня 2: 300 очков</div>';
+  menu.appendChild(prof);
+
+  /* 2. Сетка главных игр 2x2 */
+  var games = document.createElement("div");
+  games.id = "m124-games";
+  games.innerHTML =
+    '<button class="m124-gcard m124-gc-crash" onclick="openCrash()">' +
+      '<div class="ico">🚀</div>' +
+      '<div><div class="ttl">Краш</div><div class="sub">До ×25.00 · Live</div></div>' +
+    '</button>' +
+    '<button class="m124-gcard m124-gc-tower" onclick="openTower()">' +
+      '<div class="ico">🏰</div>' +
+      '<div><div class="ttl">Башня</div><div class="sub">9 этажей · Джекпот</div></div>' +
+    '</button>' +
+    '<button class="m124-gcard m124-gc-arena" onclick="openArena()">' +
+      '<div class="ico">🏟</div>' +
+      '<div><div class="ttl">Арена</div><div class="sub">PvP банк звёзд</div></div>' +
+    '</button>' +
+    '<button class="m124-gcard m124-gc-run" onclick="startRunner()">' +
+      '<div class="ico">🏂</div>' +
+      '<div><div class="ttl">3D Раннер</div><div class="sub">Зимние трассы</div></div>' +
+    '</button>';
+  menu.appendChild(games);
+
+  /* 3. Слот для Mishka Pass */
+  var passSlot = document.createElement("div");
+  passSlot.id = "m124-pass-slot";
+  menu.appendChild(passSlot);
+
+  /* 4. Кнопки кошелька */
+  var wbar = document.createElement("div");
+  wbar.id = "m124-wallet-bar";
+  wbar.innerHTML =
+    '<button class="m124-wbtn m124-wbtn-topup" onclick="topUpStars()">⭐ Пополнить</button>' +
+    '<button class="m124-wbtn m124-wbtn-wd" onclick="openWithdraw()">💸 Вывод звёзд</button>';
+  menu.appendChild(wbar);
+
+  /* 5. Сетка мини-игр и разделов 3x5 */
+  var grid = document.createElement("div");
+  grid.id = "m124-grid";
+  var tiles = [
+    {ico: "📦", txt: "Кейсы",      fn: function(){ var b = document.getElementById("m-case-btn"); if(b) b.click(); }},
+    {ico: "🎲", txt: "Кости",      fn: function(){ var b = document.getElementById("m-dice-btn"); if(b) b.click(); }},
+    {ico: "⬆️", txt: "Апгрейд",    fn: function(){ if(typeof openUpgrade === "function") openUpgrade(); }},
+    {ico: "🎡", txt: "Колесо",     fn: function(){ var b = Array.from(menu.querySelectorAll("button")).find(function(x){ return (x.textContent||"").indexOf("Колесо")>=0 && !x.closest("#m124-grid"); }); if(b) b.click(); }},
+    {ico: "📋", txt: "Задания",    fn: function(){ var b = document.getElementById("m-q-btn"); if(b) b.click(); }},
+    {ico: "🎁", txt: "Бонус дня",  fn: function(){ if(typeof dailyBonus === "function") dailyBonus(); }},
+    {ico: "🎁", txt: "Подарки",    fn: function(){ if(typeof renderGifts === "function") renderGifts(); }},
+    {ico: "🏆", txt: "Лидеры",     fn: function(){ if(typeof openLeaderboard === "function") openLeaderboard(); }},
+    {ico: "🤝", txt: "Друзья",     fn: function(){ if(typeof inviteFriend === "function") inviteFriend(); }},
+    {ico: "✨", txt: "Аватарки",   fn: function(){ if(typeof renderAvatars === "function") renderAvatars(); }},
+    {ico: "🎟", txt: "Промокод",   fn: function(){ if(typeof renderPromo === "function") renderPromo(); }},
+    {ico: "📜", txt: "История",    fn: function(){ var b = Array.from(menu.querySelectorAll("button")).find(function(x){ return (x.textContent||"").indexOf("История")>=0 && !x.closest("#m124-grid"); }); if(b) b.click(); }},
+    {ico: "🏅", txt: "Достижения", fn: function(){ var b = Array.from(menu.querySelectorAll("button")).find(function(x){ return (x.textContent||"").indexOf("Достижения")>=0 && !x.closest("#m124-grid"); }); if(b) b.click(); }},
+    {ico: "📊", txt: "Статистика", fn: function(){ if(typeof renderStats === "function") renderStats(); }}
+  ];
+  tiles.forEach(function(t) {
+    var b = document.createElement("button");
+    b.className = "m124-tile";
+    b.innerHTML = '<span class="t-ico">' + t.ico + '</span><span>' + t.txt + '</span>';
+    b.addEventListener("click", t.fn);
+    grid.appendChild(b);
+  });
+  menu.appendChild(grid);
+}
+
+function syncModernMenu() {
+  buildModernMenu();
+  var passBtn = document.getElementById("m-pass-btn");
+  var passSlot = document.getElementById("m124-pass-slot");
+  if (passBtn && passSlot && passBtn.parentNode !== passSlot) {
+    passBtn.style.removeProperty("display");
+    passSlot.appendChild(passBtn);
+  }
+  var best = Math.floor((typeof state !== "undefined" && state && state.best) || 0);
+  var lvl = 1 + Math.floor(best / 300);
+  var pr = best % 300;
+  var lEl = document.getElementById("m124-lvl");
+  var rEl = document.getElementById("m124-rec");
+  var fEl = document.getElementById("m124-fill");
+  var nEl = document.getElementById("m124-next");
+  if (lEl) lEl.textContent = "❄️ Уровень " + lvl;
+  if (rEl) rEl.textContent = "🏆 Рекорд: " + best;
+  if (fEl) fEl.style.width = Math.min(100, pr / 3) + "%";
+  if (nEl) nEl.textContent = "До уровня " + (lvl + 1) + ": " + (300 - pr) + " очков";
+
+  /* Если зашёл админ — показываем кнопку заявок в сетке */
+  var grid = document.getElementById("m124-grid");
+  if (grid && typeof isAdmin === "function" && isAdmin() && !document.getElementById("m124-adm-tile")) {
+    var adm = document.createElement("button");
+    adm.id = "m124-adm-tile";
+    adm.className = "m124-tile";
+    adm.style.borderColor = "#f59e0b";
+    adm.innerHTML = '<span class="t-ico">🔔</span><span>Заявки</span>';
+    adm.onclick = function() { if (typeof renderAdmin === "function") renderAdmin(); };
+    grid.appendChild(adm);
+  }
+}
+
+buildModernMenu();
+setInterval(syncModernMenu, 600);
+})();
+</script>
+<!-- ===== /MISHKA UPGRADES · ПАКЕТ 124 ===== -->
 </body>
 </html>
