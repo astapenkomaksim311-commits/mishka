@@ -8752,5 +8752,44 @@ if (typeof _origClamp === "function") {
 })();
 </script>
 <!-- ===== /ПАКЕТ 155 ===== -->
+<!-- ===== ПАКЕТ 156 · 100% СОВПАДЕНИЕ ИКСА КРАША В ТОСТЕ И ИСТОРИИ ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p156) return;
+window.__p156 = 1;
+
+var origTrigger = window.triggerBoom;
+window.triggerBoom = function(x, roundIdx, px, py) {
+  var hadBet = (typeof crPlaced !== "undefined" && crPlaced && typeof crCashed !== "undefined" && !crCashed);
+  var savedPlaced = (typeof crPlaced !== "undefined") ? crPlaced : false;
+  /* Временно глушим мгновенный тост внутри родного triggerBoom */
+  crPlaced = false;
+  var res = typeof origTrigger === "function" ? origTrigger.apply(this, arguments) : undefined;
+  crPlaced = savedPlaced;
+
+  if (hadBet) {
+    var targetIdx = (roundIdx != null) ? Number(roundIdx) : Number(crBoomedIdx);
+    apiPost("/api/crash/state", {initData: tg.initData || ""}).then(function(r) {
+      var exact = Number(x || crBoomX || 1.01);
+      if (r && r.ok) {
+        if (Number(r.lastIdx) === targetIdx && Number(r.lastMult) >= 1.01) {
+          exact = Number(r.lastMult);
+        } else if (Array.isArray(r.schedule)) {
+          var found = r.schedule.find(function(s) { return Number(s.idx) === targetIdx && Number(s.mult) < 25.0; });
+          if (found) exact = Number(found.mult);
+        }
+      }
+      crBoomX = exact;
+      toast("💥 Ракета взорвалась на x" + exact.toFixed(2) + " — ставка сгорела", true);
+    }).catch(function() {
+      toast("💥 Ракета взорвалась на x" + Number(crBoomX || x || 1.01).toFixed(2) + " — ставка сгорела", true);
+    });
+  }
+  return res;
+};
+})();
+</script>
+<!-- ===== /ПАКЕТ 156 ===== -->
 </body>
 </html>
