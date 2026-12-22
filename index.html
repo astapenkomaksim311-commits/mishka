@@ -13401,5 +13401,207 @@ div[style*="#667"]{color:#9db4d6 !important}
 [style*="f1c40f"]{filter:drop-shadow(0 0 10px rgba(254,240,138,.45)) !important}
 </style>
 <!-- ===== /ПАКЕТ 229 ===== -->
+<!-- ===== ПАКЕТ 230 · КРАШ: ЗВЁЗДНОЕ НЕБО НАД ФОНОМ ===== -->
+<style>
+#crash-screen::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(224,242,254,.9), transparent 100%),
+    radial-gradient(1px 1px at 28% 44%, rgba(224,242,254,.7), transparent 100%),
+    radial-gradient(1.5px 1.5px at 41% 12%, rgba(255,255,255,.85), transparent 100%),
+    radial-gradient(1px 1px at 55% 30%, rgba(224,242,254,.65), transparent 100%),
+    radial-gradient(1px 1px at 67% 58%, rgba(255,255,255,.8), transparent 100%),
+    radial-gradient(1.5px 1.5px at 78% 20%, rgba(224,242,254,.9), transparent 100%),
+    radial-gradient(1px 1px at 88% 48%, rgba(255,255,255,.7), transparent 100%),
+    radial-gradient(1px 1px at 20% 72%, rgba(224,242,254,.6), transparent 100%),
+    radial-gradient(1.5px 1.5px at 48% 82%, rgba(255,255,255,.75), transparent 100%),
+    radial-gradient(1px 1px at 72% 86%, rgba(224,242,254,.6), transparent 100%),
+    radial-gradient(1px 1px at 8% 40%, rgba(255,255,255,.65), transparent 100%),
+    radial-gradient(1px 1px at 94% 70%, rgba(224,242,254,.7), transparent 100%);
+  opacity:.5;
+}
+</style>
+<!-- ===== /ПАКЕТ 230 ===== -->
+
+<!-- ===== ПАКЕТ 231 · БАШНЯ: ЗОЛОТЫЕ АКЦЕНТЫ #ffd76a — В ТЁПЛЫЙ КРЕМ ===== -->
+<style>
+[style*="ffd76a"]{
+  color:#fde68a !important;
+  text-shadow:0 0 10px rgba(254,240,138,.28) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 231 ===== -->
+
+<!-- ===== ПАКЕТ 232 · МИНЫ: СТЕКЛЯННЫЕ ЧИПЫ РАЗМЕРА ПОЛЯ .mn-mchip ===== -->
+<style>
+/* 1. Чипы выбора размера (3×3 / 5×5 / 7×7) — то же стекло, что у всех чипов в гамме */
+.mn-mchip{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  color:#e2e8f0 !important;
+  border-radius:99px !important;
+  font-variant-numeric:tabular-nums !important;
+  font-weight:800 !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  transition:transform .12s ease, border-color .25s ease !important;
+}
+.mn-mchip:active{transform:scale(.93) !important}
+</style>
+<!-- ===== /ПАКЕТ 232 ===== -->
+<!-- ===== ПАКЕТ 233 · АПГРЕЙД: ФИКС РАССИНХРОНА ВЫБОРА ПОДАРКА ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p233) return;
+window.__p233 = 1;
+
+/* Соответствие имени карточки → TG-id (один-в-один с bot.py UPGRADE_GIFTS) */
+var NAME_TO_ID = {
+  "Мишка":"5170233102089322756",
+  "Сердечко":"5170145012310081615",
+  "Роза":"5168103777563050263",
+  "Подарок":"5170250947678437525",
+  "Торт":"5170144170496491616",
+  "Шампанское":"6028601630662853006",
+  "Букет":"5170314324215857265",
+  "Ракета":"5170564780938756245",
+  "Кольцо":"5170690322832818290",
+  "Кубок":"5168043875654172773",
+  "Бриллиант":"5170521118301225164"
+};
+var ID_LIST = Object.keys(NAME_TO_ID).map(function(k){ return NAME_TO_ID[k]; });
+
+function resolveId(card){
+  var nm = card.querySelector(".nm");
+  var txt = (nm && nm.textContent || "").trim();
+  if (NAME_TO_ID[txt]) return NAME_TO_ID[txt];
+  var box = card.parentNode;
+  var idx = Array.prototype.indexOf.call(box ? box.children : [], card);
+  return (idx >= 0 && ID_LIST[idx]) ? ID_LIST[idx] : null;
+}
+function isBusy(){
+  var b = document.getElementById("u2-go");
+  var scr = document.getElementById("upg2-screen");
+  return (b && b.disabled) || (scr && scr.classList.contains("rolling"));
+}
+
+/* 1. Настоящие тапы по карточкам ведём через window.u2SelGift — обёртка
+      Пакета 155 синхронизирует selectedGiftId, подсветку и процент шанса.
+      Синтетические клики (костыль u2Clamp) пропускаем как есть. */
+document.addEventListener("click", function(e){
+  if (!e.isTrusted || !e.target || !e.target.closest) return;
+  var card = e.target.closest("#u2-gifts .u2-g");
+  if (!card) return;
+  if (typeof window.u2SelGift !== "function") return; /* старый путь не трогаем */
+  if (isBusy()) return; /* во время прокрутки замкнутый u2Sel сам отклонит */
+  var id = resolveId(card);
+  if (!id) return;
+  e.stopPropagation(); /* глушим замкнутый u2Sel — звук и рендер без дублей */
+  window.u2SelGift(id);
+}, true);
+
+/* 2. Страховка на границе сети: запрос розыгрыша всегда уходит с id
+      подсвеченной карточки, что бы ни было в selectedGiftId. */
+var _apiPost = window.apiPost;
+if (typeof _apiPost === "function") {
+  window.apiPost = async function(url, body){
+    try {
+      if (url === "/api/upgrade/roll" && body && typeof body === "object") {
+        var sel = document.querySelector("#u2-gifts .u2-g.sel");
+        if (sel) {
+          var pid = resolveId(sel);
+          if (pid) body.gift_id = pid;
+        }
+      }
+    } catch(e){}
+    return _apiPost.apply(this, arguments);
+  };
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 233 ===== -->
+<!-- ===== ПАКЕТ 234 · АПГРЕЙД: ЧИСТКА КОСТЫЛЯ u2Clamp — БЕЗ ЗВУКА ПРИ НАБОРЕ СТАВКИ ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p234) return;
+window.__p234 = 1;
+
+var NAME_TO_ID = {
+  "Мишка":"5170233102089322756",
+  "Сердечко":"5170145012310081615",
+  "Роза":"5168103777563050263",
+  "Подарок":"5170250947678437525",
+  "Торт":"5170144170496491616",
+  "Шампанское":"6028601630662853006",
+  "Букет":"5170314324215857265",
+  "Ракета":"5170564780938756245",
+  "Кольцо":"5170690322832818290",
+  "Кубок":"5168043875654172773",
+  "Бриллиант":"5170521118301225164"
+};
+
+function resolveId(card){
+  var nm = card.querySelector(".nm");
+  var txt = (nm && nm.textContent || "").trim();
+  return NAME_TO_ID[txt] || null;
+}
+function isBusy(){
+  var b = document.getElementById("u2-go");
+  return !!(b && b.disabled);
+}
+
+var SUPPRESS = false;
+
+/* Синтетический click() из костыля Пакета 155 (isTrusted=false) гасим на
+   уровне window в фазе перехвата — window-перехват срабатывает РАНЬШЕ
+   document-перехвата Пакета 67 (его sTap — источник звука) и раньше
+   слушателя карточки (sfx+haptic). Настоящие тапы не трогаем. */
+window.addEventListener("click", function(e){
+  if (!SUPPRESS || e.isTrusted || !e.target || !e.target.closest) return;
+  if (e.target.closest("#u2-gifts")) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  }
+}, true);
+
+/* Обёртка u2Clamp: во время набора ставки звук и вибрация молчат,
+   а синхронизацию % делает прямой вызов u2SelGift — тот же замкнутый
+   drawArc, что и раньше, но без клика-посредника. */
+var _clamp = window.u2Clamp;
+if (typeof _clamp === "function") {
+  window.u2Clamp = function(){
+    SUPPRESS = true;
+    var os = window.sfx, oh = window.haptic;
+    window.sfx = function(){};
+    window.haptic = function(){};
+    try {
+      var out = _clamp.apply(this, arguments);
+      try {
+        if (!isBusy()) {
+          var sel = document.querySelector("#u2-gifts .u2-g.sel");
+          if (sel && typeof window.u2SelGift === "function") {
+            var id = resolveId(sel);
+            if (id) window.u2SelGift(id);
+          }
+        }
+      } catch(e){}
+      return out;
+    } finally {
+      window.sfx = os;
+      window.haptic = oh;
+      SUPPRESS = false;
+    }
+  };
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 234 ===== -->
 </body>
 </html>
