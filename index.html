@@ -15377,5 +15377,197 @@ setInterval(paintGiftAndCases, 1200);
 })();
 </script>
 <!-- ===== /ПАКЕТ 201 ===== -->
+<!-- ===== ПАКЕТ 202 · АВТОФОКУС ПОИСКА ПО «/» + СБРОС ФИЛЬТРА ПРИ ВОЗВРАТЕ В МЕНЮ ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p202) return;
+window.__p202 = 1;
+
+function resetTileSearch() {
+  var inp = document.getElementById("m194-search");
+  if (!inp || !inp.value) return;
+  inp.value = "";
+  inp.dispatchEvent(new Event("input", {bubbles: true}));
+}
+
+document.addEventListener("keydown", function(e) {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+  var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+  if (tag === "INPUT" || tag === "TEXTAREA" || (e.target && e.target.isContentEditable)) return;
+  if (document.body.classList.contains("in-game") || document.body.classList.contains("runner-active")) return;
+  var menu = document.getElementById("menu");
+  if (!menu || menu.style.display === "none") return;
+  var inp = document.getElementById("m194-search");
+  if (!inp) return;
+  e.preventDefault();
+  inp.focus();
+  if (typeof inp.select === "function") inp.select();
+});
+
+new Array("exitCrash", "exitTower", "exitArena", "exitRunner", "exitUpgrade").forEach(function(fn) {
+  var orig = window[fn];
+  if (typeof orig === "function" && !orig.__p202) {
+    window[fn] = function() {
+      var out = orig.apply(this, arguments);
+      setTimeout(resetTileSearch, 40);
+      return out;
+    };
+    window[fn].__p202 = true;
+  }
+});
+})();
+</script>
+<!-- ===== /ПАКЕТ 202 ===== -->
+<!-- ===== ПАКЕТ 203 · ПОДСВЕТКА СОВПАДЕНИЙ ПОИСКА + ПЛАШКА «НИЧЕГО НЕ НАШЛОСЬ» ===== -->
+<style>
+.m124-tile.m203-match {
+  border-color: #fde047 !important;
+  box-shadow: 0 0 14px rgba(253, 224, 71, 0.42) !important;
+}
+
+html[data-mtheme="winter"] .m124-tile.m203-match {
+  border-color: #bae6fd !important;
+  box-shadow: 0 0 14px rgba(125, 211, 252, 0.5) !important;
+}
+
+html[data-mtheme="neon"] .m124-tile.m203-match {
+  border-color: #00f5a0 !important;
+  box-shadow: 0 0 14px rgba(0, 245, 160, 0.52) !important;
+}
+
+#m203-search-empty {
+  grid-column: 1 / -1;
+  display: none;
+  padding: 14px 10px;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #cbd5e1;
+  background: rgba(8, 13, 30, 0.72);
+  border: 1px dashed rgba(148, 163, 184, 0.35);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p203) return;
+window.__p203 = 1;
+
+function ensureEmptyNote(grid) {
+  var note = document.getElementById("m203-search-empty");
+  if (!note && grid) {
+    note = document.createElement("div");
+    note.id = "m203-search-empty";
+    note.textContent = "🔎 Раздел не найден — попробуй другое слово";
+    grid.appendChild(note);
+  }
+  return note;
+}
+
+function syncSearchHighlights() {
+  var inp = document.getElementById("m194-search");
+  var grid = document.getElementById("m124-grid");
+  if (!grid) return;
+  var q = inp ? String(inp.value || "").trim().toLowerCase() : "";
+  var tiles = grid.querySelectorAll(".m124-tile");
+  var shown = 0;
+
+  for (var i = 0; i < tiles.length; i++) {
+    var t = tiles[i];
+    var vis = t.style.display !== "none";
+    if (vis) shown++;
+    t.classList.toggle("m203-match", !!(q && vis));
+  }
+
+  var note = ensureEmptyNote(grid);
+  if (note) {
+    note.style.display = (q && shown === 0) ? "block" : "none";
+  }
+}
+
+document.addEventListener("input", function(e) {
+  if (e.target && e.target.id === "m194-search") {
+    setTimeout(syncSearchHighlights, 10);
+  }
+}, true);
+
+document.addEventListener("click", function(e) {
+  if (e.target && e.target.id === "m194-search-clr") {
+    setTimeout(syncSearchHighlights, 10);
+  }
+}, true);
+})();
+</script>
+<!-- ===== /ПАКЕТ 203 ===== -->
+<!-- ===== ПАКЕТ 204 · ОТКРЫТИЕ ЕДИНСТВЕННОЙ НАЙДЕННОЙ ПЛИТКИ ПО ENTER ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p204) return;
+window.__p204 = 1;
+
+document.addEventListener("keydown", function(e) {
+  if (e.key !== "Enter") return;
+  var inp = e.target;
+  if (!inp || inp.id !== "m194-search") return;
+  var q = String(inp.value || "").trim();
+  if (!q) return;
+
+  var grid = document.getElementById("m124-grid");
+  if (!grid) return;
+  var tiles = grid.querySelectorAll(".m124-tile");
+  var matches = [];
+  for (var i = 0; i < tiles.length; i++) {
+    if (tiles[i].style.display !== "none") {
+      matches.push(tiles[i]);
+    }
+  }
+  if (matches.length !== 1) return;
+
+  e.preventDefault();
+  var target = matches[0];
+  inp.value = "";
+  inp.dispatchEvent(new Event("input", {bubbles: true}));
+  inp.blur();
+  target.click();
+}, true);
+})();
+</script>
+<!-- ===== /ПАКЕТ 204 ===== -->
+<!-- ===== ПАКЕТ 205 · СБРОС ПОИСКА ПО ESC + ФИНАЛ СБОРКИ 157–205 ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p205) return;
+window.__p205 = 1;
+
+document.addEventListener("keydown", function(e) {
+  if (e.key !== "Escape") return;
+  var inp = document.getElementById("m194-search");
+  if (!inp || document.activeElement !== inp) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (inp.value) {
+    inp.value = "";
+    inp.dispatchEvent(new Event("input", {bubbles: true}));
+  }
+  inp.blur();
+}, true);
+
+function updateFooter205() {
+  var ver = document.getElementById("m200-ver");
+  if (ver && ver.textContent !== "Mishka App · Сборка пакетов 157–205") {
+    ver.textContent = "Mishka App · Сборка пакетов 157–205";
+  }
+}
+
+updateFooter205();
+setTimeout(updateFooter205, 800);
+})();
+</script>
+<!-- ===== /ПАКЕТ 205 ===== -->
 </body>
 </html>
