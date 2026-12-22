@@ -9810,5 +9810,88 @@ window.exitUpgrade = function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 150 ===== -->
+<!-- ===== ПАКЕТ 151 · ПОЛНЫЙ ФИКС АПГРЕЙДА (ВЫВОД, ДУГА, БАЛАНС, АНИМАЦИЯ) ===== -->
+<style>
+@keyframes mShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p151) return;
+window.__p151 = 1;
+
+var lastExactWon151 = null;
+
+/* Перехватываем ответ /api/upgrade/roll: сохраняем точный выигранный подарок
+   и синхронизируем дугу сектора с точным серверным процентом */
+var _prevApi151 = window.apiPost;
+if (typeof _prevApi151 === "function") {
+  window.apiPost = async function(ep, body) {
+    var res = await _prevApi151.apply(this, arguments);
+    if (String(ep || "").indexOf("/api/upgrade/roll") === 0 && res && res.ok) {
+      if (res.win && res.gift) {
+        lastExactWon151 = {
+          id: String(res.gift.id),
+          name: String(res.gift.name || "Подарок"),
+          emoji: String(res.gift.emoji || "🎁"),
+          price: Number(res.gift.price) || 18
+        };
+      } else {
+        lastExactWon151 = null;
+      }
+      var ch = Number(res.chance);
+      var arc = document.getElementById("u2-arc");
+      if (arc && ch > 0) {
+        var CIRC = 2 * Math.PI * 92;
+        var S = ch * 3.6;
+        arc.setAttribute("stroke-dasharray", Math.max(2, S / 360 * CIRC).toFixed(1) + " " + CIRC.toFixed(1));
+        arc.style.transformOrigin = "110px 110px";
+        arc.style.transform = "rotate(" + (-90 - S / 2) + "deg)";
+      }
+    }
+    return res;
+  };
+}
+
+/* Выводим строго тот подарок, который вернул сервер в /api/upgrade/roll */
+window.u2Withdraw = async function() {
+  var g = lastExactWon151;
+  var btn = document.getElementById("u2-wbtn");
+  if (!g) {
+    toast("Подарок не найден — открой Инвентарь", true);
+    return;
+  }
+  if (btn) btn.disabled = true;
+  var r = await apiPost("/api/request", {
+    initData: tg.initData || "",
+    req: {type: "gift", id: g.id, gift: g.name, stars: g.price}
+  });
+  if (btn) btn.disabled = false;
+  if (r && r.ok) {
+    if (Array.isArray(state.inv)) {
+      var idx = state.inv.indexOf(g.id);
+      if (idx >= 0) state.inv.splice(idx, 1);
+      saveState();
+    }
+    var winBox = document.getElementById("u2-win");
+    if (winBox) winBox.style.display = "none";
+    lastExactWon151 = null;
+    toast("💸 Заявка на вывод отправлена! Админ отправит подарок вручную.");
+    if (typeof sfx === "function") sfx("cash");
+  } else {
+    toast("Не удалось отправить заявку — проверь Инвентарь", true);
+    if (typeof haptic === "function") haptic("heavy");
+  }
+};
+})();
+</script>
+<!-- ===== /ПАКЕТ 151 ===== -->
 </body>
 </html>
