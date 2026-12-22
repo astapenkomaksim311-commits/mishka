@@ -12432,7 +12432,7 @@ if (window.__p190) return;
 window.__p190 = 1;
 
 var STORE_KEY = "crBeacon190";
-var MODES =;
+var MODES = new Array(0, 2, 5, 10);
 var targetX = 2;
 var firedRound = -999;
 
@@ -13992,5 +13992,43 @@ setInterval(paintGoals, 1200);
 })();
 </script>
 <!-- ===== /ПАКЕТ 200 ===== -->
+<!-- ===== ПАКЕТ 201 · РОВНАЯ КОМПОНОВКА #crash-screen БЕЗ СЖАТИЯ И НАЛОЖЕНИЙ ===== -->
+<style>
+#crash-screen {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+#crash-screen > * {
+  flex-shrink: 0 !important;
+}
+
+#cr-cvwrap {
+  height: 220px !important;
+  min-height: 220px !important;
+}
+
+#cr-chips {
+  min-height: 44px !important;
+  align-items: center !important;
+}
+
+#cr-bets {
+  min-height: 96px !important;
+  max-height: 150px !important;
+}
+
+#cr193-hourbest,
+#cr194-x2run {
+  top: 44px !important;
+  bottom: auto !important;
+}
+
+#cr197-favrow > span,
+#cr197-favrow > button {
+  white-space: nowrap !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 201 ===== -->
 </body>
 </html>
