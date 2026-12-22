@@ -8791,5 +8791,294 @@ window.triggerBoom = function(x, roundIdx, px, py) {
 })();
 </script>
 <!-- ===== /ПАКЕТ 156 ===== -->
+<!-- ===== ПАКЕТ 157 · КОСМИЧЕСКОЕ ПЕРЕЛИВАЮЩЕЕСЯ ПРЕМИУМ-МЕНЮ ===== -->
+<style>
+@keyframes m157Aurora {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes m157Sheen {
+  0%   { transform: translateX(-140%) skewX(-22deg); }
+  55%  { transform: translateX(240%) skewX(-22deg); }
+  100% { transform: translateX(240%) skewX(-22deg); }
+}
+@keyframes m157Float {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50%      { transform: translateY(-4px) scale(1.06); }
+}
+@keyframes m157Meteor {
+  0%   { transform: translate3d(0, 0, 0) rotate(-32deg); opacity: 0; }
+  12%  { opacity: 0.95; }
+  75%  { opacity: 0.65; }
+  100% { transform: translate3d(-340px, 215px, 0) rotate(-32deg); opacity: 0; }
+}
+@keyframes m157PulseRing {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35), 0 12px 30px rgba(0, 0, 0, 0.5); }
+  50%      { box-shadow: 0 0 0 5px rgba(168, 85, 247, 0.22), 0 14px 36px rgba(56, 189, 248, 0.35); }
+}
+
+#menu {
+  position: relative !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  padding: calc(58px + env(safe-area-inset-top)) 14px 52px !important;
+  gap: 12px !important;
+  background:
+    radial-gradient(circle at 18% 8%, rgba(56, 189, 248, 0.34) 0%, transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(236, 72, 153, 0.28) 0%, transparent 46%),
+    radial-gradient(circle at 50% 62%, rgba(124, 58, 237, 0.30) 0%, transparent 56%),
+    radial-gradient(circle at 22% 90%, rgba(16, 185, 129, 0.22) 0%, transparent 48%),
+    linear-gradient(160deg, #060b1f 0%, #0b1640 36%, #13113a 70%, #050814 100%) !important;
+  background-size: 160% 160% !important;
+  animation: m157Aurora 11s ease-in-out infinite !important;
+}
+
+#m157-sky {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+body.in-game #m157-sky,
+body.runner-active #m157-sky {
+  display: none !important;
+}
+.m157-comet {
+  position: absolute;
+  width: 110px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(125, 211, 252, 0.6), transparent);
+  filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.9));
+  animation: m157Meteor linear infinite;
+}
+.m157-planet {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(0.3px);
+  opacity: 0.72;
+}
+
+#menu > * {
+  position: relative;
+  z-index: 2;
+}
+
+#menu::before {
+  content: "✨  MISHKA COSMIC EDITION  ✨" !important;
+  background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899, #fbbf24, #38bdf8) !important;
+  background-size: 300% 100% !important;
+  animation: m157Aurora 5s linear infinite !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  color: #070b1a !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  letter-spacing: 2px !important;
+  padding: 6px 16px !important;
+  border-radius: 99px !important;
+  box-shadow: 0 0 22px rgba(168, 85, 247, 0.55), 0 4px 14px rgba(0, 0, 0, 0.45) !important;
+}
+
+#menu h1 {
+  font-size: 34px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.6px !important;
+  background: linear-gradient(90deg, #ffffff, #7dd3fc, #f0abfc, #fde047, #ffffff) !important;
+  background-size: 260% 100% !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: m157Aurora 5.5s ease infinite !important;
+  filter: drop-shadow(0 4px 22px rgba(56, 189, 248, 0.55)) !important;
+}
+
+#m124-profile {
+  background: linear-gradient(145deg, rgba(20, 33, 72, 0.88), rgba(29, 17, 62, 0.88)) !important;
+  border: 1.5px solid rgba(125, 211, 252, 0.38) !important;
+  border-radius: 22px !important;
+  padding: 14px 16px !important;
+  animation: m157PulseRing 4.5s ease-in-out infinite !important;
+  overflow: hidden;
+}
+#m124-profile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+  animation: m157Sheen 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.m124-lvl-badge {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.26), rgba(168, 85, 247, 0.28)) !important;
+  border: 1px solid rgba(125, 211, 252, 0.45) !important;
+  color: #e0f2fe !important;
+  padding: 4px 11px !important;
+  border-radius: 99px !important;
+}
+.m124-rec-badge {
+  color: #fde047 !important;
+  text-shadow: 0 0 12px rgba(253, 224, 71, 0.55);
+}
+.m124-bar {
+  height: 10px !important;
+  background: rgba(5, 8, 22, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+.m124-fill {
+  background: linear-gradient(90deg, #22d3ee, #818cf8, #e879f9, #fde047, #22d3ee) !important;
+  background-size: 240% 100% !important;
+  animation: m157Aurora 3.6s linear infinite !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.75) !important;
+}
+
+#m124-games {
+  gap: 11px !important;
+}
+.m124-gcard {
+  border-radius: 22px !important;
+  padding: 15px 14px !important;
+  min-height: 98px !important;
+  background-size: 220% 220% !important;
+  animation: m157Aurora 6s ease infinite !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.34) !important;
+  overflow: hidden !important;
+  transition: transform 0.12s ease, filter 0.12s ease !important;
+}
+.m124-gcard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: m157Sheen 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.m124-gcard .ico {
+  font-size: 30px !important;
+  display: inline-block !important;
+  animation: m157Float 3.2s ease-in-out infinite !important;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45)) !important;
+}
+.m124-gcard .ttl {
+  font-size: 16.5px !important;
+  font-weight: 900 !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.m124-gcard .sub {
+  font-size: 11px !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.m124-gc-crash {
+  background-image: linear-gradient(135deg, #00f5a0, #00b4d8, #059669, #00f5a0) !important;
+  box-shadow: 0 10px 26px rgba(0, 217, 165, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+.m124-gc-tower {
+  background-image: linear-gradient(135deg, #c084fc, #7c3aed, #ec4899, #c084fc) !important;
+  box-shadow: 0 10px 26px rgba(168, 85, 247, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+.m124-gc-tower::before { animation-delay: 1.2s !important; }
+.m124-gc-arena {
+  background-image: linear-gradient(135deg, #ff6b6b, #f43f5e, #fb923c, #ff6b6b) !important;
+  box-shadow: 0 10px 26px rgba(244, 63, 94, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+.m124-gc-arena::before { animation-delay: 2.1s !important; }
+.m124-gc-run {
+  background-image: linear-gradient(135deg, #38bdf8, #2563eb, #6366f1, #38bdf8) !important;
+  box-shadow: 0 10px 26px rgba(56, 189, 248, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+.m124-gc-run::before { animation-delay: 3s !important; }
+
+#m124-pass-slot .btn,
+#m-pass-btn {
+  background: linear-gradient(90deg, #fde047, #f59e0b, #ec4899, #8b5cf6, #fde047) !important;
+  background-size: 300% 100% !important;
+  animation: m157Aurora 4.8s linear infinite !important;
+  border: 1.5px solid rgba(254, 249, 195, 0.85) !important;
+  border-radius: 20px !important;
+  padding: 15px 16px !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65) !important;
+  box-shadow: 0 10px 28px rgba(236, 72, 153, 0.42), 0 0 22px rgba(251, 191, 36, 0.35) !important;
+  overflow: hidden !important;
+}
+
+.m124-wbtn {
+  border-radius: 18px !important;
+  padding: 13px 10px !important;
+  font-size: 13.5px !important;
+  font-weight: 900 !important;
+}
+.m124-wbtn-topup {
+  background: linear-gradient(90deg, #fef08a, #fbbf24, #f97316, #fef08a) !important;
+  background-size: 240% 100% !important;
+  animation: m157Aurora 4.2s linear infinite !important;
+  color: #1c1000 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: 0 8px 24px rgba(251, 191, 36, 0.48) !important;
+}
+.m124-wbtn-wd {
+  background: linear-gradient(135deg, rgba(46, 22, 62, 0.92), rgba(20, 29, 62, 0.95)) !important;
+  border: 1.5px solid rgba(251, 113, 133, 0.55) !important;
+  color: #fecdd3 !important;
+  box-shadow: 0 8px 20px rgba(244, 63, 94, 0.25) !important;
+}
+
+#m124-grid {
+  gap: 9px !important;
+}
+.m124-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px !important;
+  padding: 12px 4px !important;
+  background: linear-gradient(155deg, rgba(30, 48, 96, 0.85), rgba(32, 18, 66, 0.88)) !important;
+  border: 1px solid rgba(147, 197, 253, 0.30) !important;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+.m124-tile:active {
+  transform: scale(0.92) !important;
+  border-color: #fde047 !important;
+  box-shadow: 0 0 18px rgba(253, 224, 71, 0.55) !important;
+}
+.m124-tile .t-ico {
+  font-size: 24px !important;
+  filter: drop-shadow(0 3px 8px rgba(56, 189, 248, 0.45)) !important;
+}
+.m124-tile span:last-child {
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  color: #f8fafc !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p157) return;
+window.__p157 = 1;
+
+if (!document.getElementById("m157-sky")) {
+  var sky = document.createElement("div");
+  sky.id = "m157-sky";
+  sky.innerHTML =
+    '<div class="m157-planet" style="width:26px;height:26px;right:12%;top:11%;background:radial-gradient(circle at 32% 30%,#fde68a,#ea580c 68%,#431407);box-shadow:0 0 18px rgba(251,146,60,0.65)"></div>' +
+    '<div class="m157-planet" style="width:16px;height:16px;left:10%;top:22%;background:radial-gradient(circle at 30% 30%,#6ee7b7,#0d9488 70%,#042f2e);box-shadow:0 0 14px rgba(45,212,191,0.6)"></div>' +
+    '<div class="m157-comet" style="left:82%;top:8%;animation-duration:4.8s;animation-delay:0s"></div>' +
+    '<div class="m157-comet" style="left:96%;top:24%;width:140px;animation-duration:6.1s;animation-delay:1.7s"></div>' +
+    '<div class="m157-comet" style="left:72%;top:42%;width:95px;animation-duration:5.3s;animation-delay:3.1s"></div>' +
+    '<div class="m157-comet" style="left:90%;top:64%;width:125px;animation-duration:6.8s;animation-delay:2.4s"></div>';
+  document.body.insertBefore(sky, document.body.firstChild);
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 157 ===== -->
 </body>
 </html>
