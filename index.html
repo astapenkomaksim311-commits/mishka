@@ -11842,5 +11842,2155 @@ setInterval(syncTitleGlow, 700);
 })();
 </script>
 <!-- ===== /ПАКЕТ 186 ===== -->
+<!-- ===== ПАКЕТ 187 · ВОЗДУШНАЯ КАПСУЛА БАНКА + ТАП ПО .cr-chip СТАВИТ АВТОВЫВОД ===== -->
+<style>
+#cr187-bank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2.5px 10px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #e0f2fe;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(224, 242, 254, 0.28);
+  box-shadow:
+    0 4px 14px rgba(7, 13, 35, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: color 0.4s ease, background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+#crash-screen[data-warm="mid"] #cr187-bank-pill {
+  color: #fef08a;
+  background: rgba(254, 240, 138, 0.12);
+  border-color: rgba(253, 186, 116, 0.44);
+  box-shadow:
+    0 4px 16px rgba(253, 186, 116, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+#crash-screen[data-warm="high"] #cr187-bank-pill {
+  color: #fce7f3;
+  background: linear-gradient(90deg, rgba(254, 240, 138, 0.16), rgba(249, 168, 212, 0.18));
+  border-color: rgba(254, 240, 138, 0.58);
+  box-shadow:
+    0 6px 20px rgba(249, 168, 212, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+#cr-chips .cr-chip {
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+  transition: transform 0.18s ease, box-shadow 0.3s ease, border-color 0.3s ease !important;
+}
+
+@keyframes crChipPick187 {
+  0% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 rgba(186, 230, 253, 0), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.06);
+    box-shadow: 0 0 20px rgba(254, 240, 138, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+#cr-chips .cr-chip.cr187-picked {
+  animation: crChipPick187 0.42s cubic-bezier(0.2, 0.85, 0.3, 1) forwards !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p187) return;
+window.__p187 = 1;
+
+function paintRoundBank() {
+  var head = document.querySelector("#cr-bets .cb-head");
+  if (!head) return;
+  var pill = document.getElementById("cr187-bank-pill");
+  if (!pill) {
+    pill = document.createElement("span");
+    pill.id = "cr187-bank-pill";
+    var rightSpan = head.querySelector("span:last-child");
+    if (rightSpan) head.insertBefore(pill, rightSpan);
+    else head.appendChild(pill);
+  }
+  var rows = (typeof crRows !== "undefined" && Array.isArray(crRows)) ? crRows : [];
+  var sum = 0;
+  for (var i = 0; i < rows.length; i++) {
+    sum += Math.max(0, Number(rows[i].amt) || 0);
+  }
+  pill.textContent = rows.length
+    ? ("☁️ " + rows.length + " · " + sum + " ⭐")
+    : "☁️ Тихо · 0 ⭐";
+}
+
+document.addEventListener("click", function(e) {
+  var chip = e.target && e.target.closest ? e.target.closest("#cr-chips .cr-chip") : null;
+  if (!chip) return;
+  var raw = parseFloat((chip.textContent || "").replace(",", ".").replace(/[^0-9.]/g, ""));
+  if (!raw || isNaN(raw)) return;
+  var clamped = Math.round(Math.max(1.10, Math.min(24.99, raw)) * 100) / 100;
+  if (typeof crAutoOn !== "undefined") crAutoOn = true;
+  if (typeof crAutoX !== "undefined") crAutoX = clamped;
+  var chk = document.getElementById("bet-auto-check");
+  if (chk) {
+    chk.className = "on";
+    chk.innerText = "✓";
+  }
+  var ax = document.getElementById("auto-x");
+  if (ax) ax.innerText = "x " + clamped.toFixed(2);
+  chip.classList.remove("cr187-picked");
+  void chip.offsetWidth;
+  chip.classList.add("cr187-picked");
+  if (typeof toast === "function") toast("🎯 Цель автовывода: ×" + clamped.toFixed(2));
+  if (typeof sfx === "function") sfx("click");
+  if (typeof haptic === "function") haptic("light");
+}, {passive: true});
+
+var origFeed187 = window.renderFeedLive;
+if (typeof origFeed187 === "function") {
+  window.renderFeedLive = function() {
+    var out = origFeed187.apply(this, arguments);
+    paintRoundBank();
+    return out;
+  };
+}
+
+paintRoundBank();
+})();
+</script>
+<!-- ===== /ПАКЕТ 187 ===== -->
+<!-- ===== ПАКЕТ 188 · ВОЗДУШНАЯ ПОЛОСКА СЕССИИ (ПРОФИТ, СЕРИЯ, ВИНРЕЙТ, СБРОС) ===== -->
+<style>
+#cr188-session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #e0f2fe;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(224, 242, 254, 0.2);
+  box-shadow:
+    0 6px 18px rgba(7, 13, 35, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: border-color 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
+}
+
+#cr188-session.hot-streak {
+  background: linear-gradient(90deg, rgba(187, 247, 208, 0.11), rgba(254, 240, 138, 0.13));
+  border-color: rgba(254, 240, 138, 0.42);
+  box-shadow:
+    0 6px 20px rgba(254, 240, 138, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+#crash-screen[data-warm="high"] #cr188-session {
+  border-color: rgba(249, 168, 212, 0.46);
+  box-shadow:
+    0 8px 22px rgba(249, 168, 212, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+#cr188-stats {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#cr188-pnl {
+  font-weight: 800;
+}
+
+#cr188-pnl.pos {
+  color: #bbf7d0;
+}
+
+#cr188-pnl.neg {
+  color: #fbcfe8;
+}
+
+#cr188-streak {
+  display: none;
+  align-items: center;
+  padding: 1.5px 7px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #fef08a;
+  background: rgba(254, 240, 138, 0.14);
+  border: 1px solid rgba(254, 240, 138, 0.38);
+}
+
+#cr188-streak.show {
+  display: inline-flex;
+}
+
+#cr188-wr {
+  color: rgba(219, 234, 254, 0.76);
+  font-weight: 700;
+}
+
+#cr188-reset {
+  width: 24px;
+  height: 24px;
+  border-radius: 99px;
+  border: 1px solid rgba(224, 242, 254, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: #dbeafe;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.14s ease, background 0.25s ease;
+}
+
+#cr188-reset:active {
+  transform: scale(0.9);
+  background: rgba(254, 240, 138, 0.22);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p188) return;
+window.__p188 = 1;
+
+var STORE_KEY = "crSession188";
+var sess = {pnl: 0, wins: 0, losses: 0, streak: 0, rounds: {}};
+
+try {
+  var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+  if (saved && typeof saved === "object") {
+    sess.pnl = Number(saved.pnl) || 0;
+    sess.wins = Math.max(0, Number(saved.wins) || 0);
+    sess.losses = Math.max(0, Number(saved.losses) || 0);
+    sess.streak = Math.max(0, Number(saved.streak) || 0);
+    sess.rounds = (saved.rounds && typeof saved.rounds === "object") ? saved.rounds : {};
+  }
+} catch (e) {}
+
+function saveSess() {
+  var keys = Object.keys(sess.rounds);
+  if (keys.length > 60) {
+    keys.slice(0, keys.length - 60).forEach(function(k) { delete sess.rounds[k]; });
+  }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(sess)); } catch (e) {}
+}
+
+function mountAndPaint() {
+  var act = document.getElementById("cr-action");
+  if (!act || !act.parentNode) return;
+  var bar = document.getElementById("cr188-session");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "cr188-session";
+    bar.innerHTML =
+      '<div id="cr188-stats">' +
+        '<span id="cr188-pnl">Сессия: 0 ⭐</span>' +
+        '<span id="cr188-streak"></span>' +
+        '<span id="cr188-wr">0W / 0L</span>' +
+      '</div>' +
+      '<button type="button" id="cr188-reset" title="Сбросить сессию">↺</button>';
+    act.parentNode.insertBefore(bar, act);
+    var rst = document.getElementById("cr188-reset");
+    if (rst) {
+      rst.addEventListener("click", function() {
+        sess = {pnl: 0, wins: 0, losses: 0, streak: 0, rounds: {}};
+        saveSess();
+        mountAndPaint();
+        if (typeof toast === "function") toast("☁️ Сессия Краша обновлена");
+        if (typeof sfx === "function") sfx("click");
+      });
+    }
+  }
+
+  bar.classList.toggle("hot-streak", sess.streak >= 2);
+
+  var pnlEl = document.getElementById("cr188-pnl");
+  if (pnlEl) {
+    var sign = sess.pnl > 0 ? "+" : "";
+    pnlEl.textContent = "Сессия: " + sign + Math.round(sess.pnl) + " ⭐";
+    pnlEl.className = sess.pnl > 0 ? "pos" : (sess.pnl < 0 ? "neg" : "");
+  }
+
+  var stEl = document.getElementById("cr188-streak");
+  if (stEl) {
+    stEl.textContent = "🔥 " + sess.streak;
+    stEl.classList.toggle("show", sess.streak >= 2);
+  }
+
+  var wrEl = document.getElementById("cr188-wr");
+  if (wrEl) {
+    var total = sess.wins + sess.losses;
+    var wr = total > 0 ? Math.round((sess.wins / total) * 100) + "%" : "—";
+    wrEl.textContent = sess.wins + "W / " + sess.losses + "L · " + wr;
+  }
+}
+
+function recordOutcome(roundIdx, isWin, delta) {
+  var key = String(roundIdx);
+  if (roundIdx == null || roundIdx < 0 || sess.rounds[key]) return;
+  sess.rounds[key] = isWin ? "W" : "L";
+  if (isWin) {
+    sess.wins += 1;
+    sess.streak += 1;
+  } else {
+    sess.losses += 1;
+    sess.streak = 0;
+  }
+  sess.pnl += Number(delta) || 0;
+  saveSess();
+  mountAndPaint();
+}
+
+var origPost188 = window.apiPost;
+if (typeof origPost188 === "function") {
+  window.apiPost = async function(ep) {
+    var res = await origPost188.apply(this, arguments);
+    var path = String(ep || "");
+    if (res && res.ok) {
+      if (path.indexOf("/api/crash/cashout") === 0) {
+        var rIdx = (typeof crSeenIdx !== "undefined") ? Number(crSeenIdx) : -1;
+        var bet = (typeof crBet !== "undefined") ? Math.max(0, Number(crBet) || 0) : 0;
+        var win = Math.max(0, Number(res.win) || 0);
+        recordOutcome(rIdx, true, win - bet);
+      } else if (path.indexOf("/api/crash/state") === 0 && res.me && res.me.cash) {
+        var stIdx = Number(res.idx);
+        var stBet = Math.max(0, Number(res.me.amt) || 0);
+        var stMult = Math.max(1.01, Number(res.me.mult) || 1.01);
+        recordOutcome(stIdx, true, Math.floor(stBet * stMult) - stBet);
+      }
+    }
+    return res;
+  };
+}
+
+var origBoom188 = window.triggerBoom;
+if (typeof origBoom188 === "function") {
+  window.triggerBoom = function(x, roundIdx) {
+    var hadUnwonBet = (typeof crPlaced !== "undefined" && crPlaced && typeof crCashed !== "undefined" && !crCashed);
+    var bet = (typeof crBet !== "undefined") ? Math.max(0, Number(crBet) || 0) : 0;
+    var rId = roundIdx != null ? Number(roundIdx) : Number(typeof crBoomedIdx !== "undefined" ? crBoomedIdx : -1);
+    var out = origBoom188.apply(this, arguments);
+    if (hadUnwonBet && bet > 0) {
+      recordOutcome(rId, false, -bet);
+    }
+    return out;
+  };
+}
+
+mountAndPaint();
+setInterval(mountAndPaint, 900);
+})();
+</script>
+<!-- ===== /ПАКЕТ 188 ===== -->
+<!-- ===== ПАКЕТ 189 · ВОЗДУШНЫЙ РАДАР СЕРИЙ ПО ПОСЛЕДНИМ 20 РАУНДАМ ===== -->
+<style>
+#cr189-radar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 2px 2px 0;
+}
+
+.cr189-pill {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(224, 242, 254, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #dbeafe;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 4px 12px rgba(7, 13, 35, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: border-color 0.35s ease, background 0.35s ease, color 0.35s ease, transform 0.14s ease;
+}
+
+button.cr189-pill {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button.cr189-pill:active {
+  transform: scale(0.94);
+}
+
+.cr189-pill.warm {
+  color: #fef08a;
+  background: rgba(254, 240, 138, 0.11);
+  border-color: rgba(253, 186, 116, 0.42);
+}
+
+.cr189-pill.rose {
+  color: #fce7f3;
+  background: linear-gradient(90deg, rgba(254, 240, 138, 0.13), rgba(249, 168, 212, 0.16));
+  border-color: rgba(249, 168, 212, 0.5);
+}
+
+#crash-screen[data-warm="high"] #cr189-radar .cr189-pill {
+  border-color: rgba(254, 240, 138, 0.44);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p189) return;
+window.__p189 = 1;
+
+function setAutoTarget(val) {
+  var clamped = Math.round(Math.max(1.10, Math.min(24.99, val)) * 100) / 100;
+  if (typeof crAutoOn !== "undefined") crAutoOn = true;
+  if (typeof crAutoX !== "undefined") crAutoX = clamped;
+  var chk = document.getElementById("bet-auto-check");
+  if (chk) {
+    chk.className = "on";
+    chk.innerText = "✓";
+  }
+  var ax = document.getElementById("auto-x");
+  if (ax) ax.innerText = "x " + clamped.toFixed(2);
+  if (typeof toast === "function") toast("🎯 Автовывод выставлен на ×" + clamped.toFixed(2));
+  if (typeof sfx === "function") sfx("click");
+  if (typeof haptic === "function") haptic("light");
+}
+
+function ensureRadar() {
+  var chips = document.getElementById("cr-chips");
+  if (!chips || !chips.parentNode) return null;
+  var bar = document.getElementById("cr189-radar");
+  if (bar) return bar;
+  bar = document.createElement("div");
+  bar.id = "cr189-radar";
+  bar.innerHTML =
+    '<button type="button" class="cr189-pill" id="cr189-d2">без ×2: —</button>' +
+    '<button type="button" class="cr189-pill" id="cr189-d10">без ×10: —</button>' +
+    '<span class="cr189-pill" id="cr189-avg">ср. —</span>';
+  chips.insertAdjacentElement("afterend", bar);
+  var b2 = document.getElementById("cr189-d2");
+  var b10 = document.getElementById("cr189-d10");
+  if (b2) b2.addEventListener("click", function() { setAutoTarget(2.00); });
+  if (b10) b10.addEventListener("click", function() { setAutoTarget(10.00); });
+  return bar;
+}
+
+function countGap(arr, threshold) {
+  var gap = 0;
+  for (var i = 0; i < arr.length; i++) {
+    if (arr[i] >= threshold) return gap;
+    gap++;
+  }
+  return gap;
+}
+
+function paintRadar(hist) {
+  var bar = ensureRadar();
+  if (!bar) return;
+  var vals = Array.isArray(hist)
+    ? hist.map(function(v) { return Math.max(1.01, Number(v) || 1.01); })
+    : [];
+  var d2El = document.getElementById("cr189-d2");
+  var d10El = document.getElementById("cr189-d10");
+  var avgEl = document.getElementById("cr189-avg");
+  if (!vals.length) return;
+
+  var g2 = countGap(vals, 2.0);
+  var g10 = countGap(vals, 10.0);
+  var sum = 0;
+  for (var i = 0; i < vals.length; i++) sum += vals[i];
+  var avg = sum / vals.length;
+
+  if (d2El) {
+    d2El.textContent = "без ×2: " + g2 + (g2 >= vals.length ? "+" : "");
+    d2El.className = "cr189-pill" + (g2 >= 5 ? " rose" : (g2 >= 3 ? " warm" : ""));
+  }
+  if (d10El) {
+    d10El.textContent = "без ×10: " + g10 + (g10 >= vals.length ? "+" : "");
+    d10El.className = "cr189-pill" + (g10 >= 15 ? " rose" : (g10 >= 8 ? " warm" : ""));
+  }
+  if (avgEl) {
+    avgEl.textContent = "ср. ×" + avg.toFixed(2).replace(".", ",");
+    avgEl.className = "cr189-pill" + (avg >= 3.0 ? " warm" : "");
+  }
+}
+
+var origChips189 = window.renderChips;
+if (typeof origChips189 === "function") {
+  window.renderChips = function(arr) {
+    var out = origChips189.apply(this, arguments);
+    paintRadar(arr);
+    return out;
+  };
+}
+
+ensureRadar();
+})();
+</script>
+<!-- ===== /ПАКЕТ 189 ===== -->
+<!-- ===== ПАКЕТ 190 · ВОЗДУШНЫЙ МАЯК-СИГНАЛ НА ×2 / ×5 / ×10 ===== -->
+<style>
+#cr190-beacon {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 7;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 99px;
+  border: 1px solid rgba(224, 242, 254, 0.28);
+  background: rgba(13, 22, 51, 0.56);
+  color: #dbeafe;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow:
+    0 4px 14px rgba(7, 13, 35, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.14s ease, border-color 0.3s ease, background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+#cr190-beacon:active {
+  transform: scale(0.93);
+}
+
+#cr190-beacon.armed {
+  color: #fef08a;
+  background: rgba(254, 240, 138, 0.14);
+  border-color: rgba(254, 240, 138, 0.46);
+}
+
+#cr190-beacon.hit {
+  color: #0b1633;
+  background: linear-gradient(125deg, #bbf7d0 0%, #fef08a 58%, #fbcfe8 100%);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 20px rgba(254, 240, 138, 0.48);
+}
+
+@keyframes crBeaconWave190 {
+  0% {
+    box-shadow:
+      0 18px 42px rgba(7, 13, 35, 0.48),
+      inset 0 0 0 0 rgba(254, 240, 138, 0.58);
+  }
+  55% {
+    box-shadow:
+      0 18px 42px rgba(7, 13, 35, 0.48),
+      0 0 28px rgba(186, 230, 253, 0.38),
+      inset 0 0 28px 2px rgba(254, 240, 138, 0.32);
+  }
+  100% {
+    box-shadow:
+      0 18px 42px rgba(7, 13, 35, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+}
+
+#cr-cvwrap.cr190-wave {
+  animation: crBeaconWave190 1.05s ease-out forwards !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p190) return;
+window.__p190 = 1;
+
+var STORE_KEY = "crBeacon190";
+var MODES =;
+var targetX = 2;
+var firedRound = -999;
+
+try {
+  var saved = parseInt(localStorage.getItem(STORE_KEY) || "2", 10);
+  if (MODES.indexOf(saved) >= 0) targetX = saved;
+} catch (e) {}
+
+function saveTarget() {
+  try { localStorage.setItem(STORE_KEY, String(targetX)); } catch (e) {}
+}
+
+function paintButton(isHit) {
+  var wrap = document.getElementById("cr-cvwrap");
+  if (!wrap) return null;
+  var btn = document.getElementById("cr190-beacon");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "cr190-beacon";
+    btn.title = "Сигнал на пороге икса";
+    btn.addEventListener("click", function(e) {
+      e.stopPropagation();
+      var pos = MODES.indexOf(targetX);
+      targetX = MODES[(pos + 1) % MODES.length];
+      firedRound = -999;
+      saveTarget();
+      paintButton(false);
+      if (typeof toast === "function") {
+        toast(targetX > 0 ? ("🔔 Маяк Краша: ×" + targetX) : "🔕 Маяк Краша выключен");
+      }
+      if (typeof sfx === "function") sfx("click");
+      if (typeof haptic === "function") haptic("light");
+    });
+    wrap.appendChild(btn);
+  }
+  btn.textContent = targetX > 0
+    ? ((isHit ? "✨ ×" : "🔔 ×") + targetX)
+    : "🔕 Маяк";
+  btn.className = targetX > 0 ? (isHit ? "hit" : "armed") : "";
+  return btn;
+}
+
+var origTick190 = window.crashTick;
+if (typeof origTick190 === "function") {
+  window.crashTick = function() {
+    var out = origTick190.apply(this, arguments);
+    var rIdx = (typeof crSeenIdx !== "undefined") ? Number(crSeenIdx) : -1;
+    var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && (!crBoomAnim || crBoomAnim <= 0));
+    var mVal = flying ? (Number(crMult) || 1.01) : 1.01;
+    var alreadyHit = (targetX > 0 && firedRound === rIdx && flying);
+
+    paintButton(alreadyHit);
+
+    if (targetX > 0 && flying && mVal >= targetX && firedRound !== rIdx) {
+      firedRound = rIdx;
+      paintButton(true);
+      var wrap = document.getElementById("cr-cvwrap");
+      if (wrap) {
+        wrap.classList.remove("cr190-wave");
+        void wrap.offsetWidth;
+        wrap.classList.add("cr190-wave");
+        setTimeout(function() {
+          wrap.classList.remove("cr190-wave");
+        }, 1100);
+      }
+      if (typeof sfx === "function") sfx("tick");
+      if (typeof haptic === "function") haptic("light");
+      if (typeof toast === "function") toast("🔔 Ракета прошла маяк ×" + targetX + ".00");
+    }
+    return out;
+  };
+}
+
+paintButton(false);
+})();
+</script>
+<!-- ===== /ПАКЕТ 190 ===== -->
+<!-- ===== ПАКЕТ 191 · ПРОБНЫЙ ПОЛЁТ НА ОБЛАЧНЫЕ ЗВЁЗДЫ (ДЕМО БЕЗ ТРАТЫ БАЛАНСА) ===== -->
+<style>
+#cr191-demo {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 7;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 99px;
+  border: 1px solid rgba(224, 242, 254, 0.28);
+  background: rgba(13, 22, 51, 0.56);
+  color: #e0f2fe;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow:
+    0 4px 14px rgba(7, 13, 35, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.14s ease, border-color 0.3s ease, background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+#cr191-demo:active {
+  transform: scale(0.93);
+}
+
+#cr191-demo.armed {
+  color: #fef08a;
+  background: rgba(254, 240, 138, 0.14);
+  border-color: rgba(254, 240, 138, 0.46);
+}
+
+#cr191-demo.fly {
+  color: #0b1633;
+  background: linear-gradient(125deg, #bbf7d0 0%, #7dd3fc 58%, #fef08a 100%);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 18px rgba(167, 243, 208, 0.42);
+}
+
+#cr191-demo.won {
+  color: #bbf7d0;
+  background: rgba(167, 243, 208, 0.16);
+  border-color: rgba(167, 243, 208, 0.52);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p191) return;
+window.__p191 = 1;
+
+var STORE_KEY = "crCloudDemo191";
+var STAKE = 25;
+var START_BAL = 200;
+var cloudBal = START_BAL;
+var demoRound = -999;
+var demoPlaced = false;
+var demoCashed = false;
+var demoTarget = 2.0;
+
+try {
+  var saved = parseInt(localStorage.getItem(STORE_KEY) || String(START_BAL), 10);
+  if (!isNaN(saved) && saved >= 0) cloudBal = saved;
+} catch (e) {}
+
+function saveCloud() {
+  try { localStorage.setItem(STORE_KEY, String(cloudBal)); } catch (e) {}
+}
+
+function readGoal() {
+  if (typeof crAutoOn !== "undefined" && crAutoOn && typeof crAutoX !== "undefined" && Number(crAutoX) >= 1.1) {
+    return Math.round(Math.min(24.99, Number(crAutoX)) * 100) / 100;
+  }
+  return 2.0;
+}
+
+function cashCloud(mult) {
+  if (!demoPlaced || demoCashed) return;
+  demoCashed = true;
+  var win = Math.floor(STAKE * mult);
+  cloudBal += win;
+  saveCloud();
+  if (typeof sfx === "function") sfx("tick");
+  if (typeof haptic === "function") haptic("light");
+  if (typeof toast === "function") toast("☁️ Демо-занос ×" + mult.toFixed(2) + " → +" + win + " ☁️");
+}
+
+function paintDemoBtn(flying, mVal) {
+  var wrap = document.getElementById("cr-cvwrap");
+  if (!wrap) return;
+  var btn = document.getElementById("cr191-demo");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "cr191-demo";
+    btn.title = "Пробная ставка на облачные звёзды";
+    btn.addEventListener("click", function(e) {
+      e.stopPropagation();
+      var rIdx = (typeof crSeenIdx !== "undefined") ? Number(crSeenIdx) : -1;
+      var isBet = (typeof crPhase !== "undefined" && crPhase === "bet");
+      var isFly = (typeof crPhase !== "undefined" && crPhase === "fly" && (!crBoomAnim || crBoomAnim <= 0));
+      var curM = isFly ? (Number(crMult) || 1.01) : 1.01;
+
+      if (isFly && demoPlaced && !demoCashed) {
+        cashCloud(curM);
+        paintDemoBtn(true, curM);
+        return;
+      }
+
+      if (!isBet) {
+        if (typeof toast === "function") toast("☁️ Облачные звёзды: " + cloudBal + " ☁️ · ставь перед взлётом");
+        return;
+      }
+
+      if (demoPlaced) {
+        demoPlaced = false;
+        cloudBal += STAKE;
+        saveCloud();
+        if (typeof toast === "function") toast("☁️ Пробная ставка отменена · " + cloudBal + " ☁️");
+      } else {
+        if (cloudBal < STAKE) cloudBal = START_BAL;
+        cloudBal -= STAKE;
+        demoRound = rIdx;
+        demoPlaced = true;
+        demoCashed = false;
+        demoTarget = readGoal();
+        saveCloud();
+        if (typeof toast === "function") toast("☁️ Демо " + STAKE + " ☁️ · цель ×" + demoTarget.toFixed(2));
+      }
+      if (typeof sfx === "function") sfx("click");
+      if (typeof haptic === "function") haptic("light");
+      paintDemoBtn(false, 1.01);
+    });
+    wrap.appendChild(btn);
+  }
+
+  if (demoPlaced && demoCashed) {
+    btn.className = "won";
+    btn.textContent = "✓ " + cloudBal + " ☁️";
+  } else if (flying && demoPlaced) {
+    btn.className = "fly";
+    btn.textContent = "☁️ +" + Math.floor(STAKE * mVal);
+  } else if (demoPlaced) {
+    btn.className = "armed";
+    btn.textContent = "☁️ ×" + demoTarget.toFixed(1);
+  } else {
+    btn.className = "";
+    btn.textContent = "☁️ " + cloudBal;
+  }
+}
+
+var origTick191 = window.crashTick;
+if (typeof origTick191 === "function") {
+  window.crashTick = function() {
+    var out = origTick191.apply(this, arguments);
+    var rIdx = (typeof crSeenIdx !== "undefined") ? Number(crSeenIdx) : -1;
+    var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && (!crBoomAnim || crBoomAnim <= 0));
+    var mVal = flying ? (Number(crMult) || 1.01) : 1.01;
+
+    if (demoRound !== -999 && rIdx !== demoRound) {
+      demoRound = -999;
+      demoPlaced = false;
+      demoCashed = false;
+    }
+
+    if (flying && demoPlaced && !demoCashed && mVal >= demoTarget) {
+      cashCloud(demoTarget);
+    }
+
+    paintDemoBtn(flying, mVal);
+    return out;
+  };
+}
+
+paintDemoBtn(false, 1.01);
+})();
+</script>
+<!-- ===== /ПАКЕТ 191 ===== -->
+<!-- ===== ПАКЕТ 192 · ВОЗДУШНАЯ ШКАЛА НАСТРОЕНИЯ РАУНДА ПО ДОЛЕ ЗАБРАВШИХ ===== -->
+<style>
+#cr192-moodbar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(224, 242, 254, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: border-color 0.4s ease, background 0.4s ease;
+}
+
+#crash-screen[data-warm="mid"] #cr192-moodbar {
+  border-color: rgba(253, 186, 116, 0.34);
+  background: rgba(254, 240, 138, 0.06);
+}
+
+#crash-screen[data-warm="high"] #cr192-moodbar {
+  border-color: rgba(249, 168, 212, 0.46);
+  background: linear-gradient(90deg, rgba(254, 240, 138, 0.08), rgba(249, 168, 212, 0.09));
+}
+
+#cr192-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgba(219, 234, 254, 0.84);
+}
+
+#cr192-pct {
+  color: #bbf7d0;
+  font-weight: 800;
+}
+
+#cr192-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+#cr192-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #93c5fd 0%, #86efac 52%, #fef08a 82%, #fbcfe8 100%);
+  box-shadow: 0 0 10px rgba(167, 243, 208, 0.36);
+  transition: width 0.32s ease;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p192) return;
+window.__p192 = 1;
+
+function ensureMoodBar() {
+  var bets = document.getElementById("cr-bets");
+  if (!bets || !bets.parentNode) return null;
+  var bar = document.getElementById("cr192-moodbar");
+  if (bar) return bar;
+  bar = document.createElement("div");
+  bar.id = "cr192-moodbar";
+  bar.innerHTML =
+    '<div id="cr192-head">' +
+      '<span id="cr192-label">☁️ Настроение раунда: ждём взлёт</span>' +
+      '<span id="cr192-pct">0%</span>' +
+    '</div>' +
+    '<div id="cr192-track"><div id="cr192-fill"></div></div>';
+  bets.parentNode.insertBefore(bar, bets);
+  return bar;
+}
+
+function paintMoodBar() {
+  var bar = ensureMoodBar();
+  if (!bar) return;
+  var rows = (typeof crRows !== "undefined" && Array.isArray(crRows)) ? crRows : [];
+  var total = rows.length;
+  var cashed = 0;
+  for (var i = 0; i < total; i++) {
+    if (rows[i] && rows[i].cash) cashed++;
+  }
+  var pct = total > 0 ? Math.round((cashed / total) * 100) : 0;
+  var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && (!crBoomAnim || crBoomAnim <= 0));
+  var ended = (typeof crBoomAnim !== "undefined" && crBoomAnim > 0);
+
+  var lbl = document.getElementById("cr192-label");
+  var pctEl = document.getElementById("cr192-pct");
+  var fill = document.getElementById("cr192-fill");
+
+  if (lbl) {
+    if (!total) {
+      lbl.textContent = "☁️ Настроение раунда: тихое небо";
+    } else if (!flying && !ended) {
+      lbl.textContent = "☁️ На старте: " + total + " игр.";
+    } else if (ended) {
+      lbl.textContent = "✨ Итог раунда: забрали " + cashed + " из " + total;
+    } else if (pct >= 70) {
+      lbl.textContent = "🌤 Почти все зафиксировали: " + cashed + " из " + total;
+    } else {
+      lbl.textContent = "🚀 В полёте: забрали " + cashed + " из " + total;
+    }
+  }
+  if (pctEl) pctEl.textContent = pct + "%";
+  if (fill) fill.style.width = pct + "%";
+}
+
+var origFeed192 = window.renderFeedLive;
+if (typeof origFeed192 === "function") {
+  window.renderFeedLive = function() {
+    var out = origFeed192.apply(this, arguments);
+    paintMoodBar();
+    return out;
+  };
+}
+
+paintMoodBar();
+})();
+</script>
+<!-- ===== /ПАКЕТ 192 ===== -->
+<!-- ===== ПАКЕТ 193 · ВОЗДУШНАЯ КАПСУЛА ЛУЧШЕГО ЗАНОСА ЧАСА ===== -->
+<style>
+#cr193-hourbest {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 6;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(224, 242, 254, 0.24);
+  background: rgba(13, 22, 51, 0.54);
+  color: #dbeafe;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow:
+    0 4px 14px rgba(7, 13, 35, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.14s ease, border-color 0.35s ease, background 0.35s ease, color 0.35s ease;
+}
+
+#cr193-hourbest:active {
+  transform: scale(0.93);
+}
+
+#cr193-hourbest.high {
+  color: #fef08a;
+  background: rgba(254, 240, 138, 0.13);
+  border-color: rgba(253, 186, 116, 0.44);
+}
+
+#crash-screen[data-warm="high"] #cr193-hourbest {
+  color: #fce7f3;
+  border-color: rgba(249, 168, 212, 0.52);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p193) return;
+window.__p193 = 1;
+
+var STORE_KEY = "crHourBest193";
+var HOUR_MS = 3600000;
+var rec = {mult: 0, ts: 0};
+
+try {
+  var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+  if (saved && Number(saved.mult) > 0 && Date.now() - Number(saved.ts || 0) < HOUR_MS) {
+    rec = {mult: Number(saved.mult), ts: Number(saved.ts)};
+  }
+} catch (e) {}
+
+function saveRec() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(rec)); } catch (e) {}
+}
+
+function pruneAndUpdate(hist) {
+  var now = Date.now();
+  if (rec.ts && now - rec.ts >= HOUR_MS) {
+    rec = {mult: 0, ts: 0};
+  }
+  if (Array.isArray(hist) && hist.length) {
+    var topNow = 0;
+    for (var i = 0; i < hist.length; i++) {
+      var v = Number(hist[i]) || 0;
+      if (v > topNow) topNow = v;
+    }
+    if (topNow > rec.mult) {
+      rec = {mult: topNow, ts: now};
+      saveRec();
+    }
+  }
+}
+
+function paintHourBest() {
+  var wrap = document.getElementById("cr-cvwrap");
+  if (!wrap) return;
+  var btn = document.getElementById("cr193-hourbest");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "cr193-hourbest";
+    btn.title = "Пик за час — нажми, чтобы подставить в автовывод";
+    btn.addEventListener("click", function(e) {
+      e.stopPropagation();
+      if (!rec.mult || rec.mult < 1.1) {
+        if (typeof toast === "function") toast("🌤 Пик часа появится после ближайших раундов");
+        return;
+      }
+      var goal = Math.round(Math.max(1.10, Math.min(24.99, rec.mult)) * 100) / 100;
+      if (typeof crAutoOn !== "undefined") crAutoOn = true;
+      if (typeof crAutoX !== "undefined") crAutoX = goal;
+      var chk = document.getElementById("bet-auto-check");
+      if (chk) {
+        chk.className = "on";
+        chk.innerText = "✓";
+      }
+      var ax = document.getElementById("auto-x");
+      if (ax) ax.innerText = "x " + goal.toFixed(2);
+      if (typeof toast === "function") toast("🌤 Автовывод по пику часа: ×" + goal.toFixed(2));
+      if (typeof sfx === "function") sfx("click");
+      if (typeof haptic === "function") haptic("light");
+    });
+    wrap.appendChild(btn);
+  }
+
+  if (rec.mult >= 1.01) {
+    btn.textContent = "🌤 Пик часа: ×" + rec.mult.toFixed(2).replace(".", ",");
+    btn.classList.toggle("high", rec.mult >= 10);
+  } else {
+    btn.textContent = "🌤 Пик часа: —";
+    btn.classList.remove("high");
+  }
+}
+
+var origChips193 = window.renderChips;
+if (typeof origChips193 === "function") {
+  window.renderChips = function(arr) {
+    var out = origChips193.apply(this, arguments);
+    pruneAndUpdate(arr);
+    paintHourBest();
+    return out;
+  };
+}
+
+paintHourBest();
+})();
+</script>
+<!-- ===== /ПАКЕТ 193 ===== -->
+<!-- ===== ПАКЕТ 194 · ВОЗДУШНЫЙ СЧЁТЧИК СЕРИИ ×2+ В ОКНЕ ГРАФИКА ===== -->
+<style>
+#cr194-x2run {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 6;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(224, 242, 254, 0.24);
+  background: rgba(13, 22, 51, 0.54);
+  color: #dbeafe;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  box-shadow:
+    0 4px 14px rgba(7, 13, 35, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: border-color 0.35s ease, background 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
+}
+
+#cr194-x2run.mint {
+  color: #bbf7d0;
+  background: rgba(167, 243, 208, 0.14);
+  border-color: rgba(167, 243, 208, 0.44);
+  box-shadow:
+    0 4px 16px rgba(167, 243, 208, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+#cr194-x2run.bloom {
+  color: #fef08a;
+  background: linear-gradient(90deg, rgba(187, 247, 208, 0.15), rgba(254, 240, 138, 0.16), rgba(249, 168, 212, 0.18));
+  border-color: rgba(254, 240, 138, 0.56);
+  box-shadow:
+    0 6px 20px rgba(249, 168, 212, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p194) return;
+window.__p194 = 1;
+
+function countX2Streak(hist) {
+  if (!Array.isArray(hist)) return 0;
+  var run = 0;
+  for (var i = 0; i < hist.length; i++) {
+    if ((Number(hist[i]) || 0) >= 2.0) run++;
+    else break;
+  }
+  return run;
+}
+
+function paintX2Run(hist) {
+  var wrap = document.getElementById("cr-cvwrap");
+  if (!wrap) return;
+  var pill = document.getElementById("cr194-x2run");
+  if (!pill) {
+    pill = document.createElement("div");
+    pill.id = "cr194-x2run";
+    wrap.appendChild(pill);
+  }
+  var run = countX2Streak(hist);
+  if (run >= 2) {
+    pill.textContent = "✨ Серия ×2+: " + run;
+    pill.className = run >= 4 ? "bloom" : "mint";
+  } else if (run === 1) {
+    pill.textContent = "☁️ Волна ×2+: 1";
+    pill.className = "mint";
+  } else {
+    pill.textContent = "☁️ Волна ×2+: 0";
+    pill.className = "";
+  }
+}
+
+var origChips194 = window.renderChips;
+if (typeof origChips194 === "function") {
+  window.renderChips = function(arr) {
+    var out = origChips194.apply(this, arguments);
+    paintX2Run(arr);
+    return out;
+  };
+}
+
+paintX2Run([]);
+})();
+</script>
+<!-- ===== /ПАКЕТ 194 ===== -->
+<!-- ===== ПАКЕТ 195 · МИНИ-ЛЕНТА ПОСЛЕДНИХ 5 ЛИЧНЫХ ЗАНОСОВ В #bet-card ===== -->
+<style>
+#cr195-mywins {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -2px 0 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 1px;
+}
+
+#cr195-mywins::-webkit-scrollbar {
+  display: none;
+}
+
+#cr195-mywins.empty {
+  display: none;
+}
+
+.cr195-win-pill {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(187, 247, 208, 0.36);
+  background: rgba(167, 243, 208, 0.11);
+  color: #dcfce7;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow:
+    0 3px 10px rgba(7, 13, 35, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.14s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.cr195-win-pill:active {
+  transform: scale(0.93);
+  border-color: rgba(254, 240, 138, 0.65);
+  background: rgba(254, 240, 138, 0.18);
+}
+
+.cr195-win-pill.high {
+  color: #fef08a;
+  border-color: rgba(254, 240, 138, 0.48);
+  background: linear-gradient(90deg, rgba(187, 247, 208, 0.13), rgba(254, 240, 138, 0.15));
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p195) return;
+window.__p195 = 1;
+
+var STORE_KEY = "crMyWins195";
+var wins = [];
+var savedRounds = {};
+
+try {
+  var raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+  if (raw && Array.isArray(raw.list)) {
+    wins = raw.list.slice(0, 5);
+    savedRounds = (raw.rounds && typeof raw.rounds === "object") ? raw.rounds : {};
+  }
+} catch (e) {}
+
+function persist() {
+  var keys = Object.keys(savedRounds);
+  if (keys.length > 40) {
+    keys.slice(0, keys.length - 40).forEach(function(k) { delete savedRounds[k]; });
+  }
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({list: wins.slice(0, 5), rounds: savedRounds}));
+  } catch (e) {}
+}
+
+function pushWin(roundIdx, mult, winAmt) {
+  var key = String(roundIdx);
+  var m = Math.round(Math.max(1.01, Number(mult) || 1.01) * 100) / 100;
+  var amt = Math.max(0, Math.round(Number(winAmt) || 0));
+  if (roundIdx == null || roundIdx < 0 || savedRounds[key] || amt <= 0) return;
+  savedRounds[key] = 1;
+  wins.unshift({m: m, w: amt});
+  if (wins.length > 5) wins.length = 5;
+  persist();
+  renderMyWins();
+}
+
+function renderMyWins() {
+  var submitBtn = document.getElementById("bet-submit");
+  if (!submitBtn || !submitBtn.parentNode) return;
+  var box = document.getElementById("cr195-mywins");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "cr195-mywins";
+    submitBtn.parentNode.insertBefore(box, submitBtn);
+  }
+  if (!wins.length) {
+    box.className = "empty";
+    box.innerHTML = "";
+    return;
+  }
+  box.className = "";
+  box.innerHTML = wins.map(function(it) {
+    var cls = "cr195-win-pill" + (it.m >= 5 ? " high" : "");
+    return '<button type="button" class="' + cls + '" data-x="' + it.m.toFixed(2) + '">✨ ×' +
+      it.m.toFixed(2).replace(".", ",") + ' · +' + it.w + ' ⭐</button>';
+  }).join("");
+
+  var pills = box.querySelectorAll(".cr195-win-pill");
+  for (var i = 0; i < pills.length; i++) {
+    pills[i].addEventListener("click", function() {
+      var val = parseFloat(this.getAttribute("data-x")) || 1.5;
+      var goal = Math.round(Math.max(1.10, Math.min(24.99, val)) * 100) / 100;
+      if (typeof crAutoOn !== "undefined") crAutoOn = true;
+      if (typeof crAutoX !== "undefined") crAutoX = goal;
+      var chk = document.getElementById("bet-auto-check");
+      if (chk) {
+        chk.className = "on";
+        chk.innerText = "✓";
+      }
+      var ax = document.getElementById("auto-x");
+      if (ax) ax.innerText = "x " + goal.toFixed(2);
+      if (typeof toast === "function") toast("✨ Автовывод по прошлому заносу: ×" + goal.toFixed(2));
+      if (typeof sfx === "function") sfx("click");
+      if (typeof haptic === "function") haptic("light");
+    });
+  }
+}
+
+var origPost195 = window.apiPost;
+if (typeof origPost195 === "function") {
+  window.apiPost = async function(ep) {
+    var res = await origPost195.apply(this, arguments);
+    var path = String(ep || "");
+    if (res && res.ok) {
+      if (path.indexOf("/api/crash/cashout") === 0) {
+        var rIdx = (typeof crSeenIdx !== "undefined") ? Number(crSeenIdx) : -1;
+        pushWin(rIdx, res.mult, res.win);
+      } else if (path.indexOf("/api/crash/state") === 0 && res.me && res.me.cash) {
+        var stIdx = Number(res.idx);
+        var stBet = Math.max(0, Number(res.me.amt) || 0);
+        var stMult = Math.max(1.01, Number(res.me.mult) || 1.01);
+        pushWin(stIdx, stMult, Math.floor(stBet * stMult));
+      }
+    }
+    return res;
+  };
+}
+
+renderMyWins();
+setInterval(renderMyWins, 1200);
+})();
+</script>
+<!-- ===== /ПАКЕТ 195 ===== -->
+<!-- ===== ПАКЕТ 196 · ВОЗДУШНАЯ КАПСУЛА ПОВТОРА ПРОШЛОЙ СТАВКИ В #cr-timerline ===== -->
+<style>
+#cr196-repeat {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(187, 247, 208, 0.42);
+  background: rgba(167, 243, 208, 0.13);
+  color: #dcfce7;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow:
+    0 4px 12px rgba(7, 13, 35, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: transform 0.14s ease, opacity 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+#cr196-repeat.show {
+  display: inline-flex;
+}
+
+#cr196-repeat:active {
+  transform: scale(0.92);
+  background: rgba(254, 240, 138, 0.2);
+  border-color: rgba(254, 240, 138, 0.62);
+  color: #fef08a;
+}
+
+#cr196-repeat.low {
+  opacity: 0.45;
+  border-color: rgba(251, 207, 232, 0.36);
+  color: #fce7f3;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p196) return;
+window.__p196 = 1;
+
+var STORE_KEY = "mRepCrash";
+var busy = false;
+
+function getLastStake() {
+  var v = 0;
+  try {
+    v = parseInt(localStorage.getItem(STORE_KEY) || "0", 10) || 0;
+  } catch (e) {}
+  if (v <= 0 && typeof crBet !== "undefined" && Number(crBet) > 0) {
+    v = Math.round(Number(crBet));
+  }
+  var minV = (typeof BET_MIN !== "undefined" && Number(BET_MIN) > 0) ? Number(BET_MIN) : 1;
+  var maxV = (typeof BET_MAX !== "undefined" && Number(BET_MAX) > 0) ? Number(BET_MAX) : 500;
+  if (v < minV) return 0;
+  return Math.min(maxV, v);
+}
+
+function mountAndSync() {
+  var line = document.getElementById("cr-timerline");
+  if (!line) return;
+  var btn = document.getElementById("cr196-repeat");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "cr196-repeat";
+    btn.title = "Повторить прошлую ставку в один тап";
+    btn.addEventListener("click", async function() {
+      if (busy) return;
+      var isBet = (typeof crPhase !== "undefined" && crPhase === "bet");
+      var placed = (typeof crPlaced !== "undefined" && !!crPlaced);
+      if (!isBet || placed) return;
+      var amt = getLastStake();
+      if (amt <= 0) return;
+      var bal = Math.floor((typeof state !== "undefined" && state && Number(state.stars)) || 0);
+      if (amt > bal) {
+        if (typeof toast === "function") toast("☁️ Не хватает " + (amt - bal) + " ⭐ для повтора", true);
+        if (typeof haptic === "function") haptic("heavy");
+        return;
+      }
+      busy = true;
+      btn.disabled = true;
+      var useAuto = (typeof crAutoOn !== "undefined" && !!crAutoOn && typeof crAutoX !== "undefined");
+      var autoVal = useAuto ? Number(crAutoX) : null;
+      try {
+        var r = await apiPost("/api/crash/bet", {
+          initData: (typeof tg !== "undefined" && tg.initData) ? tg.initData : "",
+          amount: amt,
+          auto: autoVal
+        });
+        if (r && r.ok) {
+          var ns = (r.stars != null) ? r.stars : r.wallet;
+          if (ns != null && typeof state !== "undefined") state.stars = ns;
+          if (typeof saveState === "function") saveState();
+          crPlaced = true;
+          crBet = amt;
+          crCashed = false;
+          try { localStorage.setItem(STORE_KEY, String(amt)); } catch (e) {}
+          if (typeof toast === "function") {
+            toast("↺ Повтор " + amt + " ⭐ принят" + (useAuto ? (" · авто ×" + autoVal.toFixed(2)) : ""));
+          }
+          if (typeof sfx === "function") sfx("click");
+          if (typeof haptic === "function") haptic("light");
+          if (typeof renderFeedLive === "function") renderFeedLive();
+        } else {
+          var er = r && r.error;
+          var msg = er === "closed" ? "Окно ставок закрыто"
+            : (er === "already" ? "Ставка уже принята"
+            : (er === "stars" ? "Не хватает звёзд" : "Не удалось повторить ставку"));
+          if (typeof toast === "function") toast(msg, true);
+        }
+      } catch (e) {}
+      busy = false;
+      btn.disabled = false;
+      mountAndSync();
+    });
+    line.appendChild(btn);
+  }
+
+  var amt = getLastStake();
+  var isBet = (typeof crPhase !== "undefined" && crPhase === "bet");
+  var placed = (typeof crPlaced !== "undefined" && !!crPlaced);
+  var canShow = (isBet && !placed && amt > 0);
+  var bal = Math.floor((typeof state !== "undefined" && state && Number(state.stars)) || 0);
+
+  btn.textContent = "↺ " + amt + " ⭐";
+  btn.classList.toggle("show", canShow);
+  btn.classList.toggle("low", canShow && amt > bal);
+}
+
+var origPost196 = window.apiPost;
+if (typeof origPost196 === "function") {
+  window.apiPost = async function(ep, body) {
+    var res = await origPost196.apply(this, arguments);
+    if (res && res.ok && String(ep || "").indexOf("/api/crash/bet") === 0 && body && Number(body.amount) > 0) {
+      try { localStorage.setItem(STORE_KEY, String(Math.round(Number(body.amount)))); } catch (e) {}
+    }
+    return res;
+  };
+}
+
+mountAndSync();
+setInterval(mountAndSync, 250);
+})();
+</script>
+<!-- ===== /ПАКЕТ 196 ===== -->
+<!-- ===== ПАКЕТ 197 · ВОЗДУШНАЯ КАПСУЛА ЛЮБИМОГО ИКСА И СЧЁТЧИКА РАУНДОВ ===== -->
+<style>
+#cr197-favrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px 5px 12px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgba(219, 234, 254, 0.84);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(224, 242, 254, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: border-color 0.35s ease, background 0.35s ease;
+}
+
+#crash-screen[data-warm="mid"] #cr197-favrow {
+  border-color: rgba(253, 186, 116, 0.32);
+}
+
+#crash-screen[data-warm="high"] #cr197-favrow {
+  border-color: rgba(249, 168, 212, 0.44);
+  background: linear-gradient(90deg, rgba(254, 240, 138, 0.07), rgba(249, 168, 212, 0.08));
+}
+
+#cr197-favbtn {
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 99px;
+  border: 1px solid rgba(186, 230, 253, 0.36);
+  background: rgba(186, 230, 253, 0.11);
+  color: #e0f2fe;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.14s ease, border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+#cr197-favbtn:active {
+  transform: scale(0.92);
+  border-color: rgba(254, 240, 138, 0.65);
+  background: rgba(254, 240, 138, 0.18);
+  color: #fef08a;
+}
+
+#cr197-favbtn.ready {
+  color: #fef08a;
+  border-color: rgba(254, 240, 138, 0.42);
+  background: rgba(254, 240, 138, 0.12);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p197) return;
+window.__p197 = 1;
+
+var STORE_KEY = "crFavMult197";
+var BUCKETS = [1.5, 2.0, 3.0, 5.0, 10.0];
+var mem = {played: 0, counts: {}, seenBet: {}, seenCash: {}};
+
+try {
+  var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+  if (saved && typeof saved === "object") {
+    mem.played = Math.max(0, Number(saved.played) || 0);
+    mem.counts = (saved.counts && typeof saved.counts === "object") ? saved.counts : {};
+    mem.seenBet = (saved.seenBet && typeof saved.seenBet === "object") ? saved.seenBet : {};
+    mem.seenCash = (saved.seenCash && typeof saved.seenCash === "object") ? saved.seenCash : {};
+  }
+} catch (e) {}
+
+function trimMap(obj) {
+  var ks = Object.keys(obj);
+  if (ks.length > 50) {
+    ks.slice(0, ks.length - 50).forEach(function(k) { delete obj[k]; });
+  }
+}
+
+function saveMem() {
+  trimMap(mem.seenBet);
+  trimMap(mem.seenCash);
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(mem)); } catch (e) {}
+}
+
+function nearestBucket(m) {
+  var best = BUCKETS[0];
+  var diff = Math.abs(m - best);
+  for (var i = 1; i < BUCKETS.length; i++) {
+    var d = Math.abs(m - BUCKETS[i]);
+    if (d < diff) {
+      diff = d;
+      best = BUCKETS[i];
+    }
+  }
+  return best;
+}
+
+function topBucket() {
+  var bestKey = 0;
+  var bestCnt = 0;
+  Object.keys(mem.counts).forEach(function(k) {
+    var c = Number(mem.counts[k]) || 0;
+    if (c > bestCnt) {
+      bestCnt = c;
+      bestKey = parseFloat(k) || 0;
+    }
+  });
+  return bestCnt > 0 ? bestKey : 0;
+}
+
+function mountAndPaint() {
+  var anchor = document.getElementById("cr188-session") || document.getElementById("cr-action");
+  if (!anchor || !anchor.parentNode) return;
+  var row = document.getElementById("cr197-favrow");
+  if (!row) {
+    row = document.createElement("div");
+    row.id = "cr197-favrow";
+    row.innerHTML =
+      '<span id="cr197-cnt">☁️ Полётов в Краше: 0</span>' +
+      '<button type="button" id="cr197-favbtn">Любимый: —</button>';
+    if (anchor.id === "cr188-session") {
+      anchor.insertAdjacentElement("afterend", row);
+    } else {
+      anchor.parentNode.insertBefore(row, anchor);
+    }
+    var btn = document.getElementById("cr197-favbtn");
+    if (btn) {
+      btn.addEventListener("click", function() {
+        var fav = topBucket();
+        if (!fav) {
+          if (typeof toast === "function") toast("☁️ Забери первый полёт — здесь появится любимый икс");
+          return;
+        }
+        if (typeof crAutoOn !== "undefined") crAutoOn = true;
+        if (typeof crAutoX !== "undefined") crAutoX = fav;
+        var chk = document.getElementById("bet-auto-check");
+        if (chk) {
+          chk.className = "on";
+          chk.innerText = "✓";
+        }
+        var ax = document.getElementById("auto-x");
+        if (ax) ax.innerText = "x " + fav.toFixed(2);
+        if (typeof toast === "function") toast("✨ Автовывод по любимому иксу: ×" + fav.toFixed(2));
+        if (typeof sfx === "function") sfx("click");
+        if (typeof haptic === "function") haptic("light");
+      });
+    }
+  }
+
+  var cntEl = document.getElementById("cr197-cnt");
+  if (cntEl) {
+    cntEl.textContent = "☁️ Полётов в Краше: " + mem.played;
+  }
+  var favBtn = document.getElementById("cr197-favbtn");
+  if (favBtn) {
+    var fav = topBucket();
+    if (fav > 0) {
+      favBtn.textContent = "Любимый: ×" + fav.toFixed(1).replace(".0", "");
+      favBtn.className = "ready";
+    } else {
+      favBtn.textContent = "Любимый: —";
+      favBtn.className = "";
+    }
+  }
+}
+
+var origPost197 = window.apiPost;
+if (typeof origPost197 === "function") {
+  window.apiPost = async function(ep) {
+    var res = await origPost197.apply(this, arguments);
+    var path = String(ep || "");
+    if (res && res.ok) {
+      var rIdx = (typeof crSeenIdx !== "undefined") ? Number(crSeenIdx) : -1;
+      if (path.indexOf("/api/crash/bet") === 0 && rIdx >= 0 && !mem.seenBet[String(rIdx)]) {
+        mem.seenBet[String(rIdx)] = 1;
+        mem.played += 1;
+        saveMem();
+        mountAndPaint();
+      } else if (path.indexOf("/api/crash/cashout") === 0 && rIdx >= 0 && !mem.seenCash[String(rIdx)]) {
+        mem.seenCash[String(rIdx)] = 1;
+        var b = String(nearestBucket(Number(res.mult) || 1.5));
+        mem.counts[b] = (Number(mem.counts[b]) || 0) + 1;
+        saveMem();
+        mountAndPaint();
+      } else if (path.indexOf("/api/crash/state") === 0 && res.me && res.me.cash) {
+        var stIdx = Number(res.idx);
+        if (stIdx >= 0 && !mem.seenCash[String(stIdx)]) {
+          mem.seenCash[String(stIdx)] = 1;
+          var sb = String(nearestBucket(Number(res.me.mult) || 1.5));
+          mem.counts[sb] = (Number(mem.counts[sb]) || 0) + 1;
+          saveMem();
+          mountAndPaint();
+        }
+      }
+    }
+    return res;
+  };
+}
+
+mountAndPaint();
+setInterval(mountAndPaint, 1000);
+})();
+</script>
+<!-- ===== /ПАКЕТ 197 ===== -->
+<!-- ===== ПАКЕТ 198 · ВОЗДУШНАЯ СМЕНА ПАЛИТРЫ НЕБА КРАША ПО ВРЕМЕНИ СУТОК ===== -->
+<style>
+#cr198-skybtn {
+  height: 34px !important;
+  padding: 0 11px !important;
+  border-radius: 99px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: #e0f2fe !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(224, 242, 254, 0.3) !important;
+  box-shadow:
+    0 6px 20px rgba(15, 23, 42, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  transition: transform 0.14s ease, border-color 0.3s ease, background 0.3s ease !important;
+}
+
+#cr198-skybtn:active {
+  transform: scale(0.92) !important;
+  border-color: rgba(254, 240, 138, 0.62) !important;
+}
+
+#crash-screen[data-sky="dawn"] #cr-cvwrap::after,
+#crash-screen[data-sky="day"] #cr-cvwrap::after,
+#crash-screen[data-sky="sunset"] #cr-cvwrap::after,
+#crash-screen[data-sky="night"] #cr-cvwrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  transition: background 0.65s ease;
+}
+
+#crash-screen[data-sky="dawn"] #cr-cvwrap::after {
+  background: linear-gradient(165deg, rgba(251, 207, 232, 0.14) 0%, rgba(254, 240, 138, 0.09) 52%, rgba(186, 230, 253, 0.06) 100%);
+}
+
+#crash-screen[data-sky="day"] #cr-cvwrap::after {
+  background: linear-gradient(170deg, rgba(186, 230, 253, 0.15) 0%, rgba(224, 242, 254, 0.08) 55%, rgba(167, 243, 208, 0.06) 100%);
+}
+
+#crash-screen[data-sky="sunset"] #cr-cvwrap::after {
+  background: linear-gradient(160deg, rgba(253, 186, 116, 0.15) 0%, rgba(249, 168, 212, 0.13) 56%, rgba(196, 181, 253, 0.08) 100%);
+}
+
+#crash-screen[data-sky="night"] #cr-cvwrap::after {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.18) 0%, rgba(196, 181, 253, 0.08) 65%, rgba(13, 22, 51, 0.14) 100%);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p198) return;
+window.__p198 = 1;
+
+var STORE_KEY = "crSkyMood198";
+var MODES = ["auto", "dawn", "day", "sunset", "night"];
+var LABELS = {
+  auto: "🌤 Авто",
+  dawn: "🌸 Рассвет",
+  day: "☁️ Зенит",
+  sunset: "🍑 Закат",
+  night: "🌙 Ночь"
+};
+var mode = "auto";
+
+try {
+  var saved = String(localStorage.getItem(STORE_KEY) || "auto");
+  if (MODES.indexOf(saved) >= 0) mode = saved;
+} catch (e) {}
+
+function detectSkyByHour() {
+  var h = new Date().getHours();
+  if (h >= 5 && h < 10) return "dawn";
+  if (h >= 10 && h < 17) return "day";
+  if (h >= 17 && h < 22) return "sunset";
+  return "night";
+}
+
+function applySky() {
+  var scr = document.getElementById("crash-screen");
+  if (!scr) return;
+  var resolved = mode === "auto" ? detectSkyByHour() : mode;
+  if (scr.getAttribute("data-sky") !== resolved) {
+    scr.setAttribute("data-sky", resolved);
+  }
+  var btn = document.getElementById("cr198-skybtn");
+  if (btn) {
+    btn.textContent = LABELS[mode] || LABELS.auto;
+  }
+}
+
+function mountSkyBtn() {
+  var topBar = document.getElementById("cr-top");
+  var anchor = document.getElementById("cr180-best") || document.getElementById("cr-online");
+  if (!topBar || !anchor || document.getElementById("cr198-skybtn")) return;
+
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "cr198-skybtn";
+  btn.title = "Палитра неба Краша";
+  btn.addEventListener("click", function() {
+    var pos = MODES.indexOf(mode);
+    mode = MODES[(pos + 1) % MODES.length];
+    try { localStorage.setItem(STORE_KEY, mode); } catch (e) {}
+    applySky();
+    if (typeof toast === "function") toast("Небо Краша: " + LABELS[mode]);
+    if (typeof sfx === "function") sfx("click");
+    if (typeof haptic === "function") haptic("light");
+  });
+
+  anchor.insertAdjacentElement("afterend", btn);
+  applySky();
+}
+
+mountSkyBtn();
+applySky();
+setInterval(function() {
+  mountSkyBtn();
+  applySky();
+}, 1500);
+})();
+</script>
+<!-- ===== /ПАКЕТ 198 ===== -->
+<!-- ===== ПАКЕТ 199 · ВОЗДУШНЫЙ ТИХИЙ РЕЖИМ ВСПЫШЕК ДЛЯ НОЧНОЙ ИГРЫ ===== -->
+<style>
+#cr199-softbtn {
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 99px;
+  border: 1px solid rgba(224, 242, 254, 0.28);
+  background: rgba(255, 255, 255, 0.07);
+  color: #dbeafe;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.14s ease, border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+#cr199-softbtn:active {
+  transform: scale(0.92);
+}
+
+#cr199-softbtn.on {
+  color: #ddd6fe;
+  background: rgba(196, 181, 253, 0.16);
+  border-color: rgba(196, 181, 253, 0.48);
+}
+
+#crash-screen[data-soft="1"] #cr164-auto-flash.on {
+  animation: none !important;
+  opacity: 0.22 !important;
+  transition: opacity 0.45s ease !important;
+}
+
+#crash-screen[data-soft="1"] #cr-cvwrap.cr190-wave,
+#crash-screen[data-soft="1"] #cr-timerfill.cr165-hot,
+#crash-screen[data-soft="1"] #cr-action.cr164-breath {
+  animation: none !important;
+}
+
+#crash-screen[data-soft="1"].cr175-high-end {
+  animation: crAirDrift 14s ease-in-out infinite !important;
+}
+
+#crash-screen[data-soft="1"][data-warm="high"] #cr-cvwrap {
+  box-shadow:
+    0 18px 42px rgba(7, 13, 35, 0.48),
+    0 0 14px rgba(249, 168, 212, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+}
+
+#crash-screen[data-soft="1"] #cr-mult {
+  text-shadow: 0 3px 14px rgba(13, 22, 51, 0.5) !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p199) return;
+window.__p199 = 1;
+
+var STORE_KEY = "crSoftGlow199";
+var softOn = false;
+
+try {
+  softOn = localStorage.getItem(STORE_KEY) === "1";
+} catch (e) {}
+
+function applySoftMode() {
+  var scr = document.getElementById("crash-screen");
+  if (scr) {
+    scr.setAttribute("data-soft", softOn ? "1" : "0");
+  }
+  var btn = document.getElementById("cr199-softbtn");
+  if (btn) {
+    btn.classList.toggle("on", softOn);
+    btn.textContent = softOn ? "🌙 Тихо: вкл" : "✨ Свет: полн.";
+  }
+}
+
+function mountSoftBtn() {
+  var favRow = document.getElementById("cr197-favrow");
+  var act = document.getElementById("cr-action");
+  var btn = document.getElementById("cr199-softbtn");
+  if (!btn && (favRow || (act && act.parentNode))) {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "cr199-softbtn";
+    btn.title = "Приглушить вспышки и яркие ореолы";
+    btn.addEventListener("click", function() {
+      softOn = !softOn;
+      try { localStorage.setItem(STORE_KEY, softOn ? "1" : "0"); } catch (e) {}
+      applySoftMode();
+      if (typeof toast === "function") {
+        toast(softOn ? "🌙 Тихий свет включён — вспышки приглушены" : "✨ Полное сияние Краша возвращено");
+      }
+      if (typeof sfx === "function") sfx("click");
+      if (typeof haptic === "function") haptic("light");
+    });
+    if (favRow) {
+      favRow.appendChild(btn);
+    } else {
+      act.parentNode.insertBefore(btn, act);
+    }
+  }
+  applySoftMode();
+}
+
+mountSoftBtn();
+setInterval(mountSoftBtn, 1000);
+})();
+</script>
+<!-- ===== /ПАКЕТ 199 ===== -->
+<!-- ===== ПАКЕТ 200 · ВОЗДУШНЫЕ МИНИ-ЦЕЛИ ДНЯ ВНУТРИ КРАША ===== -->
+<style>
+#cr200-goals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cr200-goal {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(224, 242, 254, 0.2);
+  background: rgba(255, 255, 255, 0.055);
+  color: rgba(219, 234, 254, 0.86);
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: border-color 0.35s ease, background 0.35s ease, color 0.35s ease;
+}
+
+.cr200-goal.done {
+  color: #bbf7d0;
+  border-color: rgba(167, 243, 208, 0.48);
+  background: linear-gradient(90deg, rgba(167, 243, 208, 0.14), rgba(254, 240, 138, 0.12));
+  box-shadow:
+    0 4px 14px rgba(167, 243, 208, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p200) return;
+window.__p200 = 1;
+
+var STORE_KEY = "crDayGoals200";
+
+function todayKey() {
+  if (typeof mskDay === "function") return mskDay();
+  return new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+}
+
+var data = {day: todayKey(), flights: 0, winX2: false, skyX5: false, betIds: {}, cashIds: {}};
+
+function loadData() {
+  var d = todayKey();
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (saved && saved.day === d) {
+      data = {
+        day: d,
+        flights: Math.max(0, Number(saved.flights) || 0),
+        winX2: !!saved.winX2,
+        skyX5: !!saved.skyX5,
+        betIds: (saved.betIds && typeof saved.betIds === "object") ? saved.betIds : {},
+        cashIds: (saved.cashIds && typeof saved.cashIds === "object") ? saved.cashIds : {}
+      };
+      return;
+    }
+  } catch (e) {}
+  data = {day: d, flights: 0, winX2: false, skyX5: false, betIds: {}, cashIds: {}};
+}
+
+function saveData() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
+}
+
+function paintGoals() {
+  if (data.day !== todayKey()) loadData();
+  var anchor = document.getElementById("cr197-favrow") || document.getElementById("cr188-session") || document.getElementById("cr-action");
+  if (!anchor || !anchor.parentNode) return;
+  var row = document.getElementById("cr200-goals");
+  if (!row) {
+    row = document.createElement("div");
+    row.id = "cr200-goals";
+    row.innerHTML =
+      '<span class="cr200-goal" id="cr200-g1"></span>' +
+      '<span class="cr200-goal" id="cr200-g2"></span>' +
+      '<span class="cr200-goal" id="cr200-g3"></span>';
+    if (anchor.id === "cr-action") anchor.parentNode.insertBefore(row, anchor);
+    else anchor.insertAdjacentElement("afterend", row);
+  }
+  var g1 = document.getElementById("cr200-g1");
+  var g2 = document.getElementById("cr200-g2");
+  var g3 = document.getElementById("cr200-g3");
+  var fDone = data.flights >= 3;
+  if (g1) {
+    g1.textContent = (fDone ? "✓ " : "☁️ ") + Math.min(3, data.flights) + "/3 полёта";
+    g1.classList.toggle("done", fDone);
+  }
+  if (g2) {
+    g2.textContent = data.winX2 ? "✓ Занос ×2+" : "🎯 Занос ×2+";
+    g2.classList.toggle("done", data.winX2);
+  }
+  if (g3) {
+    g3.textContent = data.skyX5 ? "✓ Небо ×5+" : "🌤 Небо ×5+";
+    g3.classList.toggle("done", data.skyX5);
+  }
+}
+
+var origChips200 = window.renderChips;
+if (typeof origChips200 === "function") {
+  window.renderChips = function(arr) {
+    var out = origChips200.apply(this, arguments);
+    if (Array.isArray(arr) && arr.length && Number(arr[0]) >= 5.0 && !data.skyX5) {
+      data.skyX5 = true;
+      saveData();
+      paintGoals();
+    }
+    return out;
+  };
+}
+
+var origPost200 = window.apiPost;
+if (typeof origPost200 === "function") {
+  window.apiPost = async function(ep) {
+    var res = await origPost200.apply(this, arguments);
+    var path = String(ep || "");
+    if (res && res.ok) {
+      var rIdx = (typeof crSeenIdx !== "undefined") ? Number(crSeenIdx) : -1;
+      if (path.indexOf("/api/crash/bet") === 0 && rIdx >= 0 && !data.betIds[String(rIdx)]) {
+        data.betIds[String(rIdx)] = 1;
+        data.flights += 1;
+        saveData();
+        paintGoals();
+      } else if (path.indexOf("/api/crash/cashout") === 0 && rIdx >= 0 && !data.cashIds[String(rIdx)]) {
+        data.cashIds[String(rIdx)] = 1;
+        if (Number(res.mult) >= 2.0) data.winX2 = true;
+        saveData();
+        paintGoals();
+      } else if (path.indexOf("/api/crash/state") === 0 && res.me && res.me.cash) {
+        var stIdx = Number(res.idx);
+        if (stIdx >= 0 && !data.cashIds[String(stIdx)]) {
+          data.cashIds[String(stIdx)] = 1;
+          if (Number(res.me.mult) >= 2.0) data.winX2 = true;
+          saveData();
+          paintGoals();
+        }
+      }
+    }
+    return res;
+  };
+}
+
+loadData();
+paintGoals();
+setInterval(paintGoals, 1200);
+})();
+</script>
+<!-- ===== /ПАКЕТ 200 ===== -->
 </body>
 </html>
