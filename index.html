@@ -8791,5 +8791,1290 @@ window.triggerBoom = function(x, roundIdx, px, py) {
 })();
 </script>
 <!-- ===== /ПАКЕТ 156 ===== -->
+<!-- ===== ПАКЕТ 157 · ВОЗДУШНЫЙ И МЯГКИЙ КРАШ (ТОЛЬКО INDEX.HTML) ===== -->
+<style>
+@keyframes crAirDrift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+#crash-screen {
+  background:
+    radial-gradient(circle at 18% 8%, rgba(165, 216, 255, 0.28) 0%, transparent 48%),
+    radial-gradient(circle at 86% 18%, rgba(216, 180, 254, 0.24) 0%, transparent 50%),
+    radial-gradient(circle at 50% 88%, rgba(153, 246, 228, 0.18) 0%, transparent 52%),
+    linear-gradient(168deg, #0d1633 0%, #16244f 48%, #1d1e4a 78%, #0b1128 100%) !important;
+  background-size: 160% 160% !important;
+  animation: crAirDrift 14s ease-in-out infinite !important;
+  gap: 8px !important;
+  padding: calc(48px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom)) !important;
+}
+
+#cr-online {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(167, 243, 208, 0.42) !important;
+  color: #d1fae5 !important;
+  border-radius: 99px !important;
+  padding: 7px 14px !important;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+#cr-bal {
+  background: linear-gradient(135deg, rgba(254, 240, 138, 0.94), rgba(253, 186, 116, 0.92)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  color: #3b2306 !important;
+  border-radius: 99px !important;
+  padding: 7px 15px !important;
+  box-shadow: 0 8px 22px rgba(251, 191, 36, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+}
+
+#cr-cvwrap {
+  border-radius: 26px !important;
+  border: 1px solid rgba(224, 242, 254, 0.24) !important;
+  box-shadow:
+    0 18px 42px rgba(7, 13, 35, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+#cr-mult {
+  top: 7% !important;
+  font-size: 46px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.5px !important;
+}
+
+#cr-win {
+  top: calc(7% + 52px) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #bbf7d0 !important;
+}
+
+#cr-chips {
+  gap: 7px !important;
+  padding: 4px 2px !important;
+}
+
+#cr-chips .cr-chip {
+  min-width: 66px !important;
+  padding: 7px 12px !important;
+  border-radius: 99px !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(226, 232, 240, 0.22) !important;
+  box-shadow: 0 4px 14px rgba(8, 15, 38, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+#cr-chips .cr-chip.hot {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-width: 1.5px !important;
+  transform: translateY(-1px) !important;
+}
+
+#cr-timerline {
+  color: #dbeafe !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  padding: 2px 4px !important;
+}
+
+#cr-timerbar {
+  height: 7px !important;
+  border-radius: 99px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+#cr-timerfill {
+  border-radius: 99px !important;
+  background: linear-gradient(90deg, #93c5fd, #c4b5fd, #fbcfe8, #fde68a) !important;
+}
+
+#cr-bets {
+  border-radius: 22px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(224, 242, 254, 0.18) !important;
+  padding: 10px 12px !important;
+  box-shadow: 0 12px 28px rgba(7, 13, 35, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+.cb-head {
+  color: #cbd5e1 !important;
+  font-weight: 700 !important;
+}
+
+#cb-list .cb-row {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-top: none !important;
+  border-radius: 14px !important;
+  margin-bottom: 5px !important;
+}
+
+#cb-list .cb-row.mine {
+  background: rgba(254, 240, 138, 0.12) !important;
+  border: 1px solid rgba(254, 240, 138, 0.28) !important;
+}
+
+#cr-action {
+  border-radius: 20px !important;
+  padding: 15px !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2px !important;
+  background: linear-gradient(125deg, #6ee7b7 0%, #7dd3fc 52%, #c4b5fd 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.62) !important;
+  color: #0b1633 !important;
+  box-shadow: 0 12px 28px rgba(125, 211, 252, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+#cr-action.cash {
+  background: linear-gradient(125deg, #fef08a 0%, #fdba74 52%, #f9a8d4 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.76) !important;
+  color: #2b1804 !important;
+  box-shadow: 0 12px 30px rgba(253, 186, 116, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+}
+
+#cr-action.cool {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(226, 232, 240, 0.24) !important;
+  color: #e2e8f0 !important;
+  box-shadow: none !important;
+}
+
+#bet-card {
+  border-radius: 28px 28px 0 0 !important;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(147, 197, 253, 0.24), transparent 55%),
+    radial-gradient(circle at 85% 10%, rgba(216, 180, 254, 0.22), transparent 55%),
+    linear-gradient(175deg, #16224a 0%, #0e1633 100%) !important;
+  border-top: 1px solid rgba(224, 242, 254, 0.34) !important;
+}
+
+#bet-submit {
+  border-radius: 18px !important;
+  background: linear-gradient(125deg, #6ee7b7, #7dd3fc, #c4b5fd) !important;
+  color: #0b1633 !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p157) return;
+window.__p157 = 1;
+
+window.crColor = function(m) {
+  var v = Number(m) || 1.01;
+  if (v <= 1.50) return "#dbeafe";
+  if (v <= 2.00) return "#93c5fd";
+  if (v <= 4.00) return "#67e8f9";
+  if (v <= 6.00) return "#86efac";
+  if (v <= 8.00) return "#bef264";
+  if (v <= 10.00) return "#fef08a";
+  if (v <= 12.50) return "#fde68a";
+  if (v <= 15.00) return "#fed7aa";
+  if (v <= 17.50) return "#fecaca";
+  if (v <= 20.00) return "#fbcfe8";
+  if (v <= 22.49) return "#ddd6fe";
+  return "#f5d0fe";
+};
+
+var T0 = Date.now();
+var lastTs = Date.now();
+var STARS = [];
+var CLOUDS = [];
+var WISPS = [];
+var PETALS = [];
+var seeded = false;
+var scaleTop = 2.0;
+var lastIdx = -1;
+
+for (var i = 0; i < 42; i++) {
+  STARS.push({
+    x: Math.random(),
+    y: Math.random() * 0.78,
+    r: 0.8 + Math.random() * 1.5,
+    sp: 0.02 + Math.random() * 0.07,
+    ph: Math.random() * 6.28
+  });
+}
+
+for (var ci = 0; ci < 6; ci++) {
+  CLOUDS.push({
+    x: ci / 5.5,
+    y: 0.24 + (ci % 3) * 0.25 + Math.random() * 0.06,
+    s: 0.78 + Math.random() * 0.55,
+    sp: 0.014 + Math.random() * 0.018,
+    a: 0.075 + Math.random() * 0.055
+  });
+}
+
+function drawPuffCloud(c, cx, cy, s, alpha) {
+  c.save();
+  c.translate(cx, cy);
+  c.scale(s, s);
+  var grad = c.createRadialGradient(0, -6, 6, 0, 2, 68);
+  grad.addColorStop(0, "rgba(240, 249, 255, " + (alpha * 1.35).toFixed(3) + ")");
+  grad.addColorStop(0.55, "rgba(216, 180, 254, " + (alpha * 0.75).toFixed(3) + ")");
+  grad.addColorStop(1, "rgba(186, 230, 253, 0)");
+  c.fillStyle = grad;
+  c.beginPath();
+  c.arc(-28, 6, 24, 0, Math.PI * 2);
+  c.arc(-6, -6, 30, 0, Math.PI * 2);
+  c.arc(20, -2, 26, 0, Math.PI * 2);
+  c.arc(38, 8, 19, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+}
+
+function drawAirshipRocket(c, x, y, angle, flying, mVal, tSec) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(angle);
+
+  var halo = c.createRadialGradient(2, 0, 2, 2, 0, flying ? 38 : 26);
+  halo.addColorStop(0, "rgba(224, 242, 254, 0.34)");
+  halo.addColorStop(0.6, "rgba(196, 181, 253, 0.14)");
+  halo.addColorStop(1, "rgba(196, 181, 253, 0)");
+  c.fillStyle = halo;
+  c.beginPath();
+  c.arc(2, 0, flying ? 38 : 26, 0, Math.PI * 2);
+  c.fill();
+
+  var wave = 0.92 + Math.sin(tSec * 22) * 0.09;
+  var tailLen = (flying ? (36 + Math.min(28, (mVal - 1) * 1.5)) : 20) * wave;
+  var plume = c.createLinearGradient(-13, 0, -13 - tailLen, 0);
+  plume.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+  plume.addColorStop(0.35, "rgba(254, 240, 138, 0.72)");
+  plume.addColorStop(0.7, "rgba(186, 230, 253, 0.42)");
+  plume.addColorStop(1, "rgba(196, 181, 253, 0)");
+  c.fillStyle = plume;
+  c.beginPath();
+  c.moveTo(-13, -5.5);
+  c.quadraticCurveTo(-14 - tailLen * 0.55, -2.5, -14 - tailLen, 0);
+  c.quadraticCurveTo(-14 - tailLen * 0.55, 2.5, -13, 5.5);
+  c.closePath();
+  c.fill();
+
+  c.fillStyle = "#f9a8d4";
+  c.beginPath(); c.moveTo(-4, -6); c.quadraticCurveTo(-15, -17, -15, -4); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(-4, 6); c.quadraticCurveTo(-15, 17, -15, 4); c.closePath(); c.fill();
+
+  var hull = c.createLinearGradient(0, -10, 0, 10);
+  hull.addColorStop(0, "#ffffff");
+  hull.addColorStop(0.58, "#e0f2fe");
+  hull.addColorStop(1, "#bae6fd");
+  c.fillStyle = hull;
+  c.beginPath();
+  c.moveTo(-14, -6.8);
+  c.quadraticCurveTo(6, -10.5, 22, 0);
+  c.quadraticCurveTo(6, 10.5, -14, 6.8);
+  c.closePath();
+  c.fill();
+
+  var tip = c.createLinearGradient(12, -5, 26, 5);
+  tip.addColorStop(0, "#fef08a");
+  tip.addColorStop(1, "#fbcfe8");
+  c.fillStyle = tip;
+  c.beginPath();
+  c.moveTo(12, -5);
+  c.quadraticCurveTo(21, -1.5, 26, 0);
+  c.quadraticCurveTo(21, 1.5, 12, 5);
+  c.closePath();
+  c.fill();
+
+  c.fillStyle = "#1e293b";
+  c.beginPath(); c.arc(2.5, 0, 4.1, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = "#fde68a";
+  c.lineWidth = 1.5;
+  c.stroke();
+  c.fillStyle = "rgba(255, 255, 255, 0.9)";
+  c.beginPath(); c.arc(1.2, -1.3, 1.2, 0, Math.PI * 2); c.fill();
+
+  c.restore();
+}
+
+function seedSoftBurst(x, y) {
+  PETALS = [];
+  var cols = ["#ffffff", "#fef08a", "#bae6fd", "#fbcfe8", "#ddd6fe"];
+  for (var i = 0; i < 38; i++) {
+    var a = Math.random() * Math.PI * 2;
+    var sp = 0.65 + Math.random() * 2.5;
+    PETALS.push({
+      x: x,
+      y: y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp - 0.35,
+      r: 2.2 + Math.random() * 4.2,
+      c: cols[i % cols.length],
+      l: 1.0
+    });
+  }
+}
+
+window.drawCrash = function() {
+  var c = (typeof cctx !== "undefined") ? cctx : null;
+  if (!c) return;
+  var w = cW, h = cH;
+  var now = Date.now();
+  var dt = Math.min(0.05, (now - lastTs) / 1000);
+  lastTs = now;
+  var tSec = (now - T0) / 1000;
+
+  var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && (!crBoomAnim || crBoomAnim <= 0));
+  var ended = (typeof crBoomAnim !== "undefined" && crBoomAnim > 0);
+  var rIdx = (typeof crSeenIdx !== "undefined") ? crSeenIdx : -1;
+
+  if (rIdx !== lastIdx) {
+    lastIdx = rIdx;
+    WISPS = [];
+    if (!ended) {
+      scaleTop = 2.0;
+      seeded = false;
+    }
+  }
+
+  var mVal = Math.max(1.01, Number(ended ? crBoomX : (flying ? crMult : 1.01)) || 1.01);
+  c.clearRect(0, 0, w, h);
+
+  var sky = c.createLinearGradient(0, 0, w * 0.35, h);
+  sky.addColorStop(0, "#101b3d");
+  sky.addColorStop(0.45, "#1b2c5c");
+  sky.addColorStop(0.82, "#282b66");
+  sky.addColorStop(1, "#18234c");
+  c.fillStyle = sky;
+  c.fillRect(0, 0, w, h);
+
+  var aurX = w * (0.5 + Math.sin(tSec * 0.25) * 0.14);
+  var aur = c.createRadialGradient(aurX, h * 0.18, 12, aurX, h * 0.28, w * 0.72);
+  aur.addColorStop(0, "rgba(186, 230, 253, 0.2)");
+  aur.addColorStop(0.5, "rgba(216, 180, 254, 0.12)");
+  aur.addColorStop(1, "rgba(16, 27, 61, 0)");
+  c.fillStyle = aur;
+  c.fillRect(0, 0, w, h);
+
+  var speedMul = flying ? (0.45 + Math.min(1.5, (mVal - 1) * 0.12)) : 0.12;
+  for (var si = 0; si < STARS.length; si++) {
+    var st = STARS[si];
+    st.x -= st.sp * speedMul * dt;
+    if (st.x < -0.02) { st.x = 1.02; st.y = Math.random() * 0.78; }
+    var a = 0.2 + 0.55 * Math.abs(Math.sin(tSec * 1.4 + st.ph));
+    c.fillStyle = "rgba(240, 249, 255, " + a.toFixed(2) + ")";
+    c.beginPath();
+    c.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  for (var ci = 0; ci < CLOUDS.length; ci++) {
+    var cl = CLOUDS[ci];
+    cl.x -= cl.sp * speedMul * dt;
+    if (cl.x < -0.22) cl.x = 1.22;
+    drawPuffCloud(c, cl.x * w, cl.y * h + Math.sin(tSec * 0.6 + ci) * 4, cl.s, cl.a);
+  }
+
+  var hasAuto = (typeof crPlaced !== "undefined" && crPlaced && typeof crAutoOn !== "undefined" && crAutoOn && typeof crAutoX !== "undefined" && crAutoX > 1.01);
+  var autoTarget = hasAuto ? Number(crAutoX) : 0;
+  if (flying) {
+    var want = Math.max(2.0, mVal * 1.25, hasAuto ? autoTarget * 1.2 : 2.0);
+    if (want > scaleTop) scaleTop += (want - scaleTop) * Math.min(1, dt * 3.6);
+  } else if (!ended) {
+    scaleTop = Math.max(2.0, hasAuto ? autoTarget * 1.2 : 2.0);
+  }
+
+  var midVal = 1 + (scaleTop - 1) / 2;
+  var gx1 = 50, gx2 = w - 20, gy1 = 24, gy2 = h - 30;
+  var gridDash = new Array(4, 4);
+  var emptyDash = new Array();
+
+  c.font = "700 11px Segoe UI, sans-serif";
+  c.textAlign = "right";
+  c.textBaseline = "middle";
+  new Array(
+    {y: gy2, lbl: "×1,0"},
+    {y: (gy1 + gy2) / 2, lbl: "×" + midVal.toFixed(1).replace(".", ",")},
+    {y: gy1, lbl: "×" + scaleTop.toFixed(1).replace(".", ",")}
+  ).forEach(function(lv) {
+    c.strokeStyle = "rgba(224, 242, 254, 0.14)";
+    c.lineWidth = 1;
+    c.setLineDash(gridDash);
+    c.beginPath(); c.moveTo(gx1, lv.y); c.lineTo(gx2, lv.y); c.stroke();
+    c.setLineDash(emptyDash);
+    c.fillStyle = "rgba(224, 242, 254, 0.78)";
+    c.fillText(lv.lbl, gx1 - 8, lv.y);
+  });
+
+  var sx = gx1 + 6, sy = gy2;
+  var progX = Math.min(0.86, Math.max(0.02, Math.log(mVal) / Math.log(25)));
+  var ratioY = Math.min(0.92, Math.max(0, (mVal - 1) / (scaleTop - 1)));
+  var ex = (flying || ended) ? (sx + (gx2 - sx) * progX) : (sx + 20);
+  var ey = (flying || ended) ? (gy2 - (gy2 - gy1) * ratioY) : (gy2 - 13 + Math.sin(tSec * 2.1) * 3.5);
+  ey = Math.max(gy1 + 12, Math.min(gy2 - 5, ey));
+
+  var cxCtrl = sx + (ex - sx) * 0.56;
+  var cyCtrl = sy - (sy - ey) * 0.12;
+  var angle = (flying || ended) ? Math.atan2(ey - cyCtrl, ex - cxCtrl) : (-0.2 + Math.sin(tSec * 2.1) * 0.04);
+
+  window.crRocketX = ex;
+  window.crRocketY = ey;
+
+  var activeHex = window.crColor(mVal);
+  var strokeHex = ended ? "#fbcfe8" : activeHex;
+
+  if (flying || ended) {
+    var veil = c.createLinearGradient(0, ey, 0, sy);
+    veil.addColorStop(0, ended ? "rgba(251, 207, 232, 0.24)" : "rgba(186, 230, 253, 0.26)");
+    veil.addColorStop(0.55, "rgba(216, 180, 254, 0.1)");
+    veil.addColorStop(1, "rgba(24, 35, 76, 0)");
+    c.fillStyle = veil;
+    c.beginPath();
+    c.moveTo(sx, sy);
+    c.quadraticCurveTo(cxCtrl, cyCtrl, ex, ey);
+    c.lineTo(ex, sy);
+    c.closePath();
+    c.fill();
+
+    c.save();
+    c.lineCap = "round";
+    c.strokeStyle = ended ? "rgba(251, 207, 232, 0.28)" : "rgba(186, 230, 253, 0.3)";
+    c.lineWidth = 11;
+    c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(cxCtrl, cyCtrl, ex, ey); c.stroke();
+    c.strokeStyle = strokeHex;
+    c.lineWidth = 3.6;
+    c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(cxCtrl, cyCtrl, ex, ey); c.stroke();
+    c.restore();
+  }
+
+  if (hasAuto && autoTarget > 1.01 && autoTarget <= scaleTop) {
+    var aRatio = Math.min(0.92, Math.max(0, (autoTarget - 1) / (scaleTop - 1)));
+    var ay = gy2 - (gy2 - gy1) * aRatio;
+    var hit = (typeof crCashed !== "undefined" && crCashed) || mVal >= autoTarget;
+    var aCol = hit ? "#bbf7d0" : "#fef08a";
+    c.save();
+    c.strokeStyle = hit ? "rgba(187, 247, 208, 0.72)" : "rgba(254, 240, 138, 0.72)";
+    c.lineWidth = 1.4;
+    c.setLineDash(new Array(6, 5));
+    c.beginPath(); c.moveTo(gx1, ay); c.lineTo(gx2, ay); c.stroke();
+    c.setLineDash(emptyDash);
+    var tag = (hit ? "✓ Авто ×" : "Авто ×") + Number(autoTarget).toFixed(2).replace(".", ",");
+    c.font = "800 11px Segoe UI, sans-serif";
+    var tw = c.measureText(tag).width + 16, th = 20;
+    var bx = gx2 - tw - 2, by = Math.max(gy1 + 2, Math.min(gy2 - th - 2, ay - th / 2));
+    c.fillStyle = "rgba(16, 27, 61, 0.82)";
+    c.strokeStyle = aCol;
+    c.lineWidth = 1.2;
+    c.beginPath();
+    if (c.roundRect) c.roundRect(bx, by, tw, th, 10); else c.rect(bx, by, tw, th);
+    c.fill(); c.stroke();
+    c.fillStyle = aCol;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(tag, bx + tw / 2, by + th / 2 + 0.5);
+    c.restore();
+  }
+
+  if (flying && WISPS.length < 30) {
+    WISPS.push({
+      x: ex - Math.cos(angle) * 16 + (Math.random() - 0.5) * 6,
+      y: ey - Math.sin(angle) * 16 + (Math.random() - 0.5) * 6,
+      vx: -Math.cos(angle) * (26 + Math.random() * 24),
+      vy: -Math.sin(angle) * (26 + Math.random() * 24) - 6,
+      r: 3 + Math.random() * 4.5,
+      c: Math.random() < 0.5 ? "rgba(240,249,255," : "rgba(221,214,254,",
+      l: 1.0
+    });
+  }
+  for (var wi = WISPS.length - 1; wi >= 0; wi--) {
+    var wp = WISPS[wi];
+    wp.x += wp.vx * dt;
+    wp.y += wp.vy * dt;
+    wp.r += dt * 7;
+    wp.l -= dt * 1.65;
+    if (wp.l <= 0) { WISPS.splice(wi, 1); continue; }
+    c.fillStyle = wp.c + (wp.l * 0.34).toFixed(3) + ")";
+    c.beginPath(); c.arc(wp.x, wp.y, wp.r, 0, Math.PI * 2); c.fill();
+  }
+
+  if (ended) {
+    if (!seeded) {
+      seeded = true;
+      seedSoftBurst(ex, ey);
+    }
+    for (var pi = PETALS.length - 1; pi >= 0; pi--) {
+      var pt = PETALS[pi];
+      pt.vy += 0.025;
+      pt.vx *= 0.985;
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.r += dt * 2.2;
+      pt.l -= dt * 0.85;
+      if (pt.l <= 0) { PETALS.splice(pi, 1); continue; }
+      c.globalAlpha = Math.max(0, pt.l * 0.78);
+      c.fillStyle = pt.c;
+      c.beginPath(); c.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); c.fill();
+    }
+    c.globalAlpha = 1;
+  } else {
+    seeded = false;
+    drawAirshipRocket(c, ex, ey, angle, flying, mVal, tSec);
+  }
+
+  if (typeof crFloat !== "undefined" && crFloat && crFloat.l > 0) {
+    c.globalAlpha = Math.min(1, crFloat.l / 30);
+    c.fillStyle = "#fef08a";
+    c.font = "800 20px Segoe UI, sans-serif";
+    c.textAlign = "center";
+    c.fillText(crFloat.txt, ex, ey - 32);
+    c.globalAlpha = 1;
+  }
+
+  var mEl = document.getElementById("cr-mult");
+  if (mEl) {
+    var mCol = ended ? "#fbcfe8" : (flying ? activeHex : "#f8fafc");
+    mEl.style.setProperty("color", mCol, "important");
+    mEl.style.setProperty("text-shadow", "0 0 28px " + mCol + "77, 0 4px 16px rgba(13, 22, 51, 0.55)", "important");
+  }
+};
+})();
+</script>
+<!-- ===== /ПАКЕТ 157 ===== -->
+<!-- ===== ПАКЕТ 158 · СТЕКЛЯННАЯ ПРЕДСТАВКА #cr-pre + ПОТЕПЛЕНИЕ НЕБА КРАША ===== -->
+<style>
+#cr-pre {
+  gap: 7px !important;
+  padding: 6px 8px !important;
+  border-radius: 20px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(224, 242, 254, 0.2) !important;
+  box-shadow: 0 10px 24px rgba(7, 13, 35, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+#pre-edit {
+  gap: 7px !important;
+}
+
+#pre-dec,
+#pre-inc {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(224, 242, 254, 0.26) !important;
+  color: #e0f2fe !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+#pre-amt {
+  background: rgba(13, 22, 51, 0.62) !important;
+  border: 1px solid rgba(224, 242, 254, 0.28) !important;
+  color: #fef08a !important;
+  border-radius: 14px !important;
+}
+
+#pre-amt:focus {
+  border-color: #fbcfe8 !important;
+}
+
+#pre-go {
+  border-radius: 15px !important;
+  background: linear-gradient(125deg, #fef08a 0%, #fdba74 52%, #f9a8d4 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  color: #2b1804 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 8px 22px rgba(253, 186, 116, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+}
+
+#pre-queued {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(224, 242, 254, 0.24) !important;
+  border-radius: 15px !important;
+  color: #e0f2fe !important;
+}
+
+#pre-qamt {
+  color: #fef08a !important;
+}
+
+#pre-cancel {
+  background: rgba(251, 207, 232, 0.18) !important;
+  border: 1px solid rgba(251, 207, 232, 0.45) !important;
+  color: #fce7f3 !important;
+  border-radius: 11px !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p158) return;
+window.__p158 = 1;
+
+var origDraw = window.drawCrash;
+if (typeof origDraw === "function") {
+  window.drawCrash = function() {
+    var out = origDraw.apply(this, arguments);
+    var c = (typeof cctx !== "undefined") ? cctx : null;
+    if (!c) return out;
+    var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && (!crBoomAnim || crBoomAnim <= 0));
+    var ended = (typeof crBoomAnim !== "undefined" && crBoomAnim > 0);
+    if (!flying && !ended) return out;
+
+    var mVal = Math.max(1.01, Number(ended ? crBoomX : crMult) || 1.01);
+    var warm = Math.min(1, Math.log(mVal) / Math.log(15));
+    if (warm <= 0.01) return out;
+
+    c.save();
+    c.globalCompositeOperation = "screen";
+    var glow = c.createLinearGradient(0, 0, cW, cH);
+    glow.addColorStop(0, "rgba(253, 186, 116, " + (warm * 0.14).toFixed(3) + ")");
+    glow.addColorStop(0.55, "rgba(249, 168, 212, " + (warm * 0.16).toFixed(3) + ")");
+    glow.addColorStop(1, "rgba(254, 240, 138, " + (warm * 0.12).toFixed(3) + ")");
+    c.fillStyle = glow;
+    c.fillRect(0, 0, cW, cH);
+    c.restore();
+    return out;
+  };
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 158 ===== -->
+<!-- ===== ПАКЕТ 159 · ТЁПЛОЕ СВЕЧЕНИЕ #cr-chips / ТАЙМЕРА + ДЫМКА У #cr-mult ===== -->
+<style>
+#cr-chips,
+#cr-timerline,
+#cr-timerbar {
+  transition: background 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease, color 0.45s ease;
+}
+
+#cr-chips {
+  border-radius: 99px !important;
+  padding: 5px 6px !important;
+  border: 1px solid transparent !important;
+}
+
+#crash-screen[data-warm="mid"] #cr-chips {
+  background: rgba(253, 186, 116, 0.09) !important;
+  border-color: rgba(253, 186, 116, 0.28) !important;
+  box-shadow: 0 8px 22px rgba(253, 186, 116, 0.14) !important;
+}
+
+#crash-screen[data-warm="high"] #cr-chips {
+  background: linear-gradient(90deg, rgba(253, 186, 116, 0.14), rgba(249, 168, 212, 0.16), rgba(254, 240, 138, 0.14)) !important;
+  border-color: rgba(254, 240, 138, 0.42) !important;
+  box-shadow: 0 10px 26px rgba(249, 168, 212, 0.22) !important;
+}
+
+#crash-screen[data-warm="mid"] #cr-timerline {
+  color: #fde68a !important;
+}
+
+#crash-screen[data-warm="high"] #cr-timerline {
+  color: #fef08a !important;
+  text-shadow: 0 0 14px rgba(253, 186, 116, 0.45);
+}
+
+#crash-screen[data-warm="mid"] #cr-timerbar {
+  border-color: rgba(253, 186, 116, 0.34) !important;
+  box-shadow: 0 0 14px rgba(253, 186, 116, 0.18) !important;
+}
+
+#crash-screen[data-warm="high"] #cr-timerbar {
+  border-color: rgba(254, 240, 138, 0.5) !important;
+  box-shadow: 0 0 18px rgba(249, 168, 212, 0.28) !important;
+}
+
+/* Лёгкая воздушная дымка вокруг #cr-mult во время полёта */
+#cr-mult {
+  isolation: isolate;
+}
+
+#cr-mult::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 210px;
+  height: 82px;
+  transform: translate(-50%, -50%) scale(0.92);
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(224, 242, 254, 0.24) 0%, rgba(216, 180, 254, 0.12) 52%, transparent 76%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity 0.35s ease, transform 0.35s ease, background 0.45s ease;
+}
+
+#crash-screen[data-flying="1"] #cr-mult::before {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+#crash-screen[data-flying="1"][data-warm="mid"] #cr-mult::before {
+  background: radial-gradient(ellipse at center, rgba(254, 240, 138, 0.28) 0%, rgba(253, 186, 116, 0.15) 54%, transparent 78%);
+}
+
+#crash-screen[data-flying="1"][data-warm="high"] #cr-mult::before {
+  background: radial-gradient(ellipse at center, rgba(254, 240, 138, 0.34) 0%, rgba(249, 168, 212, 0.2) 54%, transparent 78%);
+  transform: translate(-50%, -50%) scale(1.08);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p159) return;
+window.__p159 = 1;
+
+var origDraw159 = window.drawCrash;
+if (typeof origDraw159 === "function") {
+  window.drawCrash = function() {
+    var out = origDraw159.apply(this, arguments);
+    var scr = document.getElementById("crash-screen");
+    if (!scr) return out;
+    var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && (!crBoomAnim || crBoomAnim <= 0));
+    var mVal = flying ? (Number(crMult) || 1.01) : 1.01;
+    var warm = mVal >= 15 ? "high" : (mVal >= 5 ? "mid" : "");
+    var flyAttr = flying ? "1" : "0";
+    if (scr.getAttribute("data-flying") !== flyAttr) {
+      scr.setAttribute("data-flying", flyAttr);
+    }
+    if (scr.getAttribute("data-warm") !== warm) {
+      scr.setAttribute("data-warm", warm);
+    }
+    return out;
+  };
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 159 ===== -->
+<!-- ===== ПАКЕТ 160 · ТЁПЛЫЙ ОРЕОЛ .cb-row.mine + СМЕНА ЦВЕТА #cr-action.cash НА ×5 И ×15 ===== -->
+<style>
+#cb-list .cb-row.mine,
+#cr-action.cash {
+  transition: background 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease, color 0.35s ease !important;
+}
+
+#crash-screen[data-flying="1"][data-warm="mid"] #cb-list .cb-row.mine {
+  background: linear-gradient(90deg, rgba(254, 240, 138, 0.16), rgba(253, 186, 116, 0.14)) !important;
+  border: 1px solid rgba(253, 186, 116, 0.46) !important;
+  box-shadow: 0 4px 16px rgba(253, 186, 116, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+#crash-screen[data-flying="1"][data-warm="high"] #cb-list .cb-row.mine {
+  background: linear-gradient(90deg, rgba(254, 240, 138, 0.22), rgba(253, 186, 116, 0.18), rgba(249, 168, 212, 0.2)) !important;
+  border: 1px solid rgba(254, 240, 138, 0.62) !important;
+  box-shadow: 0 6px 22px rgba(249, 168, 212, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+#crash-screen[data-flying="1"][data-warm="mid"] #cr-action.cash {
+  background: linear-gradient(125deg, #fde68a 0%, #fb923c 52%, #f472b6 100%) !important;
+  border-color: rgba(254, 249, 195, 0.86) !important;
+  color: #291303 !important;
+  box-shadow: 0 14px 32px rgba(251, 146, 60, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.84) !important;
+}
+
+#crash-screen[data-flying="1"][data-warm="high"] #cr-action.cash {
+  background: linear-gradient(125deg, #fef9c3 0%, #f9a8d4 50%, #c4b5fd 100%) !important;
+  border-color: rgba(255, 255, 255, 0.92) !important;
+  color: #1f1035 !important;
+  box-shadow: 0 16px 36px rgba(244, 114, 182, 0.5), 0 0 22px rgba(254, 240, 138, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 160 ===== -->
+<!-- ===== ПАКЕТ 161 · ТЁПЛЫЙ КОНТУР #cr-cvwrap НА ×5/×15 + СВЕЧЕНИЕ #cr-bal ПРИ ЗАНОСЕ ===== -->
+<style>
+#cr-cvwrap {
+  transition: border-color 0.45s ease, box-shadow 0.45s ease !important;
+}
+
+#crash-screen[data-flying="1"][data-warm="mid"] #cr-cvwrap {
+  border-color: rgba(253, 186, 116, 0.56) !important;
+  box-shadow:
+    0 18px 42px rgba(7, 13, 35, 0.48),
+    0 0 24px rgba(253, 186, 116, 0.24),
+    inset 0 1px 0 rgba(254, 240, 138, 0.34) !important;
+}
+
+#crash-screen[data-flying="1"][data-warm="high"] #cr-cvwrap {
+  border-color: rgba(254, 240, 138, 0.72) !important;
+  box-shadow:
+    0 20px 46px rgba(7, 13, 35, 0.52),
+    0 0 32px rgba(249, 168, 212, 0.34),
+    0 0 18px rgba(254, 240, 138, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
+}
+
+@keyframes crBalGlow161 {
+  0% {
+    box-shadow: 0 8px 22px rgba(251, 191, 36, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    border-color: rgba(255, 255, 255, 0.65);
+  }
+  38% {
+    box-shadow: 0 0 28px rgba(134, 239, 172, 0.62), 0 0 16px rgba(254, 240, 138, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    border-color: rgba(187, 247, 208, 0.95);
+  }
+  100% {
+    box-shadow: 0 8px 22px rgba(251, 191, 36, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    border-color: rgba(255, 255, 255, 0.65);
+  }
+}
+
+#cr-bal.cr161-win-glow {
+  animation: crBalGlow161 1.45s ease-out forwards !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p161) return;
+window.__p161 = 1;
+
+var lastRoundGlow = -1;
+
+function pulseCrashBalance() {
+  var bal = document.getElementById("cr-bal");
+  if (!bal) return;
+  bal.classList.remove("cr161-win-glow");
+  void bal.offsetWidth;
+  bal.classList.add("cr161-win-glow");
+  setTimeout(function() {
+    bal.classList.remove("cr161-win-glow");
+  }, 1500);
+}
+
+var origPost161 = window.apiPost;
+if (typeof origPost161 === "function") {
+  window.apiPost = async function(ep, body) {
+    var res = await origPost161.apply(this, arguments);
+    var path = String(ep || "");
+    if (res && res.ok) {
+      if (path.indexOf("/api/crash/cashout") === 0) {
+        if (typeof crSeenIdx !== "undefined") lastRoundGlow = Number(crSeenIdx);
+        pulseCrashBalance();
+      } else if (path.indexOf("/api/crash/state") === 0 && res.me && res.me.cash) {
+        var rIdx = Number(res.idx);
+        if (rIdx !== lastRoundGlow) {
+          lastRoundGlow = rIdx;
+          pulseCrashBalance();
+        }
+      }
+    }
+    return res;
+  };
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 161 ===== -->
+<!-- ===== ПАКЕТ 162 · ПРИГЛУШЕНИЕ #cr-bets В ПОЛЁТЕ + ОРЕОЛ .cr-chip.hot ===== -->
+<style>
+#cr-bets {
+  transition: opacity 0.45s ease, transform 0.45s ease !important;
+}
+
+#crash-screen[data-flying="1"] #cr-bets {
+  opacity: 0.62 !important;
+}
+
+#crash-screen[data-flying="1"] #cr-bets:hover,
+#crash-screen[data-flying="1"] #cr-bets:active,
+#crash-screen[data-flying="1"] #cr-bets:focus-within {
+  opacity: 0.98 !important;
+}
+
+#cr-chips .cr-chip.hot {
+  border-color: var(--hot-col, rgba(224, 242, 254, 0.55)) !important;
+  box-shadow:
+    0 0 18px var(--hot-glow, rgba(186, 230, 253, 0.34)),
+    0 4px 14px rgba(8, 15, 38, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+  transition: box-shadow 0.4s ease, border-color 0.4s ease !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p162) return;
+window.__p162 = 1;
+
+function hexToRgba(hex, alpha) {
+  var h = String(hex || "").replace("#", "");
+  if (h.length !== 6) return "rgba(186, 230, 253, " + alpha + ")";
+  var r = parseInt(h.slice(0, 2), 16);
+  var g = parseInt(h.slice(2, 4), 16);
+  var b = parseInt(h.slice(4, 6), 16);
+  return "rgba(" + r + ", " + g + ", " + b + ", " + alpha + ")";
+}
+
+function paintHotChipGlow() {
+  var chip = document.querySelector("#cr-chips .cr-chip.hot");
+  if (!chip) return;
+  var raw = (chip.textContent || "").replace(",", ".").replace(/[^0-9.]/g, "");
+  var m = Math.max(1.01, parseFloat(raw) || 1.01);
+  var col = (typeof window.crColor === "function") ? window.crColor(m) : "#dbeafe";
+  chip.style.setProperty("--hot-col", hexToRgba(col, 0.72));
+  chip.style.setProperty("--hot-glow", hexToRgba(col, 0.38));
+}
+
+var origChips162 = window.renderChips;
+if (typeof origChips162 === "function") {
+  window.renderChips = function() {
+    var out = origChips162.apply(this, arguments);
+    paintHotChipGlow();
+    return out;
+  };
+}
+
+paintHotChipGlow();
+setInterval(paintHotChipGlow, 800);
+})();
+</script>
+<!-- ===== /ПАКЕТ 162 ===== -->
+<!-- ===== ПАКЕТ 163 · ПЛАВНОЕ ПОЯВЛЕНИЕ .cr-chip.hot + ПУЛЬС ЛИНИИ АВТОВЫВОДА ===== -->
+<style>
+@keyframes crHotEnter163 {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.86);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1);
+  }
+}
+
+#cr-chips .cr-chip.hot.cr163-enter {
+  animation: crHotEnter163 0.46s cubic-bezier(0.2, 0.82, 0.28, 1) forwards !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p163) return;
+window.__p163 = 1;
+
+var lastHistSig = "";
+var origChips163 = window.renderChips;
+if (typeof origChips163 === "function") {
+  window.renderChips = function(arr) {
+    var sig = Array.isArray(arr) ? arr.slice(0, 6).map(function(v) { return Number(v || 0).toFixed(2); }).join("|") : "";
+    var isNewRound = !!(lastHistSig && sig && sig !== lastHistSig);
+    if (sig) lastHistSig = sig;
+    var out = origChips163.apply(this, arguments);
+    if (isNewRound) {
+      var hot = document.querySelector("#cr-chips .cr-chip.hot");
+      if (hot) {
+        hot.classList.remove("cr163-enter");
+        void hot.offsetWidth;
+        hot.classList.add("cr163-enter");
+      }
+    }
+    return out;
+  };
+}
+
+var scaleTop163 = 2.0;
+var prevTs163 = Date.now();
+var origDraw163 = window.drawCrash;
+if (typeof origDraw163 === "function") {
+  window.drawCrash = function() {
+    var out = origDraw163.apply(this, arguments);
+    var c = (typeof cctx !== "undefined") ? cctx : null;
+    if (!c) return out;
+
+    var now = Date.now();
+    var dt = Math.min(0.05, (now - prevTs163) / 1000);
+    prevTs163 = now;
+
+    var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && (!crBoomAnim || crBoomAnim <= 0));
+    var hasAuto = (typeof crPlaced !== "undefined" && crPlaced && typeof crAutoOn !== "undefined" && crAutoOn && typeof crAutoX !== "undefined" && Number(crAutoX) > 1.01);
+    var autoTarget = hasAuto ? Number(crAutoX) : 0;
+    var mVal = flying ? Math.max(1.01, Number(crMult) || 1.01) : 1.01;
+
+    if (flying) {
+      var want = Math.max(2.0, mVal * 1.25, hasAuto ? autoTarget * 1.2 : 2.0);
+      if (want > scaleTop163) scaleTop163 += (want - scaleTop163) * Math.min(1, dt * 3.6);
+    } else if (!crBoomAnim) {
+      scaleTop163 = Math.max(2.0, hasAuto ? autoTarget * 1.2 : 2.0);
+    }
+
+    if (!flying || !hasAuto || (typeof crCashed !== "undefined" && crCashed)) return out;
+    if (mVal >= autoTarget || autoTarget > scaleTop163) return out;
+
+    var approach = (mVal - 1.0) / Math.max(0.05, autoTarget - 1.0);
+    if (approach < 0.72) return out;
+
+    var closeness = Math.min(1, (approach - 0.72) / 0.28);
+    var pulse = 0.5 + 0.5 * Math.sin(now * 0.011);
+    var gx1 = 50;
+    var gx2 = cW - 20;
+    var gy1 = 24;
+    var gy2 = cH - 30;
+    var aRatio = Math.min(0.92, Math.max(0, (autoTarget - 1) / (scaleTop163 - 1)));
+    var ay = gy2 - (gy2 - gy1) * aRatio;
+
+    c.save();
+    c.strokeStyle = "rgba(254, 240, 138, " + (closeness * (0.22 + pulse * 0.34)).toFixed(3) + ")";
+    c.lineWidth = 4 + pulse * 3.5;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(gx1, ay);
+    c.lineTo(gx2, ay);
+    c.stroke();
+    c.restore();
+    return out;
+  };
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 163 ===== -->
+<!-- ===== ПАКЕТ 164 · ВСПЫШКА АВТОВЫВОДА НА #cr-cvwrap + ДЫХАНИЕ #cr-action ===== -->
+<style>
+#cr-cvwrap {
+  position: relative;
+}
+
+#cr164-auto-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  background: radial-gradient(circle at 55% 45%, rgba(254, 249, 195, 0.56) 0%, rgba(167, 243, 208, 0.28) 46%, rgba(186, 230, 253, 0) 78%);
+}
+
+@keyframes crAutoFlash164 {
+  0%   { opacity: 0; transform: scale(0.96); }
+  22%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.03); }
+}
+
+#cr164-auto-flash.on {
+  animation: crAutoFlash164 0.85s ease-out forwards;
+}
+
+@keyframes crActionBreath164 {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 12px 28px rgba(125, 211, 252, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
+  50% {
+    transform: scale(1.022);
+    box-shadow: 0 14px 34px rgba(167, 243, 208, 0.52), 0 0 22px rgba(254, 240, 138, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+}
+
+#cr-action.cr164-breath:not(.cash):not(.cool) {
+  animation: crActionBreath164 1.1s ease-in-out infinite !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p164) return;
+window.__p164 = 1;
+
+var flashedRound = -1;
+var wasCashed = false;
+
+function triggerAutoFlash() {
+  var wrap = document.getElementById("cr-cvwrap");
+  if (!wrap) return;
+  var layer = document.getElementById("cr164-auto-flash");
+  if (!layer) {
+    layer = document.createElement("div");
+    layer.id = "cr164-auto-flash";
+    wrap.appendChild(layer);
+  }
+  layer.classList.remove("on");
+  void layer.offsetWidth;
+  layer.classList.add("on");
+}
+
+var origTick164 = window.crashTick;
+if (typeof origTick164 === "function") {
+  window.crashTick = function() {
+    var out = origTick164.apply(this, arguments);
+    var curIdx = (typeof crSeenIdx !== "undefined") ? Number(crSeenIdx) : -1;
+    var flying = (typeof crPhase !== "undefined" && crPhase === "fly");
+    var cashed = (typeof crCashed !== "undefined" && !!crCashed);
+    var autoOn = (typeof crAutoOn !== "undefined" && !!crAutoOn);
+
+    if (flying && cashed && !wasCashed && autoOn && curIdx !== flashedRound) {
+      flashedRound = curIdx;
+      triggerAutoFlash();
+    }
+    wasCashed = cashed;
+
+    var btn = document.getElementById("cr-action");
+    var timerEl = document.getElementById("cr-timer");
+    if (btn && timerEl) {
+      var isBet = (typeof crPhase !== "undefined" && crPhase === "bet");
+      var placed = (typeof crPlaced !== "undefined" && !!crPlaced);
+      var m = (timerEl.textContent || "").match(/(\d+)\s*с/);
+      var sec = m ? parseInt(m[1], 10) : 99;
+      btn.classList.toggle("cr164-breath", isBet && !placed && sec > 0 && sec <= 3);
+    }
+    return out;
+  };
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 164 ===== -->
+<!-- ===== ПАКЕТ 165 · СВЕЧЕНИЕ #cr-timerfill НА 3 С + ВСПЫШКА РАМКИ #bet-card ===== -->
+<style>
+@keyframes crTimerGlow165 {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(254, 240, 138, 0.45), 0 0 18px rgba(249, 168, 212, 0.25);
+    filter: brightness(1.06);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(254, 240, 138, 0.85), 0 0 26px rgba(249, 168, 212, 0.55);
+    filter: brightness(1.22);
+  }
+}
+
+#cr-timerfill.cr165-hot {
+  background: linear-gradient(90deg, #fef08a, #fdba74, #f9a8d4) !important;
+  animation: crTimerGlow165 0.9s ease-in-out infinite !important;
+}
+
+@keyframes crBetCardFlash165 {
+  0% {
+    border-top-color: rgba(254, 240, 138, 0.95);
+    box-shadow: 0 -10px 30px rgba(254, 240, 138, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+  100% {
+    border-top-color: rgba(224, 242, 254, 0.34);
+    box-shadow: none;
+  }
+}
+
+#bet-card.cr165-chip-flash {
+  animation: crBetCardFlash165 0.55s ease-out forwards !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p165) return;
+window.__p165 = 1;
+
+var origTick165 = window.crashTick;
+if (typeof origTick165 === "function") {
+  window.crashTick = function() {
+    var out = origTick165.apply(this, arguments);
+    var fill = document.getElementById("cr-timerfill");
+    var timerEl = document.getElementById("cr-timer");
+    if (fill && timerEl) {
+      var isBet = (typeof crPhase !== "undefined" && crPhase === "bet");
+      var m = (timerEl.textContent || "").match(/(\d+)\s*с/);
+      var sec = m ? parseInt(m[1], 10) : 99;
+      fill.classList.toggle("cr165-hot", isBet && sec > 0 && sec <= 3);
+    }
+    return out;
+  };
+}
+
+document.addEventListener("click", function(e) {
+  var chip = e.target && e.target.closest ? e.target.closest("#bet-card .bet-chip") : null;
+  if (!chip) return;
+  var card = document.getElementById("bet-card");
+  if (!card) return;
+  card.classList.remove("cr165-chip-flash");
+  void card.offsetWidth;
+  card.classList.add("cr165-chip-flash");
+}, {passive: true});
+})();
+</script>
+<!-- ===== /ПАКЕТ 165 ===== -->
+<!-- ===== ПАКЕТ 166 · ПОДСВЕТКА #bet-input + ОТКЛИК #bet-auto-check ===== -->
+<style>
+#bet-input {
+  transition: border-color 0.28s ease, box-shadow 0.28s ease, color 0.28s ease !important;
+}
+
+@keyframes crBetInputGlow166 {
+  0% {
+    border-color: rgba(254, 240, 138, 0.92);
+    box-shadow: 0 0 0 3px rgba(254, 240, 138, 0.22), 0 0 18px rgba(186, 230, 253, 0.34);
+  }
+  100% {
+    border-color: rgba(224, 242, 254, 0.28);
+    box-shadow: none;
+  }
+}
+
+#bet-input.cr166-glow {
+  animation: crBetInputGlow166 0.6s ease-out forwards !important;
+}
+
+#bet-auto-check {
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.22s cubic-bezier(0.2, 1.35, 0.35, 1) !important;
+}
+
+#bet-auto-check.on {
+  background: linear-gradient(135deg, #bbf7d0, #7dd3fc) !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
+  color: #0b1633 !important;
+  box-shadow: 0 0 14px rgba(167, 243, 208, 0.45) !important;
+}
+
+@keyframes crAutoPop166 {
+  0%   { transform: scale(0.84); }
+  55%  { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+#bet-auto-check.cr166-pop {
+  animation: crAutoPop166 0.32s cubic-bezier(0.2, 1.3, 0.35, 1) forwards !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p166) return;
+window.__p166 = 1;
+
+function flashBetInput() {
+  var inp = document.getElementById("bet-input");
+  if (!inp) return;
+  inp.classList.remove("cr166-glow");
+  void inp.offsetWidth;
+  inp.classList.add("cr166-glow");
+}
+
+document.addEventListener("input", function(e) {
+  if (e.target && e.target.id === "bet-input") {
+    flashBetInput();
+  }
+}, true);
+
+document.addEventListener("click", function(e) {
+  var chip = e.target && e.target.closest ? e.target.closest("#bet-card .bet-chip") : null;
+  if (chip) {
+    setTimeout(flashBetInput, 10);
+    return;
+  }
+  var chk = e.target && e.target.closest ? e.target.closest("#bet-auto-check") : null;
+  if (chk) {
+    chk.classList.remove("cr166-pop");
+    void chk.offsetWidth;
+    chk.classList.add("cr166-pop");
+  }
+}, {passive: true});
+})();
+</script>
+<!-- ===== /ПАКЕТ 166 ===== -->
 </body>
 </html>
