@@ -2344,10 +2344,14 @@ class ApiHandler(BaseHTTPRequestHandler):
                     ghash = hashlib.sha256(seed.encode()).hexdigest()
                     _pass_add_xp(uid, stake * 0.2)
                 if win:
-                    feed_win("⬆️ <b>Апгрейд</b>", uid, display_name(user), int(stake),
-                             round(g["price"] / stake, 2), int(g["price"]),
-                             extra=f"🎁 Подарок: <b>{esc(g['name'])}</b>", img="upgrade",
-                             meta={"chance": round(chance * 100, 1)})
+                    threading.Timer(
+                        7.2,
+                        feed_win,
+                        args=("⬆️ <b>Апгрейд</b>", uid, display_name(user), int(stake),
+                              round(g["price"] / stake, 2), int(g["price"])),
+                        kwargs={"extra": f"🎁 Подарок: <b>{esc(g['name'])}</b>", "img": "upgrade",
+                                "meta": {"chance": round(chance * 100, 1)}}
+                    ).start()
                 self._reply(200, json.dumps({"ok": True, "win": win,
                                              "chance": round(chance * 100, 2),
                                              "mult": round(g["price"] / stake, 2),
