@@ -11989,5 +11989,1417 @@ document.addEventListener("click", function(e) {
 })();
 </script>
 <!-- ===== /ПАКЕТ 188 ===== -->
+<!-- ===== ПАКЕТ 189 · СТЕКЛЯННЫЙ AUTO-STEPPER + ПАСТЕЛЬНАЯ .m-rep + ПОДСВЕТКА .bet-chip ===== -->
+<style>
+/* 1. Стеклянная капсула степпера автовывода (− / x1.50 / +) */
+#auto-stepper{
+  gap:10px !important;
+  padding:8px 14px !important;
+  border-radius:99px !important;
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(224,242,254,.22) !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  backdrop-filter:blur(8px) !important;
+  box-shadow:0 6px 20px rgba(15,23,42,.25), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+#auto-x{
+  color:#f8fafc !important;
+  font-weight:800 !important;
+  font-variant-numeric:tabular-nums !important;
+  text-shadow:0 0 10px rgba(186,230,253,.35) !important;
+}
+.stepper-btn{
+  width:32px !important;
+  height:32px !important;
+  border-radius:99px !important;
+  color:#e0f2fe !important;
+  background:rgba(255,255,255,.10) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18) !important;
+  transition:transform .12s ease, background .2s ease !important;
+}
+.stepper-btn:active{
+  transform:scale(.9) !important;
+  background:rgba(255,255,255,.2) !important;
+}
+
+/* 2. Пастельная капсула «Повтор ставки» */
+.m-rep{
+  max-width:220px !important;
+  padding:10px 22px !important;
+  border-radius:99px !important;
+  font-weight:900 !important;
+  font-size:13px !important;
+  letter-spacing:.2px !important;
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#93c5fd,#a5b4fc 55%,#c4b5fd) !important;
+  border:1px solid rgba(255,255,255,.6) !important;
+  box-shadow:0 8px 24px rgba(125,211,252,.28), inset 0 1px 0 rgba(255,255,255,.65) !important;
+  transition:transform .12s ease, filter .2s ease !important;
+}
+.m-rep:active{
+  transform:scale(.96) !important;
+  filter:brightness(1.12) !important;
+}
+@keyframes crRepOk189{
+  0%   {transform:scale(.96)}
+  55%  {transform:scale(1.07)}
+  100% {transform:scale(1)}
+}
+.m-rep.cr189-ok{animation:crRepOk189 .3s cubic-bezier(.2,1.3,.35,1) forwards !important}
+
+/* 3. Стеклянные чипы ставки (10 / +100 / +250) с пастельной подсветкой */
+#bet-card .bet-chip{
+  padding:12px 20px !important;
+  border-radius:99px !important;
+  font-weight:800 !important;
+  font-size:14px !important;
+  color:#f8fafc !important;
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  transition:transform .12s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease !important;
+}
+#bet-card .bet-chip:active{transform:scale(.93) !important}
+@keyframes crChipLit189{
+  0%{
+    border-color:rgba(254,240,138,.95);
+    box-shadow:0 0 0 3px rgba(254,240,138,.25), 0 0 20px rgba(186,230,253,.4);
+  }
+  100%{
+    border-color:rgba(224,242,254,.24);
+    box-shadow:0 6px 18px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.16);
+  }
+}
+#bet-card .bet-chip.cr189-lit{animation:crChipLit189 .6s ease-out forwards !important}
+</style>
+<script>
+(function(){
+"use strict";
+if (window.__p189) return;
+window.__p189 = 1;
+
+function pop(el, cls){
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+document.addEventListener("click", function(e){
+  if (!e.target || !e.target.closest) return;
+  var chip = e.target.closest("#bet-card .bet-chip");
+  if (chip){ pop(chip, "cr189-lit"); return; }
+  var rep = e.target.closest(".m-rep");
+  if (rep){ pop(rep, "cr189-ok"); }
+}, {passive:true});
+})();
+</script>
+<!-- ===== /ПАКЕТ 189 ===== -->
+<!-- ===== ПАКЕТ 190 · СТЕКЛЯННЫЕ ЧИПЫ ИСТОРИИ #cr-chips + ПАСТЕЛЬНЫЙ .hot ===== -->
+<style>
+/* 1. Стекло для чипов истории */
+#cr-chips .cr-chip{
+  color:#e2e8f0 !important;
+  font-variant-numeric:tabular-nums !important;
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(224,242,254,.2) !important;
+  border-radius:99px !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:0 5px 16px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.14) !important;
+  transition:background .3s ease, border-color .3s ease, box-shadow .3s ease !important;
+}
+
+/* 2. Горячий (последний) чип — пастельная мятно-жёлтая вспышка */
+#cr-chips .cr-chip.hot{
+  color:#1e293b !important;
+  background:linear-gradient(125deg,#fef9c3,#bbf7d0 60%,#bae6fd) !important;
+  border-color:rgba(255,255,255,.75) !important;
+  box-shadow:0 6px 20px rgba(254,240,138,.3), inset 0 1px 0 rgba(255,255,255,.7) !important;
+}
+@keyframes crHotGlow190{
+  0%{box-shadow:0 0 0 0 rgba(254,240,138,.55), inset 0 1px 0 rgba(255,255,255,.7)}
+  70%{box-shadow:0 0 0 8px rgba(254,240,138,0), inset 0 1px 0 rgba(255,255,255,.7)}
+  100%{box-shadow:0 6px 20px rgba(254,240,138,.3), inset 0 1px 0 rgba(255,255,255,.7)}
+}
+#cr-chips .cr-chip.hot{animation:crHotGlow190 .9s ease-out !important}
+</style>
+<!-- ===== /ПАКЕТ 190 ===== -->
+<!-- ===== ПАКЕТ 191 · АРЕНА: СТЕКЛЯННЫЕ ЧИПЫ .ar-chip + ПАСТЕЛЬНАЯ ПОЛОСА ТАЙМЕРА ===== -->
+<style>
+/* 1. Чипы ставки Арены — стекло, как в краше */
+.ar-chip{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  color:#e2e8f0 !important;
+  border-radius:99px !important;
+  padding:13px 18px !important;
+  font-size:14px !important;
+  font-variant-numeric:tabular-nums !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  transition:transform .12s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease !important;
+}
+.ar-chip:active{transform:scale(.93) !important}
+
+/* 2. Выбранный чип .sel — пастельная капсула мятно-небесная, как ×1.5 в карточке ставки */
+.ar-chip.sel{
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#fef9c3,#bbf7d0 55%,#bae6fd) !important;
+  border-color:rgba(255,255,255,.75) !important;
+  box-shadow:0 8px 24px rgba(125,211,252,.32), inset 0 1px 0 rgba(255,255,255,.7) !important;
+}
+
+/* 3. Полоса таймера Арены — стеклянный трек + пастельный градиент вместо жёлто-красного */
+#ar-timerbar{
+  height:8px !important;
+  border-radius:99px !important;
+  background:rgba(255,255,255,.1) !important;
+  border:1px solid rgba(224,242,254,.16) !important;
+}
+#ar-timerfill{
+  border-radius:99px !important;
+  background:linear-gradient(90deg,#93c5fd,#c4b5fd,#fbcfe8,#fde68a) !important;
+  transition:width .3s linear !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 191 ===== -->
+<!-- ===== ПАКЕТ 192 · БАШНЯ: СТЕКЛЯННЫЕ .tw-chip + ПОЛЕ #tw-bet + КАПСУЛА #tw-ladder ===== -->
+<style>
+/* 1. Чипы ставки Башни — стекло вместо фиолетовых плашек */
+.tw-chip{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  color:#e2e8f0 !important;
+  border-radius:99px !important;
+  font-variant-numeric:tabular-nums !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+.tw-chip:active{transform:scale(.9) !important;background:rgba(255,255,255,.16) !important}
+
+/* 2. Поле ставки — стеклянное, мягкий голубой фокус вместо жёлтого */
+#tw-bet{
+  background:rgba(255,255,255,.07) !important;
+  border:1.5px solid rgba(224,242,254,.28) !important;
+  border-radius:14px !important;
+  color:#f8fafc !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  backdrop-filter:blur(8px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.14) !important;
+  transition:border-color .25s ease, box-shadow .25s ease !important;
+}
+#tw-bet:focus{
+  border-color:rgba(147,197,253,.85) !important;
+  box-shadow:0 0 0 3px rgba(147,197,253,.22), 0 6px 18px rgba(7,13,35,.25) !important;
+}
+
+/* 3. Лестница множителей — стеклянная капсула, джекпот светится */
+#tw-ladder{
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(224,242,254,.2) !important;
+  color:#c7d6ee !important;
+  border-radius:14px !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+#tw-ladder b{
+  color:#fde68a !important;
+  text-shadow:0 0 10px rgba(254,240,138,.4) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 192 ===== -->
+
+<!-- ===== ПАКЕТ 193 · АРЕНА: СТЕКЛЯННЫЙ #ar-players + ПАСТЕЛЬНЫЕ ТОСТЫ + КАПСУЛА #ar-hash ===== -->
+<style>
+/* 1. Список игроков Арены — стеклянный блок и мягкие строки */
+#ar-players{
+  background:rgba(255,255,255,.06) !important;
+  border:1px solid rgba(224,242,254,.2) !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  backdrop-filter:blur(8px) !important;
+  box-shadow:0 6px 20px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+.ap-head{color:#9db4d6 !important}
+.ap-row{border-top:1px solid rgba(224,242,254,.1) !important}
+.ap-amt{color:#fde68a !important}
+.ap-row.mine{
+  background:linear-gradient(90deg,rgba(147,197,253,.16),rgba(167,243,208,.12)) !important;
+  border-radius:10px !important;
+}
+
+/* 2. Тосты — пастельная стеклянная капсула (успех) и отдельная мягко-красная (ошибка) */
+#toast{
+  background:rgba(13,22,45,.72) !important;
+  border:1.5px solid rgba(167,243,208,.75) !important;
+  color:#f8fafc !important;
+  border-radius:99px !important;
+  padding:11px 20px !important;
+  -webkit-backdrop-filter:blur(10px) !important;
+  backdrop-filter:blur(10px) !important;
+  box-shadow:0 8px 26px rgba(7,13,35,.4), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+#toast.err{
+  border-color:rgba(252,165,165,.8) !important;
+  box-shadow:0 8px 26px rgba(60,10,10,.35), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+
+/* 3. Подпись хэша — маленькая капсула «Проверка честности» */
+#ar-hash{
+  display:block !important;
+  max-width:430px !important;
+  margin:10px auto 0 !important;
+  padding:7px 14px !important;
+  border-radius:99px !important;
+  font-size:10.5px !important;
+  color:#93c5fd !important;
+  background:rgba(255,255,255,.06) !important;
+  border:1px solid rgba(224,242,254,.18) !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 193 ===== -->
+<!-- ===== ПАКЕТ 194 · БАШНЯ: #tw-fair + #tw-hchip + ПАСТЕЛЬНЫЕ #tw-start / #tw-cash ===== -->
+<style>
+/* 1. «Проверка честности» — стеклянная капсула вместо фиолетовой плашки */
+#tw-fair{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  color:#bae6fd !important;
+  border-radius:99px !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+
+/* 2. История раундов — блок и чипы в стекле, мята для побед, мягкая роза для проигрышей */
+#tw-hist{
+  background:rgba(255,255,255,.05) !important;
+  border:1px solid rgba(224,242,254,.16) !important;
+  border-radius:14px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1) !important;
+}
+.tw-hchip{
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(224,242,254,.2) !important;
+  color:#bbf7d0 !important;
+  border-radius:99px !important;
+  font-variant-numeric:tabular-nums !important;
+}
+.tw-hchip.lost{color:#fca5a5 !important}
+
+/* 3. Кнопки «Играть» и «Забрать» — пастельный градиент, мягкое свечение вместо ступеньки */
+#tw-start,#tw-cash{
+  border:none !important;
+  border-radius:99px !important;
+  font-size:15px !important;
+  font-weight:900 !important;
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#a7f3d0,#93c5fd 55%,#c4b5fd) !important;
+  box-shadow:0 8px 24px rgba(147,197,253,.3), inset 0 1px 0 rgba(255,255,255,.65) !important;
+  transition:transform .12s ease, filter .2s ease !important;
+}
+#tw-start:active,#tw-cash:active{transform:scale(.96) !important;filter:brightness(1.08) !important}
+#tw-cash{
+  background:linear-gradient(125deg,#fef9c3,#bbf7d0 60%,#93c5fd) !important;
+  box-shadow:0 8px 24px rgba(254,240,138,.3), inset 0 1px 0 rgba(255,255,255,.65) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 194 ===== -->
+
+<!-- ===== ПАКЕТ 195 · ПОЛЕ АРЕНЫ #ar-stake + СТЕКЛЯННЫЕ ДВЕРИ .tw-door ===== -->
+<style>
+/* 1. Поле ставки Арены — стекло и мягкий голубой фокус вместо жёлтого */
+#ar-stake{
+  background:rgba(255,255,255,.07) !important;
+  border:1.5px solid rgba(224,242,254,.28) !important;
+  border-radius:14px !important;
+  color:#f8fafc !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  backdrop-filter:blur(8px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.14) !important;
+  transition:border-color .25s ease, box-shadow .25s ease !important;
+}
+#ar-stake:focus{
+  border-color:rgba(147,197,253,.85) !important;
+  box-shadow:0 0 0 3px rgba(147,197,253,.22), 0 6px 18px rgba(7,13,35,.25) !important;
+}
+
+/* 2. Двери башни — пастельное стекло вместо фиолетового градиента */
+.tw-door{
+  background:linear-gradient(160deg,rgba(148,163,255,.16),rgba(255,255,255,.05)) !important;
+  border:1px solid rgba(224,242,254,.26) !important;
+  color:#e8ddff !important;
+  -webkit-backdrop-filter:blur(4px) !important;
+  backdrop-filter:blur(4px) !important;
+  box-shadow:0 4px 14px rgba(7,13,35,.3), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+/* Свечение активного этажа — мягкий голубой вместо сиреневого */
+@keyframes twGlow{0%,100%{box-shadow:0 0 6px rgba(147,197,253,.25)}50%{box-shadow:0 0 16px rgba(147,197,253,.55)}}
+</style>
+<!-- ===== /ПАКЕТ 195 ===== -->
+<!-- ===== ПАКЕТ 196 · АРЕНА: СТЕКЛЯННАЯ КАРТОЧКА РЕЗУЛЬТАТА + ПАСТЕЛЬНАЯ КНОПКА ===== -->
+<style>
+/* 1. Карточка результата — стеклянный лист в общей гамме */
+#ar-res-card{
+  background:
+    radial-gradient(circle at 22% 0%, rgba(147,197,253,.22), transparent 55%),
+    radial-gradient(circle at 85% 8%, rgba(216,180,254,.2), transparent 55%),
+    linear-gradient(175deg,#16224a,#0e1633) !important;
+  border-top:1px solid rgba(224,242,254,.32) !important;
+}
+#ar-res-row{
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(224,242,254,.2) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+
+/* 2. Бейдж множителя — пастельная мятно-небесная капсула (перекрывает зелёный/серый из JS) */
+#ar-res-mult{
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#bbf7d0,#93c5fd 60%,#c4b5fd) !important;
+  border-radius:99px !important;
+  box-shadow:0 4px 14px rgba(125,211,252,.3), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+
+/* 3. Кнопка «Закрыть» — пастельный градиент вместо белой */
+#ar-res-close{
+  background:linear-gradient(125deg,#a7f3d0,#93c5fd 55%,#c4b5fd) !important;
+  color:#0b1633 !important;
+  border-radius:99px !important;
+  border:1px solid rgba(255,255,255,.6) !important;
+  box-shadow:0 8px 24px rgba(147,197,253,.3), inset 0 1px 0 rgba(255,255,255,.65) !important;
+  transition:transform .12s ease, filter .2s ease !important;
+}
+#ar-res-close:active{transform:scale(.96) !important;filter:brightness(1.08) !important}
+</style>
+<!-- ===== /ПАКЕТ 196 ===== -->
+
+<!-- ===== ПАКЕТ 197 · АПГРЕЙД: КНОПКА #u2-go + СТЕКЛЯННЫЕ .u2-g + ПАСТЕЛЬНАЯ ДУГА ===== -->
+<style>
+/* 1. Кнопка «⬆️ Апгрейд за N ⭐» — пастельный градиент с тёмным текстом */
+#u2-go{
+  border-radius:99px !important;
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#a7f3d0,#93c5fd 55%,#c4b5fd) !important;
+  border:1px solid rgba(255,255,255,.6) !important;
+  box-shadow:0 8px 24px rgba(147,197,253,.3), inset 0 1px 0 rgba(255,255,255,.65) !important;
+  transition:transform .12s ease, filter .2s ease !important;
+}
+#u2-go:active{transform:scale(.96) !important;filter:brightness(1.08) !important}
+
+/* 2. Карточки подарков — стекло, выбранная светится пастелью */
+.u2-g{
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(224,242,254,.2) !important;
+  border-radius:14px !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:0 6px 16px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+.u2-g.sel{
+  border-color:rgba(255,255,255,.8) !important;
+  background:linear-gradient(150deg,rgba(254,249,195,.3),rgba(167,243,208,.22),rgba(186,230,253,.24)) !important;
+  box-shadow:0 0 18px rgba(254,240,138,.35), 0 6px 16px rgba(7,13,35,.25) !important;
+}
+
+/* 3. Дуга-сектор и вспышка проигрыша — пастель вместо жёлто-красного */
+#u2Grad stop:first-child{stop-color:#93c5fd}
+#u2Grad stop:last-child{stop-color:#c4b5fd}
+#u2-arc{filter:drop-shadow(0 0 9px rgba(147,197,253,.6)) !important}
+#u2-flash.lose{
+  background:radial-gradient(circle,rgba(252,165,165,.38),rgba(186,230,253,.16) 55%,transparent 75%) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 197 ===== -->
+
+<!-- ===== ПАКЕТ 198 · КЕЙСЫ: ПАСТЕЛЬНЫЕ РЕДКОСТИ + МЯГКИЕ КНОПКИ · СТАТУС БАШНИ ===== -->
+<style>
+/* 1. Свечение редкостей — пастель (переопределяем кадры анимаций) */
+@keyframes mCGlow{0%{text-shadow:0 0 0 rgba(254,249,195,0)}30%{text-shadow:0 0 26px rgba(254,249,195,.9),0 0 50px rgba(254,240,138,.45)}100%{text-shadow:0 0 0 rgba(254,249,195,0)}}
+@keyframes mCEpic{0%{transform:scale(1)}25%{transform:scale(1.45) rotate(-8deg);text-shadow:0 0 30px rgba(196,181,253,.9),0 0 60px rgba(196,181,253,.5)}50%{transform:scale(1.3) rotate(6deg);text-shadow:0 0 30px rgba(254,249,195,.85)}75%{transform:scale(1.4) rotate(-5deg)}100%{transform:scale(1)}}
+.m-cbox.r-jack{box-shadow:0 0 22px rgba(254,240,138,.4) !important;border-radius:12px !important}
+
+/* 2. Полноэкранная вспышка джекпота — мягкая кремовая */
+.m-jack-flash{background:radial-gradient(circle,rgba(254,249,195,.45),rgba(254,240,138,0) 70%) !important}
+
+/* 3. Кнопки «Вскрыть» — приглушаем цвет с сохранением различий тиров; статус Башни — в голубую гамму */
+#m-cases .card-btn{
+  filter:saturate(.72) brightness(1.1) !important;
+  border-radius:99px !important;
+  box-shadow:0 4px 14px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.3) !important;
+}
+#tw-info{
+  color:#bae6fd !important;
+  text-shadow:0 0 10px rgba(147,197,253,.25) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 198 ===== -->
+<!-- ===== ПАКЕТ 199 · ОКНО ПОБЕДЫ АПГРЕЙДА #u2-win — СТЕКЛО + ПАСТЕЛЬНЫЕ КНОПКИ ===== -->
+<style>
+/* 1. Само окно — глубокое тёмно-синее стекло вместо чёрной заливки */
+#u2-win{
+  background:rgba(10,16,38,.78) !important;
+  -webkit-backdrop-filter:blur(14px) !important;
+  backdrop-filter:blur(14px) !important;
+}
+#u2-win .ttl{
+  color:#fde68a !important;
+  text-shadow:0 0 18px rgba(254,240,138,.35) !important;
+}
+#u2-win .sub{color:#9db4d6 !important}
+
+/* 2. «🎁 Вывести подарок» — пастельный градиент вместо жёлто-оранжевого */
+#u2-wbtn{
+  border-radius:99px !important;
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#a7f3d0,#93c5fd 55%,#c4b5fd) !important;
+  border:1px solid rgba(255,255,255,.6) !important;
+  box-shadow:0 8px 24px rgba(147,197,253,.32), inset 0 1px 0 rgba(255,255,255,.65) !important;
+  transition:transform .12s ease, filter .2s ease !important;
+}
+#u2-wbtn:active{transform:scale(.96) !important;filter:brightness(1.08) !important}
+
+/* 3. «Продать» и «Оставить» — пастель в той же гамме */
+#u2-sell-btn{
+  border-radius:99px !important;
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#fef9c3,#bbf7d0 60%,#a7f3d0) !important;
+  border:1px solid rgba(255,255,255,.55) !important;
+  box-shadow:0 8px 22px rgba(167,243,208,.28), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+#u2-keep-btn{
+  border-radius:99px !important;
+  color:#bae6fd !important;
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.26) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 199 ===== -->
+
+<!-- ===== ПАКЕТ 200 · КНОПКА АРЕНЫ #ar-action + СТЕКЛЯННЫЕ СТАТЫ .stat-row ===== -->
+<style>
+/* 1. «Занять место» — пастельный градиент вместо белой */
+#ar-action{
+  border-radius:99px !important;
+  font-size:16px !important;
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#a7f3d0,#93c5fd 55%,#c4b5fd) !important;
+  border:1px solid rgba(255,255,255,.6) !important;
+  box-shadow:0 8px 24px rgba(147,197,253,.3), inset 0 1px 0 rgba(255,255,255,.65) !important;
+  transition:transform .12s ease, filter .2s ease !important;
+}
+#ar-action:active{transform:scale(.96) !important;filter:brightness(1.08) !important}
+
+/* 2. Мягкие состояния: отмена — пастельная роза, ожидание — тёмное стекло */
+#ar-action.cancel{
+  color:#fff !important;
+  background:linear-gradient(125deg,#fb7185,#f472b6) !important;
+  border:1px solid rgba(255,255,255,.45) !important;
+  box-shadow:0 8px 24px rgba(251,113,133,.28), inset 0 1px 0 rgba(255,255,255,.4) !important;
+}
+#ar-action.cool{
+  background:rgba(255,255,255,.07) !important;
+  color:#9fd9a0 !important;
+  border:1px solid rgba(224,242,254,.2) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+
+/* 3. Статы в меню — стеклянные строки, цифры мягче */
+.stat-row{
+  background:rgba(255,255,255,.06) !important;
+  border:1px solid rgba(224,242,254,.18) !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+.stat-row b{color:#fde68a !important;text-shadow:0 0 10px rgba(254,240,138,.25) !important}
+</style>
+<!-- ===== /ПАКЕТ 200 ===== -->
+
+<!-- ===== ПАКЕТ 201 · КОЛЕСО ФОРТУНЫ (ПАСТЕЛЬНЫЙ ФИЛЬТР) + МАГАЗИН ПОДАРКОВ ===== -->
+<style>
+/* 1. Пастелизация колеса — мягкий фильтр на canvas (логика спина не тронута) */
+#m-wc,#m143-wheel-cv{
+  filter:saturate(.55) brightness(1.14) !important;
+}
+
+/* 2. Карточки магазина — стеклянные */
+#gifts-shop .card{
+  background:rgba(255,255,255,.06) !important;
+  border:1px solid rgba(224,242,254,.2) !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  backdrop-filter:blur(8px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+
+/* 3. «Купить» — пастельный градиент вместо красной плашки */
+#gifts-shop .card-btn{
+  background:linear-gradient(125deg,#a7f3d0,#93c5fd 55%,#c4b5fd) !important;
+  color:#0b1633 !important;
+  border-radius:99px !important;
+  border:1px solid rgba(255,255,255,.55) !important;
+  box-shadow:0 6px 18px rgba(147,197,253,.28), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 201 ===== -->
+<!-- ===== ПАКЕТ 202 · КОСТИ: СТЕКЛЯННЫЕ .m-chip + ПОЛЕ #m-dice-in + ПАСТЕЛЬНЫЙ РЕЗУЛЬТАТ ===== -->
+<style>
+/* 1. Чипы ставок — стекло, активный — пастельная капсула */
+.m-chip{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  color:#e2e8f0 !important;
+  border-radius:99px !important;
+  font-variant-numeric:tabular-nums !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+.m-chip.act{
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#fef9c3,#bbf7d0 55%,#bae6fd) !important;
+  border-color:rgba(255,255,255,.75) !important;
+  box-shadow:0 8px 24px rgba(125,211,252,.3), inset 0 1px 0 rgba(255,255,255,.7) !important;
+}
+
+/* 2. Поле ставки — стекло и мягкий голубой фокус */
+#m-dice-in{
+  background:rgba(255,255,255,.07) !important;
+  border:1.5px solid rgba(224,242,254,.28) !important;
+  border-radius:14px !important;
+  color:#f8fafc !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  backdrop-filter:blur(8px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.14) !important;
+  transition:border-color .25s ease, box-shadow .25s ease !important;
+}
+#m-dice-in:focus{
+  border-color:rgba(147,197,253,.85) !important;
+  box-shadow:0 0 0 3px rgba(147,197,253,.22) !important;
+}
+
+/* 3. Результат дуэли — пастель вместо кислотных зелёного и красного */
+.m-dice-res[style*="4cd137"]{color:#bbf7d0 !important;text-shadow:0 0 12px rgba(167,243,208,.35) !important}
+.m-dice-res[style*="e05656"]{color:#fca5a5 !important;text-shadow:0 0 12px rgba(252,165,165,.3) !important}
+</style>
+<!-- ===== /ПАКЕТ 202 ===== -->
+
+<!-- ===== ПАКЕТ 203 · КВЕСТЫ: СТЕКЛЯННЫЕ СТРОКИ + ПАСТЕЛЬНАЯ НАГРАДА · РЕФЕРАЛКА В ОБЩЕМ СТЕКЛЕ ===== -->
+<style>
+/* 1. Строки заданий — стеклянные карточки в общей гамме */
+#m-quests .m-qwrap{
+  background:
+    radial-gradient(circle at 20% 0%, rgba(147,197,253,.14), transparent 60%),
+    rgba(255,255,255,.06) !important;
+  border:1px solid rgba(224,242,254,.2) !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+/* 2. Награда и «✓» — мягкие пастельные цвета вместо инлайновых */
+.m-qrew{color:#fde68a !important;text-shadow:0 0 10px rgba(254,240,138,.25) !important}
+.m-qrew[style*="4cd137"]{color:#bbf7d0 !important;text-shadow:0 0 10px rgba(167,243,208,.3) !important}
+
+/* 3. Карточка рефералки — небо/лаванда вместо зелёного */
+.rf-card{
+  background:
+    radial-gradient(circle at 20% 0%, rgba(147,197,253,.18), transparent 55%),
+    radial-gradient(circle at 85% 10%, rgba(196,181,253,.16), transparent 55%),
+    rgba(255,255,255,.06) !important;
+  border:1.5px solid rgba(224,242,254,.24) !important;
+  box-shadow:0 8px 26px rgba(7,13,35,.3), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+.rf-title{color:#bae6fd !important}
+.rf-stat{
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(224,242,254,.18) !important;
+}
+.rf-link-box{
+  background:rgba(255,255,255,.06) !important;
+  border:1px solid rgba(224,242,254,.2) !important;
+}
+#rf-copy-btn{
+  background:linear-gradient(125deg,#a7f3d0,#93c5fd) !important;
+  color:#0b1633 !important;
+  border-radius:99px !important;
+  box-shadow:0 4px 14px rgba(147,197,253,.28) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 203 ===== -->
+
+<!-- ===== ПАКЕТ 204 · ИНВЕНТАРЬ: СТЕКЛЯННЫЕ КАРТОЧКИ + ПАСТЕЛЬНЫЕ КНОПКИ ===== -->
+<style>
+/* 1. Карточки подарков — стекло */
+.inv-card{
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(224,242,254,.22) !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  backdrop-filter:blur(8px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.15) !important;
+}
+/* 2. «Продать» — тёплый пастельный градиент вместо жёлто-оранжевого */
+.inv-btn-sell{
+  background:linear-gradient(125deg,#fef9c3,#bbf7d0 60%,#a7f3d0) !important;
+  color:#0b1633 !important;
+  border-radius:99px !important;
+  box-shadow:0 6px 18px rgba(254,240,138,.26), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+/* 3. «Вывести» — тихое стеклянное стекло с голубым текстом */
+.inv-btn-wd{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.26) !important;
+  border-radius:99px !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 204 ===== -->
+
+<!-- ===== ПАКЕТ 205 · ROYAL PASS: ПАСТЕЛЬНЫЕ ТАБЫ + СТЕКЛЯННЫЕ КАРТОЧКИ ===== -->
+<style>
+/* 1. Табы — стекло, активный «Бесплатно» — мятно-небесный, «Royal» — тёплый жёлто-лавандовый */
+.ps-tabs{
+  background:rgba(255,255,255,.06) !important;
+  border:1px solid rgba(224,242,254,.18) !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  backdrop-filter:blur(8px) !important;
+}
+.ps-tab{color:#9db4d6 !important}
+.ps-tab.active.free{
+  background:linear-gradient(125deg,#bbf7d0,#93c5fd 60%,#c4b5fd) !important;
+  color:#0b1633 !important;
+  box-shadow:0 6px 18px rgba(147,197,253,.3) !important;
+}
+.ps-tab.active.royal{
+  background:linear-gradient(125deg,#fef9c3,#fde68a 45%,#c4b5fd) !important;
+  color:#1a1030 !important;
+  box-shadow:0 6px 18px rgba(254,240,138,.3) !important;
+}
+.ps-badge-cnt{
+  background:rgba(255,255,255,.85) !important;
+  color:#0b1633 !important;
+}
+
+/* 2. Карточки наград — стекло; royal сохраняет тёплый подтон */
+.ps-card{
+  background:rgba(255,255,255,.07) !important;
+  border:1.5px solid rgba(224,242,254,.2) !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  backdrop-filter:blur(8px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+.ps-card.royal-card{
+  background:linear-gradient(150deg,rgba(254,249,195,.12),rgba(196,181,253,.1),rgba(255,255,255,.05)) !important;
+  border-color:rgba(254,240,138,.3) !important;
+}
+
+/* 3. Кнопка «Забрать» — пастель вместо зелёной и золотой */
+.ps-btn.take{
+  background:linear-gradient(125deg,#a7f3d0,#93c5fd 60%,#c4b5fd) !important;
+  color:#0b1633 !important;
+  border-radius:99px !important;
+  box-shadow:0 6px 18px rgba(147,197,253,.3), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+.ps-card.royal-card .ps-btn.take{
+  background:linear-gradient(125deg,#fef9c3,#bbf7d0 60%,#c4b5fd) !important;
+  box-shadow:0 6px 18px rgba(254,240,138,.3), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 205 ===== -->
+<!-- ===== ПАКЕТ 206 · ГЛАВНОЕ МЕНЮ: ПАСТЕЛЬНЫЕ КНОПКИ .btn БЕЗ ГЛЯНЦА ===== -->
+<style>
+/* 1. Базовая кнопка и режимы — пастельные градиенты с тёмным текстом */
+.btn{
+  border:none !important;
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#93c5fd,#a5b4fc 60%,#c4b5fd) !important;
+  box-shadow:0 8px 24px rgba(147,197,253,.3), inset 0 1px 0 rgba(255,255,255,.65) !important;
+}
+.btn-purple{background:linear-gradient(125deg,#c4b5fd,#a5b4fc 60%,#93c5fd) !important}
+.btn-green{background:linear-gradient(125deg,#bbf7d0,#a7f3d0 60%,#93c5fd) !important}
+.btn-teal{background:linear-gradient(125deg,#bbf7d0,#bae6fd 60%,#93c5fd) !important}
+.btn-crash{background:linear-gradient(125deg,#bbf7d0,#a7f3d0 55%,#c4b5fd) !important}
+.btn-tower{background:linear-gradient(125deg,#c4b5fd,#f0abfc 55%,#93c5fd) !important}
+.btn-arena{background:linear-gradient(125deg,#fbcfe8,#fda4af 55%,#c4b5fd) !important}
+.btn-stars{background:linear-gradient(125deg,#fef9c3,#fde68a 60%,#fbcfe8) !important}
+.btn-red{background:linear-gradient(125deg,#fecdd3,#fda4af 60%,#f9a8d4) !important}
+.btn-dark2{
+  color:#bae6fd !important;
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+
+/* 2. Глянец .btn::after — почти незаметный мягкий блик вместо жёсткой белой полосы */
+.btn::after{
+  background:rgba(255,255,255,.07) !important;
+  border-radius:inherit !important;
+}
+
+/* 3. Приятная пружина при тапе */
+.btn:active{transform:scale(.95) !important;filter:brightness(1.08) !important}
+</style>
+<!-- ===== /ПАКЕТ 206 ===== -->
+
+<!-- ===== ПАКЕТ 207 · КОСТИ #m-dice-go + HERO ROYAL PASS: СТЕКЛО И ПАСТЕЛЬ ===== -->
+<style>
+/* 1. Кнопка «🎲 Бросить кубики» — лавандовая пастель поверх .btn-purple */
+#m-dice-go{
+  background:linear-gradient(125deg,#c4b5fd,#a5b4fc 55%,#93c5fd) !important;
+  border-radius:99px !important;
+}
+
+/* 2. Hero Mishka Pass — стеклянный лист с небесно-лавандовой дымкой */
+.ps-hero{
+  background:
+    radial-gradient(circle at 20% 0%, rgba(147,197,253,.2), transparent 55%),
+    radial-gradient(circle at 85% 10%, rgba(196,181,253,.16), transparent 55%),
+    linear-gradient(170deg,rgba(15,25,55,.9),rgba(10,16,38,.92)) !important;
+  border:1.5px solid rgba(224,242,254,.28) !important;
+  box-shadow:0 10px 30px rgba(7,13,35,.35), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+.ps-title{color:#f8fafc !important;text-shadow:0 0 14px rgba(147,197,253,.35) !important}
+.ps-lvl-pill{
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#fef9c3,#fde68a 60%,#fbcfe8) !important;
+  box-shadow:0 4px 14px rgba(254,240,138,.3), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+
+/* 3. Полоса XP и кнопки hero — пастель; «активен» — мятный, «забрать всё» — мягкое стекло */
+#ps-fill{background:linear-gradient(90deg,#93c5fd,#c4b5fd,#fbcfe8,#fde68a) !important}
+#ps-buy-btn{
+  border-radius:99px !important;
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#fef9c3,#fde68a 55%,#c4b5fd) !important;
+  box-shadow:0 8px 24px rgba(254,240,138,.3), inset 0 1px 0 rgba(255,255,255,.65) !important;
+}
+#ps-buy-btn.active{
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#bbf7d0,#a7f3d0 60%,#93c5fd) !important;
+  box-shadow:0 6px 20px rgba(167,243,208,.3), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+#ps-claim-all{
+  border:1.5px solid rgba(167,243,208,.55) !important;
+  border-radius:99px !important;
+  background:rgba(255,255,255,.07) !important;
+  color:#bbf7d0 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15) !important;
+}
+#ps-claim-all:disabled{background:rgba(255,255,255,.05) !important;color:#94a3b8 !important;border-color:rgba(148,163,184,.3) !important}
+</style>
+<!-- ===== /ПАКЕТ 207 ===== -->
+
+<!-- ===== ПАКЕТ 208 · ЛИДЕРЫ: СТЕКЛЯННЫЕ СТРОКИ + ПАСТЕЛЬНЫЕ ВКЛАДКИ · ПОПОЛНЕНИЕ ===== -->
+<style>
+/* 1. Строки Лидеров — стекло вместо жёстких цветных рамок (цвета ников сохранены) */
+#lb-container .card{
+  border:1px solid rgba(224,242,254,.2) !important;
+  background:rgba(255,255,255,.06) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+#lb-container .card.me{
+  background:linear-gradient(120deg,rgba(254,249,195,.18),rgba(147,197,253,.12)) !important;
+  border-color:rgba(254,240,138,.55) !important;
+}
+
+/* 2. Вкладки «Рейтинг / Выводы» — пастель: активная мятно-небесная, неактивная — стекло */
+#lb-tb-rating,#lb-tb-wd{
+  border-radius:99px !important;
+  color:#0b1633 !important;
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+#lb-tabs .btn-act,#lb-tabs button[style*="#1f5fa8"]{
+  background:linear-gradient(125deg,#bbf7d0,#93c5fd 60%,#c4b5fd) !important;
+  color:#0b1633 !important;
+  box-shadow:0 6px 18px rgba(147,197,253,.3) !important;
+}
+
+/* 3. «Пополнить»: карточки уже в стекле (Пакет 201), кнопка «Купить» — пастель вместо жёлтой */
+#topup .card-btn{
+  background:linear-gradient(125deg,#fef9c3,#fde68a 60%,#c4b5fd) !important;
+  color:#0b1633 !important;
+  border-radius:99px !important;
+  box-shadow:0 6px 18px rgba(254,240,138,.26), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 208 ===== -->
+<!-- ===== ПАКЕТ 209 · ИСТОРИЯ .m-hitem + ДОСТИЖЕНИЯ .m-ach В СТЕКЛЕ ===== -->
+<style>
+/* 1. Строки истории — стекло, итоги пастелью вместо кислотных */
+.m-hitem{
+  background:rgba(255,255,255,.06) !important;
+  border:1px solid rgba(224,242,254,.18) !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+.m-win{color:#bbf7d0 !important;text-shadow:0 0 10px rgba(167,243,208,.3) !important}
+.m-loss{color:#fca5a5 !important;text-shadow:0 0 10px rgba(252,165,165,.25) !important}
+.m-info{color:#bae6fd !important}
+
+/* 2. Достижения — стекло; выполненное — мятная рамка, награда тёплый жёлтый */
+.m-ach{
+  background:rgba(255,255,255,.06) !important;
+  border:1px solid rgba(224,242,254,.18) !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+.m-ach.done{
+  border-color:rgba(167,243,208,.6) !important;
+  background:linear-gradient(120deg,rgba(167,243,208,.14),rgba(255,255,255,.05)) !important;
+}
+.m-ach .pr{color:#fde68a !important;text-shadow:0 0 10px rgba(254,240,138,.25) !important}
+.m-ach .ok{color:#bbf7d0 !important;text-shadow:0 0 10px rgba(167,243,208,.35) !important}
+
+/* 3. Подписи и счётчик — мягкий голубой */
+.m-note,.m-ach .d,.m-wday{color:#9db4d6 !important}
+</style>
+<!-- ===== /ПАКЕТ 209 ===== -->
+
+<!-- ===== ПАКЕТ 210 · АВАТАРКИ #av-container + ВЫВОД #wd-input И ШАПКА ===== -->
+<style>
+/* 1. Окно Аватарок — стеклянный контейнер, кнопки выбора — стекло */
+#av-container{
+  background:rgba(255,255,255,.05) !important;
+  border:1px solid rgba(224,242,254,.16) !important;
+  border-radius:16px !important;
+  padding:12px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1) !important;
+}
+#av-container button{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  border-radius:14px !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:0 6px 16px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  transition:transform .12s ease, filter .2s ease !important;
+}
+#av-container button:active{transform:scale(.93) !important;filter:brightness(1.15) !important}
+
+/* 2. Окно вывода: заголовок и поле — пастель вместо красно-жёлтого */
+#withdraw .modal-header{color:#bae6fd !important;text-shadow:0 0 14px rgba(147,197,253,.3) !important}
+#wd-input{
+  background:rgba(255,255,255,.07) !important;
+  border:1.5px solid rgba(224,242,254,.28) !important;
+  border-radius:14px !important;
+  color:#f8fafc !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  backdrop-filter:blur(8px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.14) !important;
+  transition:border-color .25s ease, box-shadow .25s ease !important;
+}
+#wd-input:focus{
+  border-color:rgba(147,197,253,.85) !important;
+  box-shadow:0 0 0 3px rgba(147,197,253,.22) !important;
+}
+
+/* 3. Панель «Пополнить / Вывод» в меню — пастель вместо жёлто-красной */
+#m124-wallet-bar .m124-wbtn-topup{
+  background:linear-gradient(125deg,#fef9c3,#fde68a 60%,#c4b5fd) !important;
+  color:#0b1633 !important;
+  border:1px solid rgba(255,255,255,.55) !important;
+  box-shadow:0 6px 18px rgba(254,240,138,.26), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+#m124-wallet-bar .m124-wbtn-wd{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  color:#bae6fd !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 210 ===== -->
+
+<!-- ===== ПАКЕТ 211 · ЗАГРУЗОЧНЫЙ ЭКРАН + ПРОФИЛЬ МЕНЮ — ПАСТЕЛЬНОЕ СВЕЧЕНИЕ ===== -->
+<style>
+/* 1. Кружок медведя на загрузке — небо-лавандовое свечение вместо кислотного синего */
+#mishka-boot div[style*="38bdf8"]{
+  border-color:#93c5fd !important;
+  box-shadow:0 0 34px rgba(147,197,253,.45), inset 0 1px 0 rgba(255,255,255,.25) !important;
+}
+#mishka-boot div[style*="38bdf8"]::after{
+  content:"";
+  position:absolute;
+  inset:-6px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(196,181,253,.18),transparent 70%);
+  pointer-events:none;
+}
+
+/* 2. Фон загрузки — чуть глубже и теплее (перебивает #070d1f из Пакета 136) */
+#mishka-boot{
+  background:radial-gradient(ellipse at 50% 30%,#0c1430 0%,#070d1f 60%) !important;
+}
+
+/* 3. Профиль в меню — лёгкий пастельный акцент и свечение */
+#m124-profile{
+  border-color:rgba(147,197,253,.4) !important;
+  box-shadow:0 10px 28px rgba(7,13,35,.45), 0 0 22px rgba(147,197,253,.14), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+#m124-profile .m-fr-gold,#m124-profile .m-fr-diam,#m124-profile .m-fr-silver,#m124-profile .m-fr-bronze{
+  filter:drop-shadow(0 0 7px rgba(186,230,253,.4)) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 211 ===== -->
+<!-- ===== ПАКЕТ 212 · АВАТАРКИ: ТОЧНАЯ ПОДСВЕТКА ВЫБРАННОГО ===== -->
+<style>
+/* 1. Невыбранные карточки — тихое стекло с капсулой «Выбрать» */
+#av-container .card .card-btn{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.26) !important;
+  color:#bae6fd !important;
+  border-radius:99px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15) !important;
+}
+#av-container .card{
+  background:rgba(255,255,255,.06) !important;
+  border:1px solid rgba(224,242,254,.18) !important;
+}
+
+/* 2. Выбранный аватар (класс .me из renderAvatars) — мятный градиент и рамка */
+#av-container .card.me{
+  border-color:rgba(167,243,208,.7) !important;
+  background:linear-gradient(120deg,rgba(167,243,208,.16),rgba(147,197,253,.12),rgba(255,255,255,.05)) !important;
+  box-shadow:0 0 20px rgba(167,243,208,.22), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+
+/* 3. Кнопка «✓ Выбрана» — пастельная мятная капсула (перебивает инлайн #1e8449) */
+#av-container .card.me .card-btn{
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#bbf7d0,#a7f3d0 60%,#93c5fd) !important;
+  border:1px solid rgba(255,255,255,.6) !important;
+  box-shadow:0 6px 18px rgba(167,243,208,.3), inset 0 1px 0 rgba(255,255,255,.65) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 212 ===== -->
+
+<!-- ===== ПАКЕТ 213 · ПРОМОКОД: ПОЛЕ И КНОПКА В ПАСТЕЛИ · ЧЕСТНОСТЬ #fair-box ===== -->
+<style>
+/* 1. Окно промокода — небесный заголовок (перебивает инлайн #ff7ad9) */
+#promo .modal-header{
+  color:#bae6fd !important;
+  text-shadow:0 0 14px rgba(147,197,253,.3) !important;
+}
+#promo-input{
+  background:rgba(255,255,255,.07) !important;
+  border:1.5px solid rgba(224,242,254,.28) !important;
+  border-radius:14px !important;
+  color:#f8fafc !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  backdrop-filter:blur(8px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.14) !important;
+  transition:border-color .25s ease, box-shadow .25s ease !important;
+}
+#promo-input:focus{
+  border-color:rgba(147,197,253,.85) !important;
+  box-shadow:0 0 0 3px rgba(147,197,253,.22) !important;
+}
+
+/* 2. «Активировать» — пастельный градиент (перебивает инлайн #c2185b) */
+#promo .card-btn{
+  background:linear-gradient(125deg,#a7f3d0,#93c5fd 60%,#c4b5fd) !important;
+  color:#0b1633 !important;
+  border-radius:99px !important;
+  box-shadow:0 6px 18px rgba(147,197,253,.28), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+#promo-status{color:#9db4d6 !important}
+
+/* 3. Проверка честности — стеклянный блок, ключевые значения мягче */
+#fair-box{
+  background:rgba(255,255,255,.06) !important;
+  border:1px solid rgba(224,242,254,.2) !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+#fair-box b{color:#fde68a !important;text-shadow:0 0 10px rgba(254,240,138,.22) !important}
+</style>
+<!-- ===== /ПАКЕТ 213 ===== -->
+
+<!-- ===== ПАКЕТ 214 · АДМИНКА: ПАСТЕЛЬНЫЕ КНОПКИ И ЗАГОЛОВОК · СТАТИСТИКА ===== -->
+<style>
+/* 1. Заголовок «🔔 Заявки» — мягкая роза (перебивает инлайн #e74c3c) */
+#admin .modal-header{
+  color:#fda4af !important;
+  text-shadow:0 0 14px rgba(251,113,133,.25) !important;
+}
+
+/* 2. Кнопки заявок — пастель по типу действия (перебивают инлайн-цвета) */
+#admin .card-btn[style*="2ecc71"]{
+  background:linear-gradient(125deg,#bbf7d0,#a7f3d0 60%,#93c5fd) !important;
+  color:#0b1633 !important;
+  border-radius:99px !important;
+  box-shadow:0 4px 14px rgba(167,243,208,.28), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+#admin .card-btn[style*="e74c3c"]{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(252,165,165,.55) !important;
+  color:#fca5a5 !important;
+  border-radius:99px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+#admin .card-btn[style*="2f7fd4"]{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.26) !important;
+  color:#bae6fd !important;
+  border-radius:99px !important;
+}
+
+/* 3. Статистика: заголовок — тёплый крем (перебивает инлайн #f1c40f), строки уже в стекле */
+#stats .modal-header{
+  color:#fde68a !important;
+  text-shadow:0 0 14px rgba(254,240,138,.22) !important;
+}
+#stats .stat-row b{color:#fde68a !important}
+</style>
+<!-- ===== /ПАКЕТ 214 ===== -->
+<!-- ===== ПАКЕТ 215 · ЗАГОЛОВКИ ОКОН В ПАСТЕЛИ + КНОПКА «Заявки» + ОКРУГЛЕНИЕ ОБНОВИТЬ ===== -->
+<style>
+/* 1. Жёлтые инлайн-заголовки — в небесную пастель одним блоком */
+#topup .modal-header,
+#leaderboard .modal-header,
+#avatars .modal-header{
+  color:#bae6fd !important;
+  text-shadow:0 0 14px rgba(147,197,253,.3) !important;
+}
+
+/* 2. Кнопка «🔔 Заявки» в меню — пастельная роза-лаванда вместо инлайнового #e67e22 */
+#admin-btn{
+  background:linear-gradient(125deg,#fbcfe8,#fda4af 55%,#c4b5fd) !important;
+  border-radius:99px !important;
+}
+
+/* 3. «🔄 Обновить» — уже пастель (Пакет 206), только привожу к капсуле */
+#admin .btn-teal{border-radius:99px !important}
+</style>
+<!-- ===== /ПАКЕТ 215 ===== -->
+
+<!-- ===== ПАКЕТ 216 · ВЫВОД: «ОТПРАВИТЬ ЗАЯВКУ» В МЯТУ + СТЕКЛЯННЫЙ БЛОК «МОИ ВЫВОДЫ» ===== -->
+<style>
+/* 1. Кнопка заявки — мятно-небесный градиент как у «Отправить ставку» (перебивает розу 206) */
+#withdraw .btn-red{
+  background:linear-gradient(125deg,#a7f3d0,#93c5fd 60%,#c4b5fd) !important;
+  border-radius:99px !important;
+}
+
+/* 2. Блок «📜 Мои выводы» — стеклянная капсула (перебивает инлайн #8899bb/#667) */
+#wd-myhist{
+  background:rgba(255,255,255,.06) !important;
+  border:1px solid rgba(224,242,254,.18) !important;
+  border-radius:14px !important;
+  padding:12px 10px !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+#wd-myhist>div{color:#bae6fd !important}
+#wd-my-list{color:#9db4d6 !important}
+</style>
+<!-- ===== /ПАКЕТ 216 ===== -->
+
+<!-- ===== ПАКЕТ 217 · КОЛЕСО: ПАСТЕЛЬНЫЙ УКАЗАТЕЛЬ И МЯГКОЕ СВЕЧЕНИЕ ===== -->
+<style>
+/* 1. Указатель — кремовая пастель с небесным свечением (был чистый #fde047) */
+#m124-wpin,#m143-pin{
+  border-top-color:#fef9c3 !important;
+  filter:drop-shadow(0 3px 8px rgba(147,197,253,.45)) !important;
+}
+
+/* 2. Ореол колеса — голубая пастель вместо синь-жёлтого; центр «⭐» уже пастельный фильтром из 201 */
+#m-wc,#m143-wheel-cv{
+  box-shadow:0 0 28px rgba(147,197,253,.3), 0 0 0 4px rgba(186,230,253,.28), inset 0 0 12px rgba(0,0,0,.4) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 217 ===== -->
+<!-- ===== ПАКЕТ 218 · ТОПАП: СТЕКЛЯННОЕ #tu-input + КНОПКИ .tu-step + КАПСУЛА «ОПЛАТИТЬ» ===== -->
+<style>
+/* 1. Поле суммы — стекло и мягкий голубой фокус (перебивает тёмную базу Пакета 68) */
+#tu-input{
+  background:rgba(255,255,255,.07) !important;
+  border:1.5px solid rgba(224,242,254,.28) !important;
+  border-radius:14px !important;
+  color:#f8fafc !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  backdrop-filter:blur(8px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.14) !important;
+  transition:border-color .25s ease, box-shadow .25s ease !important;
+}
+#tu-input:focus{
+  border-color:rgba(147,197,253,.85) !important;
+  box-shadow:0 0 0 3px rgba(147,197,253,.22) !important;
+}
+
+/* 2. Кнопки − и + — стеклянные капсулы с голубым текстом вместо жёлтого */
+.tu-step{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  color:#bae6fd !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+.tu-step:active{filter:brightness(1.3) !important;transform:scale(.94) !important}
+
+/* 3. «Оплатить ⭐» уже пастельная (Пакет 206) — привожу к капсуле, как у остальных */
+#topup .btn-stars{border-radius:99px !important}
+</style>
+<!-- ===== /ПАКЕТ 218 ===== -->
+
+<!-- ===== ПАКЕТ 219 · ВЫВОД: СТЕКЛЯННЫЕ ЧИПЫ #wd-chips + ПАСТЕЛЬНАЯ ПОДСВЕТКА ТАПА ===== -->
+<style>
+/* 1. Чипы сумм 50/100/500/1000 — то же стекло, что в карточке ставки */
+#wd-chips .bet-chip{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  color:#e2e8f0 !important;
+  border-radius:99px !important;
+  font-variant-numeric:tabular-nums !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  transition:transform .12s ease, background .25s ease !important;
+}
+#wd-chips .bet-chip:active{transform:scale(.93) !important}
+@keyframes crChipLit220{
+  0%{border-color:rgba(254,240,138,.95);box-shadow:0 0 0 3px rgba(254,240,138,.25), 0 0 20px rgba(186,230,253,.4)}
+  100%{border-color:rgba(224,242,254,.24);box-shadow:0 6px 18px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.16)}
+}
+#wd-chips .bet-chip.cr220-lit{animation:crChipLit220 .6s ease-out forwards !important}
+</style>
+<script>
+(function(){
+"use strict";
+if (window.__p220) return;
+window.__p220 = 1;
+document.addEventListener("click", function(e){
+  if (!e.target || !e.target.closest) return;
+  var c = e.target.closest("#wd-chips .bet-chip");
+  if (!c) return;
+  c.classList.remove("cr220-lit");
+  void c.offsetWidth;
+  c.classList.add("cr220-lit");
+}, {passive:true});
+})();
+</script>
+<!-- ===== /ПАКЕТ 219 ===== -->
+
+<!-- ===== ПАКЕТ 220 · ЛИДЕРЫ: МЯТНАЯ СТРОКА ОНЛАЙН + МЯГКИЕ ЗАГЛУШКИ ОШИБОК ===== -->
+<style>
+/* 1. Строка «🟢 Онлайн: N · 👥 Всего: N» — мятная пастель (перебивает инлайн #4cd137 и синий #8ab4f8) */
+#lb-container span[style*="4cd137"]{color:#bbf7d0 !important;text-shadow:0 0 10px rgba(167,243,208,.3) !important}
+#lb-container span[style*="8ab4f8"]{color:#bae6fd !important}
+
+/* 2. Заглушки «Сервер недоступен» во всех окнах — мягкая пастельная роза одним правилом */
+div[style*="#e74c3c"],span[style*="#e74c3c"]{
+  color:#fda4af !important;
+  text-shadow:0 0 10px rgba(252,165,165,.25) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 220 ===== -->
+<!-- ===== ПАКЕТ 221 · ТОПАП: СТЕКЛЯННЫЕ ЧИПЫ · «ЗАГРУЖАЮ…» В ТИХИЙ ГОЛУБОЙ ===== -->
+<style>
+/* 1. Чипы сумм в топапе — то же стекло одним правилом (перекрывает и старый рендер, и новый) */
+#topup-container .bet-chip{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  color:#e2e8f0 !important;
+  border-radius:99px !important;
+  font-variant-numeric:tabular-nums !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  backdrop-filter:blur(6px) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+
+/* 2. Индикаторы «Загружаю…», «Заявок нет 🎉», «Пока никто не выводил 🐻» — мягкий голубой вместо тусклого #667 */
+div[style*="#667"]{color:#9db4d6 !important}
+</style>
+<!-- ===== /ПАКЕТ 221 ===== -->
+
+<!-- ===== ПАКЕТ 222 · АДМИНКА: МЯТНЫЕ «ПОДАРИТЬ»/«✓» · РАННЕР: СТЕКЛЯННЫЙ #game-over ===== -->
+<style>
+/* 1. «🎁 Подарить» и «✓» — мятный градиент в пару к «Выдать» (перебивает инлайн #27ae60) */
+#admin .card-btn[style*="27ae60"]{
+  background:linear-gradient(125deg,#bbf7d0,#a7f3d0 60%,#93c5fd) !important;
+  color:#0b1633 !important;
+  border-radius:99px !important;
+  box-shadow:0 4px 14px rgba(167,243,208,.28), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+
+/* 2. Окно проигрыша — стеклянный лист с мягкой розовой рамкой вместо сигнальной красной */
+#game-over{
+  background:
+    radial-gradient(circle at 25% 0%, rgba(251,113,133,.14), transparent 55%),
+    rgba(13,20,40,.86) !important;
+  border:1.5px solid rgba(252,165,165,.55) !important;
+  -webkit-backdrop-filter:blur(10px) !important;
+  backdrop-filter:blur(10px) !important;
+  box-shadow:0 14px 40px rgba(7,13,35,.5), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+#game-over h2[style*="e74c3c"]{
+  color:#fda4af !important;
+  text-shadow:0 0 16px rgba(251,113,133,.3) !important;
+}
+
+/* 3. Кнопка «В меню» — тихое стекло вместо серой плашки #333 */
+#game-over .btn[style*="#333"]{
+  color:#bae6fd !important;
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16) !important;
+  border-radius:99px !important;
+}
+#game-over .btn{border-radius:99px !important}
+</style>
+<!-- ===== /ПАКЕТ 222 ===== -->
+
+<!-- ===== ПАКЕТ 223 · КОЛЕСО 124: УСИЛЕННАЯ ПАСТЕЛЬ + ДЫШАЩЕЕ СВЕЧЕНИЕ ===== -->
+<style>
+/* 1. Точечное усиление пастели: насыщенность ниже, яркость выше — красный «50» и синий стали совсем мягкими */
+#m-wc{
+  filter:saturate(.45) brightness(1.18) contrast(.96) !important;
+}
+
+/* 2. Спокойное «дыхание» ореола вместо статичного свечения */
+@keyframes wBreath223{
+  0%,100%{box-shadow:0 0 24px rgba(147,197,253,.24), 0 0 0 4px rgba(186,230,253,.24), inset 0 0 12px rgba(0,0,0,.4)}
+  50%{box-shadow:0 0 40px rgba(196,181,253,.4), 0 0 0 4px rgba(186,230,253,.36), inset 0 0 12px rgba(0,0,0,.4)}
+}
+#m-wc{animation:wBreath223 3.4s ease-in-out infinite !important}
+</style>
+<!-- ===== /ПАКЕТ 223 ===== -->
+<!-- ===== ПАКЕТ 224 · КРАШ: ШАПКА/СУММЫ/ИКСЫ В ПАСТЕЛИ + БЕЙДЖ «АВТО» + ЗОНЫ БАЛАНСА ===== -->
+<style>
+/* 1. Шапка и строки ставок — мягкий голубой и пастель вместо тусклой зелени */
+.cb-head{color:#9db4d6 !important}
+.cb-amt{color:#fde68a !important}
+.cb-amt .pot{color:#bbf7d0 !important}
+.cb-mult{color:#bae6fd !important}
+.cb-mult.ok{color:#bbf7d0 !important;text-shadow:0 0 10px rgba(167,243,208,.3) !important}
+.cb-row.mine{
+  background:linear-gradient(90deg,rgba(147,197,253,.14),rgba(167,243,208,.1)) !important;
+}
+
+/* 2. Бейдж «авто ×N» — тёплый крем с мягкой рамкой (перебивает инлайн #fde047) */
+#cr-bets span[style*="fde047"]{
+  color:#fde68a !important;
+  background:rgba(254,240,138,.14) !important;
+  border:1px solid rgba(254,240,138,.38) !important;
+}
+
+/* 3. Бейджи онлайн и баланса — стеклянные капсулы; «+N ⭐» над графиком — крем */
+#cr-online{
+  color:#bbf7d0 !important;
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+#cr-bal,#ar-bal,#tw-bal{
+  color:#fde68a !important;
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(254,240,138,.32) !important;
+  box-shadow:0 6px 18px rgba(7,13,35,.25), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+#cr-win{
+  color:#fde68a !important;
+  text-shadow:0 2px 10px rgba(0,0,0,.7), 0 0 14px rgba(254,240,138,.3) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 224 ===== -->
+
+<!-- ===== ПАКЕТ 225 · КОЛЕСО 143: УСИЛЕННАЯ ПАСТЕЛЬ + ДЫХАНИЕ (ЗАХВАТЫВАЮТ ОБА КОЛЕСА) ===== -->
+<style>
+/* 1. Усиленная пастель для второго колеса — как у 124-го после Пакета 223 */
+#m143-wheel-cv{
+  filter:saturate(.45) brightness(1.18) contrast(.96) !important;
+}
+
+/* 2. Дыхание ореола — для обоих колёс одной анимацией (перебивает старый жёлтый ring 143-го) */
+@keyframes wBreath225{
+  0%,100%{box-shadow:0 0 24px rgba(147,197,253,.24), 0 0 0 4px rgba(186,230,253,.24), inset 0 0 12px rgba(0,0,0,.4)}
+  50%{box-shadow:0 0 40px rgba(196,181,253,.4), 0 0 0 4px rgba(186,230,253,.36), inset 0 0 12px rgba(0,0,0,.4)}
+}
+#m-wc,#m143-wheel-cv{animation:wBreath225 3.4s ease-in-out infinite !important}
+</style>
+<!-- ===== /ПАКЕТ 225 ===== -->
+
+<!-- ===== ПАКЕТ 226 · АРЕНА: СТАТУС И ШАНСЫ + СТЕКЛЯННЫЙ БАНК + МЯГКИЙ ШАР ===== -->
+<style>
+/* 1. Строка статуса и колонка «Шанс» — небо и мята вместо зелёной гаммы */
+#ar-status{color:#bae6fd !important}
+.ap-chance{color:#bbf7d0 !important}
+
+/* 2. Центральная капсула банка — стекло в общей гамме */
+#ar-total{
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(224,242,254,.24) !important;
+  box-shadow:0 8px 22px rgba(7,13,35,.3), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+
+/* 3. Шар — тёплый крем вместо насыщенного золотого (градиент и свечение смягчены) */
+#ar-ball{
+  background:radial-gradient(circle at 35% 30%,#fffbe6,#fde68a 55%,#d9a441) !important;
+  box-shadow:0 4px 16px rgba(0,0,0,.5), 0 0 16px rgba(254,240,138,.4) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 226 ===== -->
+<!-- ===== ПАКЕТ 227 · КРАШ: НОЧНОЕ НЕБО ВМЕСТО ЗЕЛЁНОГО ФОНА ===== -->
+<style>
+/* 1. Фон режима — глубокое сине-лавандовое небо в тон остальным экранам */
+#crash-screen{
+  background:
+    radial-gradient(circle at 18% -8%, rgba(147,197,253,.18), transparent 50%),
+    radial-gradient(circle at 85% 12%, rgba(196,181,253,.14), transparent 50%),
+    radial-gradient(circle at 50% 110%, rgba(96,165,250,.1), transparent 55%),
+    linear-gradient(180deg,#0c1633 0%,#070d1f 55%,#060b1a 100%) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 227 ===== -->
+
+<!-- ===== ПАКЕТ 228 · СТЕКЛЯННАЯ ПАНЕЛЬ СТАВОК #cr-bets ===== -->
+<style>
+/* 1. Зелёная подложка и рамка — в общее стекло */
+#cr-bets{
+  background:rgba(255,255,255,.05) !important;
+  border:1px solid rgba(224,242,254,.2) !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  backdrop-filter:blur(8px) !important;
+  box-shadow:0 6px 20px rgba(7,13,35,.28), inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 228 ===== -->
+
+<!-- ===== ПАКЕТ 229 · КНОПКА «КРУТИТЬ!» + ПАСТЕЛЬНОЕ СВЕЧЕНИЕ ПОБЕДНОГО СЕКТОРА ===== -->
+<style>
+/* 1. «Крутить! 🎡» — пастельный градиент с тёмным текстом, как у всех крупных кнопок */
+#m-wspin{
+  border:none !important;
+  border-radius:99px !important;
+  font-weight:900 !important;
+  color:#0b1633 !important;
+  background:linear-gradient(125deg,#a7f3d0,#93c5fd 55%,#c4b5fd) !important;
+  box-shadow:0 8px 24px rgba(147,197,253,.3), inset 0 1px 0 rgba(255,255,255,.65) !important;
+  transition:transform .12s ease, filter .2s ease !important;
+}
+#m-wspin:active{transform:scale(.96) !important;filter:brightness(1.08) !important}
+#m-wspin:disabled{background:rgba(255,255,255,.07) !important;color:#94a3b8 !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1) !important}
+
+/* 2. Победное свечение сектора Арены — мягкий крем вместо резкого золота.
+   Правило срабатывает на любом элементе с инлайновым #f1c40f: жёсткий жёлтый
+   drop-shadow заменяется пастельным. Цвет текста/фона не трогает. */
+[style*="f1c40f"]{filter:drop-shadow(0 0 10px rgba(254,240,138,.45)) !important}
+</style>
+<!-- ===== /ПАКЕТ 229 ===== -->
 </body>
 </html>
