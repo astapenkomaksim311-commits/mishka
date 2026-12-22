@@ -926,7 +926,7 @@ def cr_state_response(user, ms):
         if p:
             my_stars = int(p.get("stars", 0) or 0)
     hist = [cr_mult_of(idx - 1 - k) for k in range(20) if idx - 1 - k >= 0]
-    last_idx = idx - 1 if ph == "bet" else idx - 1
+    last_idx = idx - 1
     last_m = cr_mult_of(last_idx) if last_idx >= 0 else 1.01
     return {"ok": True, "now": ms, "idx": idx,
             "lastIdx": last_idx,
@@ -1029,6 +1029,9 @@ def validate_init_data(init_data):
         secret = hmac.new(b"WebAppData", BOT_TOKEN.encode(), hashlib.sha256).digest()
         calc = hmac.new(secret, dcs.encode(), hashlib.sha256).hexdigest()
         if calc != given_hash:
+            return None
+        auth_ts = int(pairs.get("auth_date", 0) or 0)
+        if auth_ts <= 0 or abs(time.time() - auth_ts) > 86400 * 7:
             return None
         return json.loads(pairs.get("user", "{}"))
     except Exception:
@@ -1402,6 +1405,9 @@ def pre_checkout(q):
 @bot.callback_query_handler(func=lambda c: c.data.startswith(("wd_ok_", "wd_no_", "gft_ok_", "gft_no_", "gft_auto_", "buy_ok_")))
 def cb_requests(c):
     try:
+        if not c.from_user or int(c.from_user.id) != ADMIN_ID:
+            bot.answer_callback_query(c.id, "Нет доступа", show_alert=True)
+            return
         d = c.data
         if d.startswith("buy_ok_"):
             parts = d.split("_")
@@ -2383,7 +2389,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                         if mg:
                             price = int(mg["price"])
                     if price <= 0:
-                        price = 15
+                        self._reply(200, b'{"ok": false, "error": "noprice"}')
+                        return
                     inv.remove(gid)
                     me["stars"] = int(me.get("stars", 0) or 0) + price
                     me["ts"] = time.time()
