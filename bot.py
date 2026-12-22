@@ -50,6 +50,7 @@ LOCK = threading.RLock()
 ONLINE_SEC = 180
 
 AVATAR_IDS = ["snow", "star", "bear", "gift", "rocket", "crown", "fire", "gem", "santa", "tree"]
+VALID_THEMES = ("cosmos", "winter", "neon")
 
 CRASH_EPOCH = 1767225600000
 CRASH_BET_MS = 10000
@@ -1109,7 +1110,6 @@ def merge_user(user, data):
         pts = max(0, best_new - season_start)
         av = data.get("avatar")
         avatar = av if av in AVATAR_IDS else (old.get("avatar") or "snow")
-        VALID_THEMES = ("cosmos", "winter", "neon")
         stars = int(old.get("stars", 0) or 0)
         inv = list(old.get("inv", []) or [])
         skins = sorted(set(old.get("skins", []) or []) | set(data.get("skins", []) or []))
