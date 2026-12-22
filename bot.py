@@ -1094,7 +1094,6 @@ def log_withdraw(uid, name, n):
 
 
 def merge_user(user, data):
-    VALID_THEMES = ("cosmos", "winter", "neon")
     uid = str(user.get("id", ""))
     if not uid:
         return None
@@ -1110,6 +1109,7 @@ def merge_user(user, data):
         pts = max(0, best_new - season_start)
         av = data.get("avatar")
         avatar = av if av in AVATAR_IDS else (old.get("avatar") or "snow")
+        VALID_THEMES = ("cosmos", "winter", "neon")
         stars = int(old.get("stars", 0) or 0)
         inv = list(old.get("inv", []) or [])
         skins = sorted(set(old.get("skins", []) or []) | set(data.get("skins", []) or []))
