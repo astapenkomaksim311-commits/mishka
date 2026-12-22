@@ -9583,5 +9583,232 @@ if (typeof origRollApi === "function") {
 })();
 </script>
 <!-- ===== /ПАКЕТ 149 ===== -->
+<!-- ===== ПАКЕТ 150 · ПРОКРУТКА АПГРЕЙДА 2с БЫСТРО + 5с ЗАМЕДЛЕНИЕ (КАК В RUBUP) ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p150) return;
+window.__p150 = 1;
+
+var UG150 = [
+  {id:"5170233102089322756",n:"Мишка",e:"🧸",p:18},
+  {id:"5170145012310081615",n:"Сердечко",e:"💝",p:18},
+  {id:"5168103777563050263",n:"Роза",e:"🌹",p:30},
+  {id:"5170250947678437525",n:"Подарок",e:"🎁",p:30},
+  {id:"5170144170496491616",n:"Торт",e:"🎂",p:60},
+  {id:"6028601630662853006",n:"Шампанское",e:"🍾",p:60},
+  {id:"5170314324215857265",n:"Букет",e:"💐",p:60},
+  {id:"5170564780938756245",n:"Ракета",e:"🚀",p:60},
+  {id:"5170690322832818290",n:"Кольцо",e:"💍",p:120},
+  {id:"5168043875654172773",n:"Кубок",e:"🏆",p:120},
+  {id:"5170521118301225164",n:"Бриллиант",e:"💎",p:120}
+];
+
+var activeGift150 = UG150[0].id;
+var raf150 = null;
+var busy150 = false;
+
+function giftById150(id) {
+  for (var i = 0; i < UG150.length; i++) {
+    if (UG150[i].id === id) return UG150[i];
+  }
+  return UG150[0];
+}
+
+var _origSel150 = window.u2SelGift;
+window.u2SelGift = function(id) {
+  activeGift150 = id;
+  if (typeof _origSel150 === "function") return _origSel150.apply(this, arguments);
+};
+
+function burst150(win) {
+  for (var i = 0; i < 14; i++) {
+    var b = document.createElement("span");
+    b.className = "u2-burst";
+    b.textContent = win ? (i % 3 === 0 ? "🎁" : (i % 3 === 1 ? "✨" : "❄️")) : "❄️";
+    var a = Math.random() * Math.PI * 2;
+    var d = 90 + Math.random() * 130;
+    b.style.setProperty("--dx", (Math.cos(a) * d).toFixed(0) + "px");
+    b.style.setProperty("--dy", (Math.sin(a) * d).toFixed(0) + "px");
+    document.body.appendChild(b);
+    (function(el) { setTimeout(function() { el.remove(); }, 1200); })(b);
+  }
+}
+
+function finish150(res, st) {
+  var scr = document.getElementById("upg2-screen");
+  var goBtn = document.getElementById("u2-go");
+  var needle = document.getElementById("u2-needle");
+  if (scr) scr.classList.remove("rolling");
+
+  var g = giftById150(activeGift150);
+  var fl = document.getElementById("u2-flash");
+  if (fl) {
+    fl.className = res.win ? "win" : "lose";
+    fl.textContent = res.win ? ("УСПЕХ! " + g.e) : "❄ ЛЁД РАСКОЛОЛСЯ";
+    setTimeout(function() { fl.className = ""; fl.textContent = ""; }, 1500);
+  }
+
+  if (!res.win) {
+    var rw = document.getElementById("u2-ringwrap");
+    if (rw) {
+      rw.classList.add("crack");
+      setTimeout(function() { rw.classList.remove("crack"); }, 900);
+    }
+  }
+
+  burst150(res.win);
+  state.stars = res.stars;
+  saveState();
+  updateHUD();
+  var u2s = document.getElementById("u2-stars");
+  if (u2s) u2s.textContent = state.stars;
+
+  if (goBtn) {
+    goBtn.disabled = false;
+    goBtn.textContent = "⬆️ Апгрейд за " + st + " ⭐";
+  }
+  busy150 = false;
+
+  if (res.win) {
+    var wic = document.getElementById("u2-wic");
+    var wttl = document.getElementById("u2-wttl");
+    var winBox = document.getElementById("u2-win");
+    if (wic) wic.textContent = res.gift.emoji;
+    if (wttl) wttl.textContent = "🎉 Ты выиграл: " + res.gift.name + "!";
+    if (winBox) winBox.style.display = "flex";
+    if (typeof sfx === "function") sfx("cash");
+    if (typeof haptic === "function") haptic("success");
+  } else {
+    if (typeof sfx === "function") sfx("cellboom");
+    if (typeof haptic === "function") haptic("heavy");
+    toast("Не повезло. Ставка сгорела", true);
+  }
+  if (needle) needle.style.willChange = "auto";
+}
+
+window.u2Go = function() {
+  if (busy150) return;
+  var betEl = document.getElementById("u2-bet");
+  var st = parseInt(betEl ? betEl.value : "10", 10);
+  if (isNaN(st)) st = 10;
+  st = Math.max(1, Math.min(100, st));
+  if (betEl) betEl.value = String(st);
+
+  if (st > (state.stars || 0)) {
+    toast("Не хватает звёзд", true);
+    if (typeof haptic === "function") haptic("heavy");
+    return;
+  }
+
+  var scr = document.getElementById("upg2-screen");
+  var goBtn = document.getElementById("u2-go");
+  var needle = document.getElementById("u2-needle");
+  if (!scr || !goBtn || !needle) return;
+
+  busy150 = true;
+  goBtn.disabled = true;
+  goBtn.textContent = "Крутим… ❄️";
+  scr.classList.add("rolling");
+  needle.style.willChange = "transform";
+  if (typeof sfx === "function") sfx("go");
+  if (typeof haptic === "function") haptic("light");
+
+  var FAST_MS = 2000;
+  var SLOW_MS = 5000;
+  var V_FAST = 0.55; /* град/мс: 2 сек = 1100° (~3 оборота) */
+
+  var tStart = performance.now();
+  var ang = 0;
+  var serverRes = null;
+  var decelStart = 0;
+  var decelFrom = 0;
+  var decelDist = 0;
+
+  function abort150(msg) {
+    try { cancelAnimationFrame(raf150); } catch (e) {}
+    scr.classList.remove("rolling");
+    busy150 = false;
+    goBtn.disabled = false;
+    goBtn.textContent = "⬆️ Апгрейд за " + st + " ⭐";
+    if (msg) toast(msg, true);
+    if (typeof haptic === "function") haptic("heavy");
+  }
+
+  apiPost("/api/upgrade/roll", {
+    initData: tg.initData || "",
+    stake: st,
+    gift_id: activeGift150
+  }).then(function(r) {
+    if (!r || !r.ok) {
+      var msg = (r && r.error === "stars") ? "Не хватает звёзд (сервер)"
+        : (r && r.error === "range") ? "Ставка от 1 до 100 ⭐"
+        : (r && r.error === "gift") ? "Подарок не найден"
+        : "Сервер недоступен";
+      abort150(msg);
+      return;
+    }
+    serverRes = r;
+  }).catch(function() {
+    abort150("Сервер недоступен");
+  });
+
+  function frame(now) {
+    var elapsed = now - tStart;
+
+    /* Фаза 1: быстрое равномерное вращение первые 2 секунды (или пока ждём ответ) */
+    if (!serverRes || elapsed < FAST_MS) {
+      ang = elapsed * V_FAST;
+      needle.setAttribute("transform", "rotate(" + (ang % 360).toFixed(2) + " 110 110)");
+      raf150 = requestAnimationFrame(frame);
+      return;
+    }
+
+    /* Вход в фазу 2 (ровно на 2-й секунде): расчёт точного угла остановки на 5 секунд торможения */
+    if (!decelStart) {
+      decelStart = now;
+      decelFrom = ang;
+      var ch = Number(serverRes.chance) || 10;
+      var S = ch * 3.6;
+      var targetMod;
+      if (serverRes.win) {
+        var margin = Math.min(3, S * 0.15);
+        targetMod = -S / 2 + margin + Math.random() * Math.max(0.5, S - margin * 2);
+      } else {
+        targetMod = S / 2 + 3 + Math.random() * Math.max(1, 360 - S - 6);
+      }
+      var curMod = ((decelFrom % 360) + 360) % 360;
+      var align = ((targetMod - curMod) % 360 + 360) % 360;
+      /* Для ease(p) = 1 - (1 - p)^4 начальная скорость = 4 * dist / SLOW_MS;
+         подбираем число полных оборотов так, чтобы стыковка скорости на 2.0с была гладкой */
+      var idealDist = (V_FAST * SLOW_MS) / 4;
+      var turns = Math.max(2, Math.round((idealDist - align) / 360));
+      decelDist = turns * 360 + align;
+    }
+
+    var p = Math.min(1, (now - decelStart) / SLOW_MS);
+    var ease = 1 - Math.pow(1 - p, 4);
+    ang = decelFrom + decelDist * ease;
+    needle.setAttribute("transform", "rotate(" + (ang % 360).toFixed(2) + " 110 110)");
+
+    if (p < 1) {
+      raf150 = requestAnimationFrame(frame);
+    } else {
+      finish150(serverRes, st);
+    }
+  }
+
+  raf150 = requestAnimationFrame(frame);
+};
+
+var _origExitUpg150 = window.exitUpgrade;
+window.exitUpgrade = function() {
+  try { cancelAnimationFrame(raf150); } catch (e) {}
+  busy150 = false;
+  if (typeof _origExitUpg150 === "function") return _origExitUpg150.apply(this, arguments);
+};
+})();
+</script>
+<!-- ===== /ПАКЕТ 150 ===== -->
 </body>
 </html>
