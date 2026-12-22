@@ -17,6 +17,7 @@ BOT_TOKEN = "9174710090:AAF6BJrldSaMNNtsw8f6xpt5SAx-qlhDeYI"
 ADMIN_ID = 8834515141
 APP_SHORT_NAME = "app"
 BOT_USERNAME = "MishkaRunGame_bot"
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "https://amvera.tech").rstrip("/")
 
 TOPUP_MIN = 1
 TOPUP_MAX = 500
@@ -666,10 +667,22 @@ _PLAYERS_DIRTY = False
 def save_players(immediate=False):
     global _PLAYERS_DIRTY
     if immediate:
+_PLAYERS_DIRTY = False
+BACKUP_FILE = "/data/mishka_backup.json"
+_BACKUP_DIRTY = False
+_LAST_BACKUP_TS = 0.0
+_PENDING_RESTORE = False
+
+
+def save_players(immediate=False):
+    global _PLAYERS_DIRTY, _BACKUP_DIRTY
+    _BACKUP_DIRTY = True
+    if immediate:
         _PLAYERS_DIRTY = False
         save_json(PLAYERS_FILE, PLAYERS)
     else:
         _PLAYERS_DIRTY = True
+
 
 def _players_flush_loop():
     global _PLAYERS_DIRTY
@@ -680,6 +693,156 @@ def _players_flush_loop():
                 _PLAYERS_DIRTY = False
                 snap = dict(PLAYERS)
             save_json(PLAYERS_FILE, snap)
+
+
+def _build_backup_bytes():
+    with LOCK:
+        snap = {
+            "v": 2,
+            "ts": int(time.time()),
+            "players": PLAYERS,
+            "requests": REQUESTS,
+            "season": SEASON,
+            "promos": PROMOS,
+            "wd_history": WD_HISTORY,
+        }
+    return json.dumps(snap, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
+def _apply_backup_dict(snap, overwrite=False):
+    global PLAYERS, REQUESTS, SEASON, PROMOS, WD_HISTORY
+    if not isinstance(snap, dict):
+        return False
+    with LOCK:
+        pl = snap.get("players")
+        if isinstance(pl, dict) and pl:
+            if overwrite:
+                PLAYERS = dict(pl)
+            else:
+                for uid, rec in pl.items():
+                    if not isinstance(rec, dict):
+                        continue
+                    cur = PLAYERS.get(uid)
+                    if not cur:
+                        PLAYERS[uid] = rec
+                    else:
+                        if int(rec.get("best", 0) or 0) > int(cur.get("best", 0) or 0):
+                            cur["best"] = int(rec.get("best", 0) or 0)
+                        if float(rec.get("ts", 0) or 0) >= float(cur.get("ts", 0) or 0):
+                            cur["stars"] = int(rec.get("stars", 0) or 0)
+                            cur["inv"] = list(rec.get("inv", []) or [])
+                            if rec.get("username"):
+                                cur["username"] = rec["username"]
+                            if rec.get("name"):
+                                cur["name"] = rec["name"]
+        if isinstance(snap.get("requests"), list) and (overwrite or not REQUESTS):
+            REQUESTS = list(snap["requests"])
+        if isinstance(snap.get("season"), dict) and snap["season"].get("num"):
+            SEASON = dict(snap["season"])
+        if isinstance(snap.get("promos"), dict):
+            for k, v in snap["promos"].items():
+                PROMOS.setdefault(k, v)
+        if isinstance(snap.get("wd_history"), list) and (overwrite or len(snap["wd_history"]) > len(WD_HISTORY)):
+            WD_HISTORY = list(snap["wd_history"])
+        save_json(PLAYERS_FILE, PLAYERS)
+        save_json(REQUESTS_FILE, REQUESTS)
+        save_json(SEASON_FILE, SEASON)
+        save_json(PROMOS_FILE, PROMOS)
+        save_json(WD_HISTORY_FILE, WD_HISTORY)
+    return True
+
+
+def tg_push_backup(force=False):
+    global _BACKUP_DIRTY, _LAST_BACKUP_TS
+    now = time.time()
+    if not force and (not _BACKUP_DIRTY or now - _LAST_BACKUP_TS < 20.0):
+        return False
+    if not PLAYERS:
+        return False
+    try:
+        raw = _build_backup_bytes()
+        os.makedirs("/data", exist_ok=True)
+        with open(BACKUP_FILE, "wb") as f:
+            f.write(raw)
+        with open(BACKUP_FILE, "rb") as f:
+            msg = bot.send_document(
+                ADMIN_ID,
+                f,
+                visible_file_name="mishka_backup.json",
+                caption=f"AUTO_BACKUP players={len(PLAYERS)} ts={int(now)}",
+                disable_notification=True,
+            )
+        try:
+            bot.pin_chat_message(ADMIN_ID, msg.message_id, disable_notification=True)
+        except Exception as pe:
+            print("pin backup error:", pe)
+        _BACKUP_DIRTY = False
+        _LAST_BACKUP_TS = now
+        return True
+    except Exception as e:
+        print("tg_push_backup error:", e)
+        return False
+
+
+def tg_restore_backup():
+    try:
+        chat = bot.get_chat(ADMIN_ID)
+        pinned = getattr(chat, "pinned_message", None)
+        doc = getattr(pinned, "document", None) if pinned else None
+        if not doc or (getattr(doc, "file_name", "") or "") != "mishka_backup.json":
+            return False
+        info = bot.get_file(doc.file_id)
+        raw = bot.download_file(info.file_path)
+        snap = json.loads(raw.decode("utf-8"))
+        ok = _apply_backup_dict(snap, overwrite=False)
+        if ok:
+            print("restored backup from Telegram:", len(PLAYERS), "players")
+        return ok
+    except Exception as e:
+        print("tg_restore_backup error:", e)
+        return False
+
+
+def _backup_loop():
+    while True:
+        time.sleep(5.0)
+        tg_push_backup(force=False)
+
+
+@bot.message_handler(commands=["backup"])
+def cmd_backup(message):
+    if message.from_user.id != ADMIN_ID:
+        return
+    ok = tg_push_backup(force=True)
+    bot.send_message(
+        message.chat.id,
+        f"✅ Снимок сохранён и закреплён ({len(PLAYERS)} игроков)." if ok else "⚠️ Нет данных или ошибка сохранения.",
+    )
+
+
+@bot.message_handler(commands=["restore"])
+def cmd_restore(message):
+    global _PENDING_RESTORE
+    if message.from_user.id != ADMIN_ID:
+        return
+    if message.reply_to_message and getattr(message.reply_to_message, "document", None):
+        doc = message.reply_to_message.document
+        try:
+            info = bot.get_file(doc.file_id)
+            raw = bot.download_file(info.file_path)
+            snap = json.loads(raw.decode("utf-8"))
+            if _apply_backup_dict(snap, overwrite=True):
+                tg_push_backup(force=True)
+                bot.send_message(message.chat.id, f"✅ Восстановлено из файла: {len(PLAYERS)} игроков.")
+                return
+        except Exception as e:
+            bot.send_message(message.chat.id, f"❌ Ошибка чтения файла: {e}")
+            return
+    _PENDING_RESTORE = True
+    bot.send_message(
+        message.chat.id,
+        "📎 Отправь файл mishka_backup.json следующим сообщением (или ответь /restore на любой старый бэкап в чате).",
+    )
 
 
 def week_num():
@@ -1392,7 +1555,7 @@ def got_payment(message):
     markup = InlineKeyboardMarkup()
     markup.add(InlineKeyboardButton(
         "🎮 Открыть игру",
-        web_app=telebot.types.WebAppInfo(url="https://" + "mishka-bosss-mishkaadmins.mia0.amvera.tech")
+        url=PUBLIC_URL
     ))
     bot.send_message(message.chat.id,
                      f"✅ Оплата прошла! {amount} ⭐ уже зачислены.\n"
@@ -1674,15 +1837,24 @@ class ApiHandler(BaseHTTPRequestHandler):
                 now = time.time()
                 with LOCK:
                     players = [dict(p) for p in PLAYERS.values()]
-                online = sum(1 for p in players if now - p.get("ts", 0) < ONLINE_SEC)
-                named = [p for p in players if p.get("username")]
-                named.sort(key=lambda p: p.get("best", 0), reverse=True)
-                top = [{"id": p["id"], "name": "@" + p["username"], "best": p.get("best", 0),
-                        "wallet": p.get("stars", 0),
-                        "avatar": p.get("avatar") or "snow", "lvl": player_level(p),
-                        "online": (now - p.get("ts", 0)) < ONLINE_SEC} for p in named[:50]]
-                self._reply(200, json.dumps({"ok": True, "online": online, "total": len(players),
-                                             "top": top}, ensure_ascii=False).encode("utf-8"))
+                online = sum(1 for p in players if now - float(p.get("ts", 0) or 0) < ONLINE_SEC)
+                players.sort(key=lambda p: (int(p.get("best", 0) or 0), int(p.get("stars", 0) or 0)), reverse=True)
+                top = [
+                    {
+                        "id": p["id"],
+                        "name": ("@" + p["username"]) if p.get("username") else (p.get("name") or "Игрок"),
+                        "best": int(p.get("best", 0) or 0),
+                        "wallet": int(p.get("stars", 0) or 0),
+                        "avatar": p.get("avatar") or "snow",
+                        "lvl": player_level(p),
+                        "online": (now - float(p.get("ts", 0) or 0)) < ONLINE_SEC,
+                    }
+                    for p in players[:50]
+                ]
+                self._reply(
+                    200,
+                    json.dumps({"ok": True, "online": online, "total": len(players), "top": top}, ensure_ascii=False).encode("utf-8"),
+                )
             elif self.path.startswith("/api/requests"):
                 with LOCK:
                     lst = list(REQUESTS)
@@ -3035,7 +3207,7 @@ def cmd_start(message):
     markup = InlineKeyboardMarkup()
     markup.add(InlineKeyboardButton(
         "🎮 Открыть игру",
-        web_app=telebot.types.WebAppInfo(url="https://" + "mishka-bosss-mishkaadmins.mia0.amvera.tech")
+        url=PUBLIC_URL
     ))
 
     bot.send_message(
@@ -3224,10 +3396,28 @@ def _pass_add_xp(uid, base_xp):
         print("pass xp error:", e)
 @bot.message_handler(content_types=['document'])
 def admin_upload_html(message):
+    global _PENDING_RESTORE
     if message.from_user.id != ADMIN_ID:
         return
     doc = message.document
-    if not doc or not (doc.file_name or "").lower().startswith("index"):
+    if not doc:
+        return
+    fname = (doc.file_name or "").lower()
+    if _PENDING_RESTORE or fname.endswith(".json") or "backup" in fname:
+        _PENDING_RESTORE = False
+        try:
+            file_info = bot.get_file(doc.file_id)
+            downloaded = bot.download_file(file_info.file_path)
+            snap = json.loads(downloaded.decode("utf-8"))
+            if _apply_backup_dict(snap, overwrite=True):
+                tg_push_backup(force=True)
+                bot.send_message(message.chat.id, f"✅ База восстановлена! Игроков в базе и лидерах: {len(PLAYERS)}.")
+            else:
+                bot.send_message(message.chat.id, "❌ Файл не похож на снимок mishka_backup.json.")
+        except Exception as e:
+            bot.send_message(message.chat.id, f"❌ Ошибка восстановления: {e}")
+        return
+    if not fname.startswith("index"):
         return
     try:
         file_info = bot.get_file(doc.file_id)
@@ -3246,6 +3436,9 @@ def run_bot():
 if __name__ == "__main__":
     threading.Thread(target=_players_flush_loop, daemon=True).start()
     load_all()
+    if not PLAYERS:
+        tg_restore_backup()
+    threading.Thread(target=_backup_loop, daemon=True).start()
     feed_load()
     threading.Thread(target=_ensure_fonts, daemon=True).start()
     threading.Thread(target=refresh_gift_market, args=(True,), daemon=True).start()
