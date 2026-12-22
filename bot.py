@@ -602,6 +602,10 @@ def feed_win(mode, uid, name, bet, mult, win, extra="", img="", meta=None):
     if int(win) < FEED_MIN_WIN:
         return
     meta = dict(meta or {})
+    if uid and meta.get("theme") not in VALID_THEMES:
+        with LOCK:
+            saved_theme = (PLAYERS.get(str(uid)) or {}).get("theme")
+        meta["theme"] = saved_theme if saved_theme in VALID_THEMES else "cosmos"
 
     def _worker():
         mode_map = {
@@ -1090,6 +1094,7 @@ def log_withdraw(uid, name, n):
 
 
 def merge_user(user, data):
+    VALID_THEMES = ("cosmos", "winter", "neon")
     uid = str(user.get("id", ""))
     if not uid:
         return None
@@ -1119,6 +1124,7 @@ def merge_user(user, data):
             "skins": skins,
             "currentSkin": old.get("currentSkin") or "bear",
             "avatar": avatar,
+            "theme": data.get("theme") if data.get("theme") in VALID_THEMES else (old.get("theme") or "cosmos"),
             "boostUntil": int(old.get("boostUntil", 0) or 0),
             "passUntil": int(old.get("passUntil", 0) or 0),
             "passWeek": old.get("passWeek") or wk,
