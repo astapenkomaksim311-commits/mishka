@@ -9893,5 +9893,46 @@ window.u2Withdraw = async function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 151 ===== -->
+<!-- ===== ПАКЕТ 152 · ТОЧНЫЙ ПРОЦЕНТ ДО СТАРТА И СИНХРОН ИНВЕНТАРЯ В АПГРЕЙДЕ ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p152) return;
+window.__p152 = 1;
+
+var pendingInvGift152 = null;
+
+/* Синхронизируем добавление выигранного подарка в state.inv ровно к моменту показа окна победы */
+var _prevApi152 = window.apiPost;
+if (typeof _prevApi152 === "function") {
+  window.apiPost = async function(ep, body) {
+    var res = await _prevApi152.apply(this, arguments);
+    if (String(ep || "").indexOf("/api/upgrade/roll") === 0 && res && res.ok) {
+      if (res.win && res.gift) {
+        var gid = String(res.gift.id);
+        /* Откатываем преждевременный push из Пакета 148 до окончания 7-секундной прокрутки */
+        if (Array.isArray(state.inv)) {
+          var pos = state.inv.lastIndexOf(gid);
+          if (pos >= 0) state.inv.splice(pos, 1);
+        }
+        pendingInvGift152 = gid;
+        setTimeout(function() {
+          if (pendingInvGift152 === gid) {
+            if (!Array.isArray(state.inv)) state.inv = [];
+            state.inv.push(gid);
+            saveState();
+            pendingInvGift152 = null;
+          }
+        }, 7000);
+      } else {
+        pendingInvGift152 = null;
+      }
+    }
+    return res;
+  };
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 152 ===== -->
 </body>
 </html>
