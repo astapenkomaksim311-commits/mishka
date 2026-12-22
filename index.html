@@ -11246,5 +11246,601 @@ setInterval(function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 180 ===== -->
+<!-- ===== ПАКЕТ 181 · КНОПКА MAX В #bet-card + ЗОЛОТОЕ СВЕЧЕНИЕ #cr180-best ===== -->
+<style>
+#cr181-max {
+  color: #fef08a !important;
+  border-color: rgba(254, 240, 138, 0.42) !important;
+  background: rgba(254, 240, 138, 0.12) !important;
+  font-size: 12px !important;
+  letter-spacing: 0.4px !important;
+}
+
+@keyframes crBestRecordGlow181 {
+  0% {
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    border-color: rgba(254, 240, 138, 0.36);
+    transform: scale(1);
+  }
+  35% {
+    box-shadow: 0 0 26px rgba(254, 240, 138, 0.72), 0 0 14px rgba(253, 186, 116, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    border-color: rgba(254, 249, 195, 0.95);
+    transform: scale(1.07);
+  }
+  100% {
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    border-color: rgba(254, 240, 138, 0.36);
+    transform: scale(1);
+  }
+}
+
+#cr180-best.cr181-new-best {
+  animation: crBestRecordGlow181 1.6s ease-out forwards !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p181) return;
+window.__p181 = 1;
+
+var prevBest = Math.max(0, Number((typeof state !== "undefined" && state && state.stats && state.stats.maxMult) || 0));
+
+function mountMaxBtn() {
+  var dbl = document.getElementById("cr180-dbl");
+  var inp = document.getElementById("bet-input");
+  if (!dbl || !inp || document.getElementById("cr181-max")) return;
+
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "cr181-max";
+  btn.className = "cr180-mul-btn";
+  btn.textContent = "MAX";
+  btn.addEventListener("click", function() {
+    var minV = (typeof BET_MIN !== "undefined" && Number(BET_MIN) > 0) ? Number(BET_MIN) : 1;
+    var maxV = (typeof BET_MAX !== "undefined" && Number(BET_MAX) > 0) ? Number(BET_MAX) : 500;
+    var bal = (typeof state !== "undefined" && state && Number(state.stars) > 0) ? Math.floor(Number(state.stars)) : minV;
+    var target = Math.max(minV, Math.min(maxV, bal));
+    inp.value = String(target);
+    inp.dispatchEvent(new Event("input", {bubbles: true}));
+    if (typeof sfx === "function") sfx("click");
+    if (typeof haptic === "function") haptic("light");
+  });
+
+  dbl.insertAdjacentElement("afterend", btn);
+}
+
+function checkNewBestMult() {
+  var cur = Math.max(0, Number((typeof state !== "undefined" && state && state.stats && state.stats.maxMult) || 0));
+  if (cur > prevBest) {
+    prevBest = cur;
+    var pill = document.getElementById("cr180-best");
+    if (pill) {
+      pill.classList.remove("cr181-new-best");
+      void pill.offsetWidth;
+      pill.classList.add("cr181-new-best");
+      setTimeout(function() {
+        pill.classList.remove("cr181-new-best");
+      }, 1650);
+    }
+  }
+}
+
+mountMaxBtn();
+checkNewBestMult();
+setInterval(function() {
+  mountMaxBtn();
+  checkNewBestMult();
+}, 700);
+})();
+</script>
+<!-- ===== /ПАКЕТ 181 ===== -->
+<!-- ===== ПАКЕТ 182 · ПРЕСЕТЫ АВТОВЫВОДА (×1.5 / ×2 / ×5 / ×10) + ПОКАЧИВАНИЕ MAX ===== -->
+<style>
+#cr182-auto-presets {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 7px !important;
+  margin: -4px 0 14px !important;
+}
+
+.cr182-ap-btn {
+  height: 36px !important;
+  border-radius: 99px !important;
+  border: 1px solid rgba(224, 242, 254, 0.24) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #dbeafe !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  touch-action: manipulation !important;
+  transition: transform 0.12s ease, background 0.22s ease, border-color 0.22s ease, color 0.22s ease !important;
+}
+
+.cr182-ap-btn:active {
+  transform: scale(0.93) !important;
+}
+
+.cr182-ap-btn.act {
+  color: #0b1633 !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
+  background: linear-gradient(125deg, #bbf7d0 0%, #7dd3fc 56%, #fef08a 100%) !important;
+  box-shadow: 0 4px 14px rgba(125, 211, 252, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+@keyframes crMaxShake182 {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-4px); }
+  40%      { transform: translateX(4px); }
+  60%      { transform: translateX(-3px); }
+  80%      { transform: translateX(3px); }
+}
+
+#cr181-max.cr182-empty-shake {
+  border-color: rgba(251, 207, 232, 0.72) !important;
+  color: #fbcfe8 !important;
+  animation: crMaxShake182 0.36s ease !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p182) return;
+window.__p182 = 1;
+
+var PRESETS = new Array(1.5, 2, 5, 10);
+
+function syncPresetHighlight() {
+  var row = document.getElementById("cr182-auto-presets");
+  if (!row) return;
+  var on = (typeof crAutoOn !== "undefined" && !!crAutoOn);
+  var cur = (typeof crAutoX !== "undefined") ? Number(crAutoX) : 0;
+  var btns = row.querySelectorAll(".cr182-ap-btn");
+  for (var i = 0; i < btns.length; i++) {
+    var val = parseFloat(btns[i].getAttribute("data-x")) || 0;
+    btns[i].classList.toggle("act", on && Math.abs(cur - val) < 0.01);
+  }
+}
+
+function mountAutoPresets() {
+  var autoRow = document.getElementById("bet-auto");
+  if (!autoRow || document.getElementById("cr182-auto-presets")) return;
+
+  var row = document.createElement("div");
+  row.id = "cr182-auto-presets";
+
+  PRESETS.forEach(function(val) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "cr182-ap-btn";
+    b.setAttribute("data-x", String(val));
+    b.textContent = "×" + (val === 1.5 ? "1.5" : String(val));
+    b.addEventListener("click", function() {
+      if (typeof crAutoOn !== "undefined") crAutoOn = true;
+      if (typeof crAutoX !== "undefined") crAutoX = val;
+      var chk = document.getElementById("bet-auto-check");
+      if (chk) {
+        chk.className = "on";
+        chk.innerText = "✓";
+      }
+      var ax = document.getElementById("auto-x");
+      if (ax) {
+        ax.innerText = "x " + val.toFixed(2);
+      }
+      syncPresetHighlight();
+      if (typeof sfx === "function") sfx("click");
+      if (typeof haptic === "function") haptic("light");
+    });
+    row.appendChild(b);
+  });
+
+  autoRow.insertAdjacentElement("afterend", row);
+  syncPresetHighlight();
+}
+
+document.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var maxBtn = e.target.closest("#cr181-max");
+  if (maxBtn) {
+    var bal = Math.floor((typeof state !== "undefined" && state && Number(state.stars)) || 0);
+    if (bal < 1) {
+      maxBtn.classList.remove("cr182-empty-shake");
+      void maxBtn.offsetWidth;
+      maxBtn.classList.add("cr182-empty-shake");
+      setTimeout(function() {
+        maxBtn.classList.remove("cr182-empty-shake");
+      }, 390);
+    }
+    return;
+  }
+  if (e.target.closest("#auto-stepper .stepper-btn, #bet-auto-check")) {
+    setTimeout(syncPresetHighlight, 20);
+  }
+}, {passive: true});
+
+mountAutoPresets();
+setInterval(function() {
+  mountAutoPresets();
+  syncPresetHighlight();
+}, 700);
+})();
+</script>
+<!-- ===== /ПАКЕТ 182 ===== -->
+<!-- ===== ПАКЕТ 183 · ПОДПИСЬ ПОТЕНЦИАЛЬНОГО ВЫИГРЫША + СВАЙП-ЗАКРЫТИЕ #bet-card ===== -->
+<style>
+#cr183-pot-win {
+  margin: -4px 0 12px !important;
+  padding: 8px 12px !important;
+  border-radius: 99px !important;
+  text-align: center !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: #dcfce7 !important;
+  background: rgba(167, 243, 208, 0.1) !important;
+  border: 1px solid rgba(167, 243, 208, 0.34) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease !important;
+}
+
+#cr183-pot-win.manual {
+  color: #dbeafe !important;
+  background: rgba(186, 230, 253, 0.08) !important;
+  border-color: rgba(186, 230, 253, 0.26) !important;
+}
+
+#bet-card {
+  will-change: transform, opacity;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p183) return;
+window.__p183 = 1;
+
+function paintPotWin() {
+  var presets = document.getElementById("cr182-auto-presets");
+  var inp = document.getElementById("bet-input");
+  if (!presets || !inp) return;
+
+  var box = document.getElementById("cr183-pot-win");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "cr183-pot-win";
+    presets.insertAdjacentElement("afterend", box);
+  }
+
+  var amt = Math.max(0, parseInt(inp.value, 10) || 0);
+  var autoOn = (typeof crAutoOn !== "undefined" && !!crAutoOn);
+  var mult = (typeof crAutoX !== "undefined" && Number(crAutoX) >= 1.1) ? Number(crAutoX) : 1.5;
+
+  if (autoOn && amt > 0) {
+    var win = Math.floor(amt * mult);
+    box.classList.remove("manual");
+    box.textContent = "Выигрыш при ×" + mult.toFixed(2) + ": " + win + " ⭐";
+  } else {
+    box.classList.add("manual");
+    box.textContent = "Ручной вывод в любой момент полёта";
+  }
+}
+
+document.addEventListener("input", function(e) {
+  if (e.target && e.target.id === "bet-input") {
+    paintPotWin();
+  }
+}, true);
+
+document.addEventListener("click", function(e) {
+  if (e.target && e.target.closest && e.target.closest("#bet-card, #cr-action")) {
+    setTimeout(paintPotWin, 25);
+  }
+}, {passive: true});
+
+/* Мягкое закрытие шторки #bet-card свайпом вниз */
+var dragActive = false;
+var startY = 0;
+var startX = 0;
+var startT = 0;
+var curDy = 0;
+
+function resetCardStyle(card, smooth) {
+  if (!card) return;
+  card.style.transition = smooth ? "transform 0.26s cubic-bezier(0.2, 0.85, 0.3, 1), opacity 0.26s ease" : "none";
+  card.style.transform = "";
+  card.style.opacity = "";
+  if (smooth) {
+    setTimeout(function() {
+      if (!dragActive) card.style.transition = "";
+    }, 280);
+  }
+}
+
+document.addEventListener("touchstart", function(e) {
+  var modal = document.getElementById("bet-modal");
+  var card = document.getElementById("bet-card");
+  if (!modal || !card || getComputedStyle(modal).display === "none") return;
+  if (!e.target || !e.target.closest || !e.target.closest("#bet-card")) return;
+  if (e.target.closest("input, button")) return;
+  var t = e.touches && e.touches[0];
+  if (!t) return;
+  dragActive = true;
+  startY = t.clientY;
+  startX = t.clientX;
+  startT = Date.now();
+  curDy = 0;
+  card.style.transition = "none";
+}, {passive: true});
+
+document.addEventListener("touchmove", function(e) {
+  if (!dragActive) return;
+  var card = document.getElementById("bet-card");
+  var t = e.touches && e.touches[0];
+  if (!card || !t) return;
+  var dy = t.clientY - startY;
+  var dx = Math.abs(t.clientX - startX);
+  if (dy <= 0 || dx > dy * 1.35) {
+    curDy = 0;
+    card.style.transform = "";
+    card.style.opacity = "";
+    return;
+  }
+  curDy = dy;
+  card.style.transform = "translateY(" + dy.toFixed(1) + "px)";
+  card.style.opacity = String(Math.max(0.45, 1 - dy / 320).toFixed(2));
+}, {passive: true});
+
+function finishSwipe() {
+  if (!dragActive) return;
+  dragActive = false;
+  var card = document.getElementById("bet-card");
+  var elapsed = Math.max(1, Date.now() - startT);
+  var fastFlick = (curDy >= 42 && elapsed <= 240);
+  if (card && (curDy >= 72 || fastFlick)) {
+    card.style.transition = "transform 0.2s ease-out, opacity 0.2s ease-out";
+    card.style.transform = "translateY(115%)";
+    card.style.opacity = "0";
+    setTimeout(function() {
+      if (typeof closeBetModal === "function") closeBetModal();
+      else {
+        var m = document.getElementById("bet-modal");
+        if (m) m.style.display = "none";
+      }
+      resetCardStyle(card, false);
+    }, 190);
+  } else {
+    resetCardStyle(card, true);
+  }
+  curDy = 0;
+}
+
+document.addEventListener("touchend", finishSwipe, {passive: true});
+document.addEventListener("touchcancel", finishSwipe, {passive: true});
+
+paintPotWin();
+setInterval(paintPotWin, 700);
+})();
+</script>
+<!-- ===== /ПАКЕТ 183 ===== -->
+<!-- ===== ПАКЕТ 184 · ПОЛОСКА-РУЧКА НА #bet-card + ЗАКРЫТИЕ #bet-modal ПО ФОНУ ===== -->
+<style>
+#bet-card {
+  position: relative !important;
+  padding-top: 26px !important;
+}
+
+#bet-card::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 42px;
+  height: 4.5px;
+  border-radius: 99px;
+  pointer-events: none;
+  background: rgba(224, 242, 254, 0.38);
+  box-shadow: 0 1px 6px rgba(7, 13, 35, 0.35);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p184) return;
+window.__p184 = 1;
+
+document.addEventListener("click", function(e) {
+  var modal = document.getElementById("bet-modal");
+  if (!modal || e.target !== modal) return;
+  if (getComputedStyle(modal).display === "none") return;
+  if (typeof closeBetModal === "function") closeBetModal();
+  else modal.style.display = "none";
+});
+})();
+</script>
+<!-- ===== /ПАКЕТ 184 ===== -->
+<!-- ===== ПАКЕТ 185 · РАЗМЫТИЕ И ПРОЯВЛЕНИЕ #bet-modal + ПОДСВЕТКА РУЧКИ ПРИ СВАЙПЕ ===== -->
+<style>
+@keyframes crBetBackdrop185 {
+  from {
+    opacity: 0;
+    background-color: rgba(7, 13, 35, 0);
+  }
+  to {
+    opacity: 1;
+    background-color: rgba(7, 13, 35, 0.54);
+  }
+}
+
+#bet-modal {
+  background-color: rgba(7, 13, 35, 0.54) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  backdrop-filter: blur(6px) !important;
+  animation: crBetBackdrop185 0.24s ease-out forwards !important;
+}
+
+#bet-card::before {
+  transition: width 0.2s ease, background 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+#bet-card.cr185-dragging::before {
+  width: 56px !important;
+  background: rgba(254, 240, 138, 0.88) !important;
+  box-shadow:
+    0 0 12px rgba(254, 240, 138, 0.65),
+    0 0 22px rgba(186, 230, 253, 0.35) !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p185) return;
+window.__p185 = 1;
+
+var active = false;
+var y0 = 0;
+
+function setDragGlow(on) {
+  var card = document.getElementById("bet-card");
+  if (card) card.classList.toggle("cr185-dragging", !!on);
+}
+
+document.addEventListener("touchstart", function(e) {
+  var modal = document.getElementById("bet-modal");
+  if (!modal || getComputedStyle(modal).display === "none") return;
+  if (!e.target || !e.target.closest || !e.target.closest("#bet-card")) return;
+  if (e.target.closest("input, button")) return;
+  var t = e.touches && e.touches[0];
+  if (!t) return;
+  active = true;
+  y0 = t.clientY;
+}, {passive: true});
+
+document.addEventListener("touchmove", function(e) {
+  if (!active) return;
+  var t = e.touches && e.touches[0];
+  if (!t) return;
+  setDragGlow((t.clientY - y0) > 6);
+}, {passive: true});
+
+function clearDrag() {
+  active = false;
+  setDragGlow(false);
+}
+
+document.addEventListener("touchend", clearDrag, {passive: true});
+document.addEventListener("touchcancel", clearDrag, {passive: true});
+})();
+</script>
+<!-- ===== /ПАКЕТ 185 ===== -->
+<!-- ===== ПАКЕТ 186 · ПОДСВЕТКА «НОВАЯ СТАВКА» + ПЛАВНЫЙ BLUR #bet-modal ПРИ СВАЙПЕ ===== -->
+<style>
+#bet-title > span {
+  transition: color 0.28s ease, text-shadow 0.28s ease !important;
+}
+
+#bet-title > span.cr186-valid {
+  color: #f0fdf4 !important;
+  text-shadow:
+    0 0 14px rgba(167, 243, 208, 0.56),
+    0 0 26px rgba(186, 230, 253, 0.28) !important;
+}
+
+#bet-modal {
+  --bm-blur: 6px;
+  --bm-alpha: 0.54;
+  background-color: rgba(7, 13, 35, var(--bm-alpha)) !important;
+  -webkit-backdrop-filter: blur(var(--bm-blur)) !important;
+  backdrop-filter: blur(var(--bm-blur)) !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p186) return;
+window.__p186 = 1;
+
+function syncTitleGlow() {
+  var title = document.querySelector("#bet-title > span");
+  var inp = document.getElementById("bet-input");
+  if (!title || !inp) return;
+  var amt = parseInt(inp.value, 10) || 0;
+  var minV = (typeof BET_MIN !== "undefined" && Number(BET_MIN) > 0) ? Number(BET_MIN) : 1;
+  var maxV = (typeof BET_MAX !== "undefined" && Number(BET_MAX) > 0) ? Number(BET_MAX) : 500;
+  var bal = Math.floor((typeof state !== "undefined" && state && Number(state.stars)) || 0);
+  title.classList.toggle("cr186-valid", amt >= minV && amt <= maxV && amt <= bal);
+}
+
+var dragging = false;
+var y0 = 0;
+var x0 = 0;
+
+function setBackdropProgress(dy) {
+  var modal = document.getElementById("bet-modal");
+  if (!modal) return;
+  var k = Math.max(0, Math.min(1, dy / 240));
+  var blurPx = (6 * (1 - k)).toFixed(2);
+  var alpha = (0.54 * (1 - k * 0.72)).toFixed(3);
+  modal.style.setProperty("--bm-blur", blurPx + "px");
+  modal.style.setProperty("--bm-alpha", alpha);
+}
+
+document.addEventListener("touchstart", function(e) {
+  var modal = document.getElementById("bet-modal");
+  if (!modal || getComputedStyle(modal).display === "none") return;
+  if (!e.target || !e.target.closest || !e.target.closest("#bet-card")) return;
+  if (e.target.closest("input, button")) return;
+  var t = e.touches && e.touches[0];
+  if (!t) return;
+  dragging = true;
+  y0 = t.clientY;
+  x0 = t.clientX;
+}, {passive: true});
+
+document.addEventListener("touchmove", function(e) {
+  if (!dragging) return;
+  var t = e.touches && e.touches[0];
+  if (!t) return;
+  var dy = t.clientY - y0;
+  var dx = Math.abs(t.clientX - x0);
+  if (dy <= 0 || dx > dy * 1.35) {
+    setBackdropProgress(0);
+    return;
+  }
+  setBackdropProgress(dy);
+}, {passive: true});
+
+function resetBackdrop() {
+  dragging = false;
+  setBackdropProgress(0);
+}
+
+document.addEventListener("touchend", resetBackdrop, {passive: true});
+document.addEventListener("touchcancel", resetBackdrop, {passive: true});
+
+document.addEventListener("input", function(e) {
+  if (e.target && e.target.id === "bet-input") {
+    syncTitleGlow();
+  }
+}, true);
+
+document.addEventListener("click", function(e) {
+  if (e.target && e.target.closest && e.target.closest("#bet-card, #cr-action")) {
+    setTimeout(syncTitleGlow, 25);
+  }
+}, {passive: true});
+
+syncTitleGlow();
+setInterval(syncTitleGlow, 700);
+})();
+</script>
+<!-- ===== /ПАКЕТ 186 ===== -->
 </body>
 </html>
