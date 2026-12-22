@@ -9544,5 +9544,44 @@ setInterval(injectInventoryTile, 600);
 })();
 </script>
 <!-- ===== /ПАКЕТ 148 ===== -->
+<!-- ===== ПАКЕТ 149 · УБИРАЕМ ЛОЖНЫЙ ТАЙМАУТ В АПГРЕЙДЕ ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p149) return;
+window.__p149 = 1;
+
+var origSetTimeout = window.setTimeout;
+window.setTimeout = function(fn, delay) {
+  /* Отменяем ложный 6.5-секундный сброс из Пакета 141 */
+  if (delay === 6500 && typeof fn === "function" && String(fn).indexOf("Таймаут сети") >= 0) {
+    return 0;
+  }
+  return origSetTimeout.apply(this, arguments);
+};
+
+/* После каждого завершения Апгрейда возвращаем нормальный текст кнопки с суммой */
+var origRollApi = window.apiPost;
+if (typeof origRollApi === "function") {
+  window.apiPost = async function(ep, body) {
+    var res = await origRollApi.apply(this, arguments);
+    if (String(ep || "").indexOf("/api/upgrade/roll") === 0) {
+      origSetTimeout(function() {
+        var goBtn = document.getElementById("u2-go");
+        var betEl = document.getElementById("u2-bet");
+        var scr = document.getElementById("upg2-screen");
+        if (goBtn && scr && !scr.classList.contains("rolling")) {
+          var st = betEl ? (parseInt(betEl.value, 10) || 10) : 10;
+          goBtn.disabled = false;
+          goBtn.textContent = "⬆️ Апгрейд за " + st + " ⭐";
+        }
+      }, 4800);
+    }
+    return res;
+  };
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 149 ===== -->
 </body>
 </html>
