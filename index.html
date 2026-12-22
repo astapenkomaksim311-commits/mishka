@@ -10076,5 +10076,1175 @@ document.addEventListener("click", function(e) {
 })();
 </script>
 <!-- ===== /ПАКЕТ 166 ===== -->
+<!-- ===== ПАКЕТ 167 · ШИРОКАЯ ПОЛОСА ТАЙМЕРА, ЧИСТЫЙ ВЕРХ, СТЕППЕР И ПРОВЕРКА БАЛАНСА ===== -->
+<style>
+/* 1. Убираем дублирующую верхнюю плашку #hud внутри экрана Краша */
+body:has(#crash-screen[style*="flex"]) #hud {
+  display: none !important;
+}
+
+/* 2. Растягиваем полосу обратного отсчёта #cr-timerbar на всю свободную ширину строки */
+#cr-timerline {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+#cr-timer {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+#cr-timerbar {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 100px !important;
+  height: 8px !important;
+}
+
+/* 3. Пружинный отклик степпера автовывода #auto-stepper */
+@keyframes crStepPop167 {
+  0%   { transform: scale(0.88); color: #fef08a; }
+  55%  { transform: scale(1.14); color: #fef08a; }
+  100% { transform: scale(1); }
+}
+
+#auto-x.cr167-pop {
+  display: inline-block;
+  animation: crStepPop167 0.28s cubic-bezier(0.2, 1.35, 0.35, 1) forwards !important;
+}
+
+/* 4. Мягкое приглушение #bet-submit при нехватке звёзд */
+#bet-submit.cr167-low {
+  opacity: 0.48 !important;
+  filter: saturate(0.45) !important;
+  box-shadow: none !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p167) return;
+window.__p167 = 1;
+
+function syncSubmitBudget() {
+  var inp = document.getElementById("bet-input");
+  var btn = document.getElementById("bet-submit");
+  if (!inp || !btn) return;
+  var amt = Math.max(0, parseInt(inp.value, 10) || 0);
+  var bal = Math.max(0, Math.floor((typeof state !== "undefined" && state && state.stars) || 0));
+  var short = amt > bal;
+  btn.classList.toggle("cr167-low", short);
+  btn.textContent = short
+    ? ("Не хватает " + (amt - bal) + " ⭐")
+    : "Отправить ставку";
+}
+
+document.addEventListener("input", function(e) {
+  if (e.target && e.target.id === "bet-input") {
+    syncSubmitBudget();
+  }
+}, true);
+
+document.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  if (e.target.closest("#auto-stepper .stepper-btn")) {
+    var ax = document.getElementById("auto-x");
+    if (ax) {
+      ax.classList.remove("cr167-pop");
+      void ax.offsetWidth;
+      ax.classList.add("cr167-pop");
+    }
+  }
+  if (e.target.closest("#bet-card .bet-chip, #cr-action")) {
+    setTimeout(syncSubmitBudget, 20);
+  }
+}, {passive: true});
+
+setInterval(syncSubmitBudget, 600);
+})();
+</script>
+<!-- ===== /ПАКЕТ 167 ===== -->
+<!-- ===== ПАКЕТ 168 · ЧИСТЫЙ ГРАФИК БЕЗ #m-snow18 + СВЕЧЕНИЕ #cr-win В ПОЛЁТЕ ===== -->
+<style>
+/* 1. Убираем фоновый снег #m-snow18, пока открыт экран Краша */
+body:has(#crash-screen[style*="flex"]) #m-snow18 {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+/* 2. Лёгкое мягкое свечение строки «Можно забрать: ... ⭐» во время полёта */
+@keyframes crWinSoftGlow168 {
+  0%, 100% {
+    text-shadow:
+      0 0 12px rgba(187, 247, 208, 0.55),
+      0 0 24px rgba(125, 211, 252, 0.28),
+      0 2px 8px rgba(7, 13, 35, 0.72);
+  }
+  50% {
+    text-shadow:
+      0 0 18px rgba(187, 247, 208, 0.88),
+      0 0 32px rgba(254, 240, 138, 0.45),
+      0 2px 8px rgba(7, 13, 35, 0.72);
+  }
+}
+
+#crash-screen[data-flying="1"] #cr-win:not(:empty) {
+  color: #dcfce7 !important;
+  animation: crWinSoftGlow168 1.6s ease-in-out infinite !important;
+}
+
+#crash-screen[data-flying="1"][data-warm="mid"] #cr-win:not(:empty) {
+  color: #fef9c3 !important;
+}
+
+#crash-screen[data-flying="1"][data-warm="high"] #cr-win:not(:empty) {
+  color: #ffffff !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 168 ===== -->
+<!-- ===== ПАКЕТ 169 · СТЕКЛЯННАЯ КНОПКА ✕ + ГРАДИЕНТНЫЙ РАЗДЕЛИТЕЛЬ НАД #cr-bets ===== -->
+<style>
+/* 1. Кнопка закрытия ✕ в стиле стеклянной капсулы #cr-online */
+#crash-screen > .close-modal {
+  top: calc(10px + env(safe-area-inset-top)) !important;
+  right: 12px !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 99px !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  color: #d1fae5 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(167, 243, 208, 0.42) !important;
+  box-shadow:
+    0 6px 20px rgba(15, 23, 42, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 0.12s ease, background 0.25s ease, border-color 0.25s ease !important;
+}
+
+#crash-screen > .close-modal:active {
+  transform: scale(0.92) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* 2. Мягкий градиентный разделитель между #cr-timerline и #cr-bets */
+#cr-bets {
+  position: relative !important;
+  margin-top: 10px !important;
+}
+
+#cr-bets::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 10%;
+  right: 10%;
+  height: 1.5px;
+  border-radius: 99px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(147, 197, 253, 0.48) 28%,
+    rgba(216, 180, 254, 0.56) 50%,
+    rgba(167, 243, 208, 0.48) 72%,
+    transparent 100%
+  );
+  transition: background 0.45s ease !important;
+}
+
+#crash-screen[data-warm="mid"] #cr-bets::before {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(253, 186, 116, 0.58) 32%,
+    rgba(254, 240, 138, 0.68) 50%,
+    rgba(249, 168, 212, 0.58) 68%,
+    transparent 100%
+  );
+}
+
+#crash-screen[data-warm="high"] #cr-bets::before {
+  left: 5%;
+  right: 5%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(249, 168, 212, 0.72) 28%,
+    rgba(254, 249, 195, 0.85) 50%,
+    rgba(196, 181, 253, 0.72) 72%,
+    transparent 100%
+  );
+}
+</style>
+<!-- ===== /ПАКЕТ 169 ===== -->
+<!-- ===== ПАКЕТ 170 · КАПСУЛА ПУСТОГО #cb-list + ОДНА ЛИНИЯ ДЛЯ #cr-top И ✕ ===== -->
+<style>
+/* 1. Выравниваем #cr-online, #cr-bal и кнопку ✕ на одну горизонтальную линию */
+#crash-screen {
+  padding-top: calc(10px + env(safe-area-inset-top)) !important;
+}
+
+#cr-top {
+  min-height: 34px !important;
+  padding-right: 42px !important;
+  margin-bottom: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+#cr-online,
+#cr-bal {
+  height: 34px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+}
+
+/* 2. Мягкая полупрозрачная капсула для заглушки «Ставок пока нет — будь первым!» */
+#cb-list[data-empty="1"] {
+  display: flex !important;
+  justify-content: center !important;
+  padding: 6px 0 4px !important;
+}
+
+#cb-list[data-empty="1"] > div {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 8px 16px !important;
+  border-radius: 99px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #dbeafe !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(224, 242, 254, 0.22) !important;
+  box-shadow:
+    0 6px 18px rgba(7, 13, 35, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+</style>
+<!-- ===== /ПАКЕТ 170 ===== -->
+<!-- ===== ПАКЕТ 171 · МЯГКАЯ ШАПКА .cb-head + ПЛАВНОЕ ПОЯВЛЕНИЕ НОВЫХ .cb-row ===== -->
+<style>
+#cr-bets .cb-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 5px 10px 7px !important;
+  margin-bottom: 6px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.35px !important;
+  color: rgba(219, 234, 254, 0.78) !important;
+  border-bottom: 1px solid rgba(224, 242, 254, 0.14) !important;
+}
+
+@keyframes crRowEnter171 {
+  0% {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#cb-list .cb-row.cr171-enter {
+  animation: crRowEnter171 0.34s cubic-bezier(0.2, 0.82, 0.28, 1) forwards !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p171) return;
+window.__p171 = 1;
+
+var seenRound = -999;
+var seenUids = {};
+
+var origFeed171 = window.renderFeedLive;
+if (typeof origFeed171 === "function") {
+  window.renderFeedLive = function() {
+    var rIdx = (typeof crSeenIdx !== "undefined") ? Number(crSeenIdx) : -1;
+    if (rIdx !== seenRound) {
+      seenRound = rIdx;
+      seenUids = {};
+    }
+
+    var rows = (typeof crRows !== "undefined" && Array.isArray(crRows)) ? crRows : [];
+    var fresh = {};
+    for (var i = 0; i < rows.length; i++) {
+      var key = String(rows[i].uid || rows[i].name || i);
+      if (!seenUids[key]) {
+        seenUids[key] = 1;
+        fresh[i] = true;
+      }
+    }
+
+    var out = origFeed171.apply(this, arguments);
+    var list = document.getElementById("cb-list");
+    if (list) {
+      var els = list.querySelectorAll(".cb-row");
+      for (var j = 0; j < els.length; j++) {
+        if (fresh[j]) els[j].classList.add("cr171-enter");
+      }
+    }
+    return out;
+  };
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 171 ===== -->
+<!-- ===== ПАКЕТ 172 · КАПСУЛА КЭШАУТА ×... ✓ ПОД ЦВЕТ ИКСА + МЯГКИЙ НИЗ #cr-bets ===== -->
+<style>
+#cr-bets {
+  scroll-behavior: smooth !important;
+  -webkit-overflow-scrolling: touch !important;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 22px), transparent 100%);
+  padding-bottom: 18px !important;
+}
+
+#cb-list .cb-mult .cr172-cash-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 3.5px 9px !important;
+  border-radius: 99px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  color: var(--cp-col, #bbf7d0) !important;
+  background: var(--cp-bg, rgba(187, 247, 208, 0.14)) !important;
+  border: 1px solid var(--cp-brd, rgba(187, 247, 208, 0.44)) !important;
+  box-shadow: 0 3px 12px var(--cp-glow, rgba(187, 247, 208, 0.2)), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p172) return;
+window.__p172 = 1;
+
+function hexRgba172(hex, a) {
+  var h = String(hex || "").replace("#", "");
+  if (h.length !== 6) return "rgba(187, 247, 208, " + a + ")";
+  var r = parseInt(h.slice(0, 2), 16);
+  var g = parseInt(h.slice(2, 4), 16);
+  var b = parseInt(h.slice(4, 6), 16);
+  return "rgba(" + r + ", " + g + ", " + b + ", " + a + ")";
+}
+
+function styleCashPills() {
+  var badges = document.querySelectorAll("#cb-list .cb-mult span");
+  for (var i = 0; i < badges.length; i++) {
+    var sp = badges[i];
+    var txt = sp.textContent || "";
+    if (txt.indexOf("✓") < 0) continue;
+    var num = parseFloat(txt.replace(",", ".").replace(/[^0-9.]/g, "")) || 1.01;
+    var col = (typeof window.crColor === "function") ? window.crColor(num) : "#bbf7d0";
+    sp.classList.add("cr172-cash-pill");
+    sp.style.setProperty("--cp-col", col);
+    sp.style.setProperty("--cp-bg", hexRgba172(col, 0.14));
+    sp.style.setProperty("--cp-brd", hexRgba172(col, 0.48));
+    sp.style.setProperty("--cp-glow", hexRgba172(col, 0.22));
+  }
+}
+
+var origFeed172 = window.renderFeedLive;
+if (typeof origFeed172 === "function") {
+  window.renderFeedLive = function() {
+    var out = origFeed172.apply(this, arguments);
+    styleCashPills();
+    return out;
+  };
+}
+
+styleCashPills();
+})();
+</script>
+<!-- ===== /ПАКЕТ 172 ===== -->
+<!-- ===== ПАКЕТ 173 · КАПСУЛА «АВТО ×...» + ПОДСВЕТКА ЗАБРАННОЙ .cb-row.mine ===== -->
+<style>
+#cb-list .cb-amt .cr173-auto-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 8px !important;
+  margin-left: 4px !important;
+  border-radius: 99px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  color: #fef08a !important;
+  background: rgba(254, 240, 138, 0.13) !important;
+  border: 1px solid rgba(254, 240, 138, 0.38) !important;
+  box-shadow: 0 2px 10px rgba(254, 240, 138, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  vertical-align: middle !important;
+}
+
+#cb-list .cb-row.mine.cr173-cashed {
+  background: linear-gradient(90deg, rgba(167, 243, 208, 0.16), rgba(186, 230, 253, 0.12), rgba(254, 240, 138, 0.14)) !important;
+  border: 1px solid rgba(167, 243, 208, 0.5) !important;
+  box-shadow: 0 6px 20px rgba(167, 243, 208, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+#cb-list .cb-row.mine.cr173-cashed .cb-amt .cr173-auto-pill {
+  color: #bbf7d0 !important;
+  background: rgba(167, 243, 208, 0.15) !important;
+  border-color: rgba(167, 243, 208, 0.44) !important;
+  box-shadow: 0 2px 10px rgba(167, 243, 208, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p173) return;
+window.__p173 = 1;
+
+function styleMineAndAuto() {
+  var autoSpans = document.querySelectorAll("#cb-list .cb-amt span");
+  for (var i = 0; i < autoSpans.length; i++) {
+    var sp = autoSpans[i];
+    if ((sp.textContent || "").indexOf("авто ×") >= 0) {
+      sp.classList.add("cr173-auto-pill");
+    }
+  }
+
+  var mineRows = document.querySelectorAll("#cb-list .cb-row.mine");
+  for (var j = 0; j < mineRows.length; j++) {
+    var row = mineRows[j];
+    var multEl = row.querySelector(".cb-mult");
+    var isCashed = !!(multEl && (multEl.textContent || "").indexOf("✓") >= 0);
+    row.classList.toggle("cr173-cashed", isCashed);
+  }
+}
+
+var origFeed173 = window.renderFeedLive;
+if (typeof origFeed173 === "function") {
+  window.renderFeedLive = function() {
+    var out = origFeed173.apply(this, arguments);
+    styleMineAndAuto();
+    return out;
+  };
+}
+
+styleMineAndAuto();
+})();
+</script>
+<!-- ===== /ПАКЕТ 173 ===== -->
+<!-- ===== ПАКЕТ 174 · ПАСТЕЛЬНЫЕ КАПСУЛЫ «ОЖИДАНИЕ» / «СГОРЕЛА» + ПОКАЧИВАНИЕ РАКЕТЫ ===== -->
+<style>
+#cb-list .cb-mult .cr174-wait-pill,
+#cb-list .cb-mult .cr174-burn-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 3.5px 9px !important;
+  border-radius: 99px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+#cb-list .cb-mult .cr174-wait-pill {
+  color: #dbeafe !important;
+  background: rgba(186, 230, 253, 0.12) !important;
+  border: 1px solid rgba(186, 230, 253, 0.34) !important;
+}
+
+#cb-list .cb-mult .cr174-burn-pill {
+  color: #fce7f3 !important;
+  background: rgba(251, 207, 232, 0.14) !important;
+  border: 1px solid rgba(251, 207, 232, 0.4) !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p174) return;
+window.__p174 = 1;
+
+function styleStatusPills() {
+  var spans = document.querySelectorAll("#cb-list .cb-mult span");
+  for (var i = 0; i < spans.length; i++) {
+    var sp = spans[i];
+    var txt = (sp.textContent || "").trim();
+    if (txt === "Ожидание") {
+      sp.classList.add("cr174-wait-pill");
+    } else if (txt === "Сгорела") {
+      sp.classList.add("cr174-burn-pill");
+    }
+  }
+}
+
+var origFeed174 = window.renderFeedLive;
+if (typeof origFeed174 === "function") {
+  window.renderFeedLive = function() {
+    var out = origFeed174.apply(this, arguments);
+    styleStatusPills();
+    return out;
+  };
+}
+
+var origDraw174 = window.drawCrash;
+if (typeof origDraw174 === "function") {
+  window.drawCrash = function() {
+    var out = origDraw174.apply(this, arguments);
+    var c = (typeof cctx !== "undefined") ? cctx : null;
+    if (!c) return out;
+    var isBet = (typeof crPhase !== "undefined" && crPhase === "bet" && (!crBoomAnim || crBoomAnim <= 0));
+    if (!isBet) return out;
+
+    var t = Date.now() / 1000;
+    var rx = Number(window.crRocketX) || 76;
+    var ry = Number(window.crRocketY) || ((typeof cH !== "undefined" ? cH : 300) - 43);
+    var swayY = Math.sin(t * 2.8) * 3.2;
+    var pulse = 0.5 + 0.5 * Math.sin(t * 3.2);
+
+    c.save();
+    var padGlow = c.createRadialGradient(rx, ry + 14 + swayY * 0.4, 2, rx, ry + 14 + swayY * 0.4, 34 + pulse * 10);
+    padGlow.addColorStop(0, "rgba(224, 242, 254, " + (0.2 + pulse * 0.14).toFixed(3) + ")");
+    padGlow.addColorStop(0.6, "rgba(216, 180, 254, " + (0.09 + pulse * 0.08).toFixed(3) + ")");
+    padGlow.addColorStop(1, "rgba(216, 180, 254, 0)");
+    c.fillStyle = padGlow;
+    c.beginPath();
+    c.ellipse(rx, ry + 14 + swayY * 0.4, 34 + pulse * 10, 12 + pulse * 3, 0, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+    return out;
+  };
+}
+
+styleStatusPills();
+})();
+</script>
+<!-- ===== /ПАКЕТ 174 ===== -->
+<!-- ===== ПАКЕТ 175 · ГОЛУБАЯ КАПСУЛА МНОЖИТЕЛЯ В ПОЛЁТЕ + ОРЕОЛ КРАЁВ НА ×10+ ===== -->
+<style>
+#cb-list .cb-mult .cr175-fly-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 3.5px 9px !important;
+  border-radius: 99px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  color: #e0f2fe !important;
+  background: rgba(125, 211, 252, 0.14) !important;
+  border: 1px solid rgba(186, 230, 253, 0.44) !important;
+  box-shadow:
+    0 3px 12px rgba(125, 211, 252, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+@keyframes crEdgeHigh175 {
+  0% {
+    box-shadow: inset 0 0 0 rgba(254, 240, 138, 0), inset 0 0 0 rgba(249, 168, 212, 0);
+  }
+  28% {
+    box-shadow: inset 0 0 42px rgba(254, 240, 138, 0.34), inset 0 0 84px rgba(249, 168, 212, 0.26);
+  }
+  100% {
+    box-shadow: inset 0 0 0 rgba(254, 240, 138, 0), inset 0 0 0 rgba(249, 168, 212, 0);
+  }
+}
+
+#crash-screen.cr175-high-end {
+  animation: crAirDrift 14s ease-in-out infinite, crEdgeHigh175 1.85s ease-out forwards !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p175) return;
+window.__p175 = 1;
+
+var lastGlowRound = -999;
+
+function styleFlyingPills() {
+  var spans = document.querySelectorAll("#cb-list .cb-mult span");
+  for (var i = 0; i < spans.length; i++) {
+    var sp = spans[i];
+    var txt = (sp.textContent || "").trim();
+    if (txt.indexOf("×") === 0 && txt.indexOf("✓") < 0) {
+      sp.classList.add("cr175-fly-pill");
+    } else {
+      sp.classList.remove("cr175-fly-pill");
+    }
+  }
+}
+
+var origFeed175 = window.renderFeedLive;
+if (typeof origFeed175 === "function") {
+  window.renderFeedLive = function() {
+    var out = origFeed175.apply(this, arguments);
+    styleFlyingPills();
+    return out;
+  };
+}
+
+var origBoom175 = window.triggerBoom;
+if (typeof origBoom175 === "function") {
+  window.triggerBoom = function(x, roundIdx) {
+    var out = origBoom175.apply(this, arguments);
+    var mVal = Number(x || (typeof crBoomX !== "undefined" ? crBoomX : 1.01)) || 1.01;
+    var rId = roundIdx != null ? Number(roundIdx) : Number(typeof crBoomedIdx !== "undefined" ? crBoomedIdx : -1);
+    if (mVal >= 10 && rId !== lastGlowRound) {
+      lastGlowRound = rId;
+      var scr = document.getElementById("crash-screen");
+      if (scr) {
+        scr.classList.remove("cr175-high-end");
+        void scr.offsetWidth;
+        scr.classList.add("cr175-high-end");
+        setTimeout(function() {
+          scr.classList.remove("cr175-high-end");
+        }, 1900);
+      }
+    }
+    return out;
+  };
+}
+
+styleFlyingPills();
+})();
+</script>
+<!-- ===== /ПАКЕТ 175 ===== -->
+<!-- ===== ПАКЕТ 176 · КОЛЬЦО У .cb-ava ПОСЛЕ КЭШАУТА + ТЕНЬ У #cr-timer ===== -->
+<style>
+#cr-timer {
+  text-shadow:
+    0 1px 6px rgba(7, 13, 35, 0.88),
+    0 0 12px rgba(13, 22, 51, 0.65) !important;
+}
+
+#cb-list .cb-row .cb-ava {
+  border-radius: 50% !important;
+  transition: box-shadow 0.35s ease !important;
+}
+
+#cb-list .cb-row .cb-ava.cr176-ava-ring {
+  box-shadow:
+    0 0 0 2px var(--ava-ring, rgba(187, 247, 208, 0.78)),
+    0 0 14px var(--ava-glow, rgba(187, 247, 208, 0.42)) !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p176) return;
+window.__p176 = 1;
+
+function hexToRgba176(hex, alpha) {
+  var h = String(hex || "").replace("#", "");
+  if (h.length !== 6) return "rgba(187, 247, 208, " + alpha + ")";
+  var r = parseInt(h.slice(0, 2), 16);
+  var g = parseInt(h.slice(2, 4), 16);
+  var b = parseInt(h.slice(4, 6), 16);
+  return "rgba(" + r + ", " + g + ", " + b + ", " + alpha + ")";
+}
+
+function paintAvatarRings() {
+  var rows = document.querySelectorAll("#cb-list .cb-row");
+  for (var i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    var ava = row.querySelector(".cb-ava");
+    var mult = row.querySelector(".cb-mult");
+    if (!ava || !mult) continue;
+    var txt = mult.textContent || "";
+    if (txt.indexOf("✓") >= 0) {
+      var num = parseFloat(txt.replace(",", ".").replace(/[^0-9.]/g, "")) || 1.01;
+      var col = (typeof window.crColor === "function") ? window.crColor(num) : "#bbf7d0";
+      ava.classList.add("cr176-ava-ring");
+      ava.style.setProperty("--ava-ring", hexToRgba176(col, 0.82));
+      ava.style.setProperty("--ava-glow", hexToRgba176(col, 0.44));
+    } else {
+      ava.classList.remove("cr176-ava-ring");
+    }
+  }
+}
+
+var origFeed176 = window.renderFeedLive;
+if (typeof origFeed176 === "function") {
+  window.renderFeedLive = function() {
+    var out = origFeed176.apply(this, arguments);
+    paintAvatarRings();
+    return out;
+  };
+}
+
+paintAvatarRings();
+})();
+</script>
+<!-- ===== /ПАКЕТ 176 ===== -->
+<!-- ===== ПАКЕТ 177 · ПОДСВЕТКА .cb-name ПОСЛЕ КЭШАУТА + ОТСТУП И ЦЕНТР #cr-chips ===== -->
+<style>
+#cr-chips {
+  padding: 6px 12px !important;
+  border-radius: 99px !important;
+  scroll-padding-inline: 12px !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+#cr-chips .cr-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+#cb-list .cb-row .cb-name {
+  transition: color 0.35s ease, text-shadow 0.35s ease !important;
+}
+
+#cb-list .cb-row .cb-name.cr177-name-lit {
+  color: var(--nm-col, #dcfce7) !important;
+  text-shadow: 0 0 12px var(--nm-glow, rgba(187, 247, 208, 0.38)) !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p177) return;
+window.__p177 = 1;
+
+function hexRgba177(hex, alpha) {
+  var h = String(hex || "").replace("#", "");
+  if (h.length !== 6) return "rgba(187, 247, 208, " + alpha + ")";
+  var r = parseInt(h.slice(0, 2), 16);
+  var g = parseInt(h.slice(2, 4), 16);
+  var b = parseInt(h.slice(4, 6), 16);
+  return "rgba(" + r + ", " + g + ", " + b + ", " + alpha + ")";
+}
+
+function paintCashedNames() {
+  var rows = document.querySelectorAll("#cb-list .cb-row");
+  for (var i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    var nm = row.querySelector(".cb-name");
+    var mult = row.querySelector(".cb-mult");
+    if (!nm || !mult) continue;
+    var txt = mult.textContent || "";
+    if (txt.indexOf("✓") >= 0) {
+      var num = parseFloat(txt.replace(",", ".").replace(/[^0-9.]/g, "")) || 1.01;
+      var col = (typeof window.crColor === "function") ? window.crColor(num) : "#bbf7d0";
+      nm.classList.add("cr177-name-lit");
+      nm.style.setProperty("--nm-col", col);
+      nm.style.setProperty("--nm-glow", hexRgba177(col, 0.42));
+    } else {
+      nm.classList.remove("cr177-name-lit");
+    }
+  }
+}
+
+var origFeed177 = window.renderFeedLive;
+if (typeof origFeed177 === "function") {
+  window.renderFeedLive = function() {
+    var out = origFeed177.apply(this, arguments);
+    paintCashedNames();
+    return out;
+  };
+}
+
+paintCashedNames();
+})();
+</script>
+<!-- ===== /ПАКЕТ 177 ===== -->
+<!-- ===== ПАКЕТ 178 · ВОЗВРАТ #cr-chips К 1-Й ФИШКЕ + СВЕЧЕНИЕ «КОЭФФИЦИЕНТ» ===== -->
+<style>
+#cr-bets .cb-head span:last-child {
+  transition: color 0.38s ease, text-shadow 0.38s ease !important;
+}
+
+#crash-screen[data-flying="1"] #cr-bets .cb-head span:last-child {
+  color: #e0f2fe !important;
+  text-shadow:
+    0 0 10px rgba(125, 211, 252, 0.58),
+    0 0 20px rgba(186, 230, 253, 0.28) !important;
+}
+
+#crash-screen[data-flying="1"][data-warm="mid"] #cr-bets .cb-head span:last-child {
+  color: #fef08a !important;
+  text-shadow:
+    0 0 12px rgba(254, 240, 138, 0.65),
+    0 0 22px rgba(253, 186, 116, 0.34) !important;
+}
+
+#crash-screen[data-flying="1"][data-warm="high"] #cr-bets .cb-head span:last-child {
+  color: #ffffff !important;
+  text-shadow:
+    0 0 14px rgba(249, 168, 212, 0.78),
+    0 0 26px rgba(254, 240, 138, 0.48) !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p178) return;
+window.__p178 = 1;
+
+var lastSig178 = "";
+var origChips178 = window.renderChips;
+if (typeof origChips178 === "function") {
+  window.renderChips = function(arr) {
+    var sig = Array.isArray(arr)
+      ? arr.slice(0, 6).map(function(v) { return Number(v || 0).toFixed(2); }).join("|")
+      : "";
+    var changed = !!(lastSig178 && sig && sig !== lastSig178);
+    if (sig) lastSig178 = sig;
+
+    var out = origChips178.apply(this, arguments);
+    if (changed) {
+      var bar = document.getElementById("cr-chips");
+      if (bar && bar.scrollLeft > 4) {
+        try {
+          bar.scrollTo({left: 0, behavior: "smooth"});
+        } catch (e) {
+          bar.scrollLeft = 0;
+        }
+      }
+    }
+    return out;
+  };
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 178 ===== -->
+<!-- ===== ПАКЕТ 179 · ПОДСВЕТКА «ИГРОК», ЖИВАЯ МАСКА #cr-chips И ВОВЛЕЧЕНИЕ В КРАШЕ ===== -->
+<style>
+/* 1. Мягкая подсветка левой подписи «Игрок» в .cb-head на этапе приёма ставок */
+#cr-bets .cb-head span:first-child {
+  transition: color 0.38s ease, text-shadow 0.38s ease !important;
+}
+
+#crash-screen[data-flying="0"] #cr-bets .cb-head span:first-child {
+  color: #d1fae5 !important;
+  text-shadow:
+    0 0 10px rgba(167, 243, 208, 0.56),
+    0 0 20px rgba(186, 230, 253, 0.26) !important;
+}
+
+/* 2. Адаптивная прозрачная маска по бокам дорожки #cr-chips при прокрутке */
+#cr-chips {
+  --fade-l: 0px;
+  --fade-r: 22px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 var(--fade-l),
+    #000 calc(100% - var(--fade-r)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 var(--fade-l),
+    #000 calc(100% - var(--fade-r)),
+    transparent 100%
+  );
+  transition: --fade-l 0.25s ease, --fade-r 0.25s ease !important;
+}
+
+/* 3. Мягкая капсула серии побед и живого настроения раунда поверх графика */
+#cr179-mood {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  z-index: 4;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #e0f2fe;
+  background: rgba(13, 22, 51, 0.62);
+  border: 1px solid rgba(224, 242, 254, 0.24);
+  box-shadow: 0 4px 14px rgba(7, 13, 35, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  opacity: 0;
+  transition: opacity 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+}
+
+#cr179-mood.show {
+  opacity: 1;
+}
+
+#cr179-mood.streak {
+  color: #fef08a;
+  border-color: rgba(254, 240, 138, 0.48);
+}
+
+#cr179-mood.near {
+  color: #fbcfe8;
+  border-color: rgba(251, 207, 232, 0.48);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p179) return;
+window.__p179 = 1;
+
+/* Адаптивное сужение/расширение боковых краёв #cr-chips при прокрутке */
+function updateChipsMask() {
+  var bar = document.getElementById("cr-chips");
+  if (!bar) return;
+  var maxScroll = Math.max(0, bar.scrollWidth - bar.clientWidth);
+  var left = bar.scrollLeft;
+  var fadeL = maxScroll <= 2 ? 0 : Math.min(24, Math.max(0, left * 0.6));
+  var fadeR = maxScroll <= 2 ? 0 : Math.min(26, Math.max(0, (maxScroll - left) * 0.6));
+  bar.style.setProperty("--fade-l", fadeL.toFixed(1) + "px");
+  bar.style.setProperty("--fade-r", fadeR.toFixed(1) + "px");
+}
+
+document.addEventListener("scroll", function(e) {
+  if (e.target && e.target.id === "cr-chips") {
+    updateChipsMask();
+  }
+}, true);
+
+var origChips179 = window.renderChips;
+if (typeof origChips179 === "function") {
+  window.renderChips = function() {
+    var out = origChips179.apply(this, arguments);
+    setTimeout(updateChipsMask, 20);
+    return out;
+  };
+}
+
+/* Серия побед подряд + живая реакция на раунд (азарт и мягкая обратная связь) */
+var winStreak = 0;
+try {
+  winStreak = Math.max(0, parseInt(localStorage.getItem("crWinStreak179") || "0", 10) || 0);
+} catch (e) {}
+var settledRound = -999;
+
+function saveStreak(val) {
+  winStreak = Math.max(0, val);
+  try { localStorage.setItem("crWinStreak179", String(winStreak)); } catch (e) {}
+}
+
+function paintMood(text, kind) {
+  var wrap = document.getElementById("cr-cvwrap");
+  if (!wrap) return;
+  var el = document.getElementById("cr179-mood");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "cr179-mood";
+    wrap.appendChild(el);
+  }
+  if (!text) {
+    el.className = "";
+    return;
+  }
+  el.textContent = text;
+  el.className = "show" + (kind ? " " + kind : "");
+}
+
+var origPost179 = window.apiPost;
+if (typeof origPost179 === "function") {
+  window.apiPost = async function(ep, body) {
+    var res = await origPost179.apply(this, arguments);
+    var path = String(ep || "");
+    if (res && res.ok) {
+      if (path.indexOf("/api/crash/cashout") === 0) {
+        var cur = (typeof crSeenIdx !== "undefined") ? Number(crSeenIdx) : -1;
+        if (cur !== settledRound) {
+          settledRound = cur;
+          saveStreak(winStreak + 1);
+          paintMood(
+            winStreak >= 2 ? ("🔥 Серия побед: " + winStreak + " подряд") : "✨ Отличный занос — летим дальше",
+            "streak"
+          );
+        }
+      } else if (path.indexOf("/api/crash/state") === 0 && res.me && res.me.cash) {
+        var rId = Number(res.idx);
+        if (rId !== settledRound) {
+          settledRound = rId;
+          saveStreak(winStreak + 1);
+          paintMood(
+            winStreak >= 2 ? ("🔥 Серия побед: " + winStreak + " подряд") : "✨ Автовывод сработал мягко",
+            "streak"
+          );
+        }
+      }
+    }
+    return res;
+  };
+}
+
+var origBoom179 = window.triggerBoom;
+if (typeof origBoom179 === "function") {
+  window.triggerBoom = function(x, roundIdx) {
+    var hadBet = (typeof crPlaced !== "undefined" && crPlaced && typeof crCashed !== "undefined" && !crCashed);
+    var autoOn = (typeof crAutoOn !== "undefined" && !!crAutoOn);
+    var target = (typeof crAutoX !== "undefined") ? Number(crAutoX) : 0;
+    var crashAt = Number(x || (typeof crBoomX !== "undefined" ? crBoomX : 1.01)) || 1.01;
+    var rId = roundIdx != null ? Number(roundIdx) : Number(typeof crBoomedIdx !== "undefined" ? crBoomedIdx : -1);
+
+    var out = origBoom179.apply(this, arguments);
+    if (hadBet && rId !== settledRound) {
+      settledRound = rId;
+      saveStreak(0);
+      if (autoOn && target > crashAt && (target - crashAt) <= 0.35) {
+        paintMood("💫 Совсем рядом: цель ×" + target.toFixed(2) + ", стоп ×" + crashAt.toFixed(2), "near");
+      } else {
+        paintMood("☁️ Новый взлёт уже через несколько секунд", "");
+      }
+    }
+    return out;
+  };
+}
+
+updateChipsMask();
+window.addEventListener("resize", updateChipsMask, {passive: true});
+setInterval(updateChipsMask, 900);
+})();
+</script>
+<!-- ===== /ПАКЕТ 179 ===== -->
+<!-- ===== ПАКЕТ 180 · БЕЙДЖ ЛУЧШЕГО ИКСА У #cr-online + КНОПКИ ½ И ×2 В #bet-card ===== -->
+<style>
+#cr180-best {
+  height: 34px !important;
+  padding: 0 11px !important;
+  border-radius: 99px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--best-col, #fef08a) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(254, 240, 138, 0.36) !important;
+  box-shadow:
+    0 6px 20px rgba(15, 23, 42, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.cr180-mul-btn {
+  min-width: 44px !important;
+  height: 44px !important;
+  padding: 0 10px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(224, 242, 254, 0.28) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #e0f2fe !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  touch-action: manipulation !important;
+  flex-shrink: 0 !important;
+  transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease !important;
+}
+
+.cr180-mul-btn:active {
+  transform: scale(0.92) !important;
+  background: rgba(254, 240, 138, 0.2) !important;
+  border-color: rgba(254, 240, 138, 0.65) !important;
+  color: #fef08a !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p180) return;
+window.__p180 = 1;
+
+function paintBestMultBadge() {
+  var topBar = document.getElementById("cr-top");
+  var online = document.getElementById("cr-online");
+  if (!topBar || !online) return;
+
+  var pill = document.getElementById("cr180-best");
+  if (!pill) {
+    pill = document.createElement("div");
+    pill.id = "cr180-best";
+    online.insertAdjacentElement("afterend", pill);
+  }
+
+  var best = Math.max(0, Number((typeof state !== "undefined" && state && state.stats && state.stats.maxMult) || 0));
+  if (best > 0) {
+    var col = (typeof window.crColor === "function") ? window.crColor(best) : "#fef08a";
+    pill.style.setProperty("--best-col", col);
+    pill.textContent = "🏆 ×" + best.toFixed(2);
+  } else {
+    pill.style.setProperty("--best-col", "#dbeafe");
+    pill.textContent = "🏆 —";
+  }
+}
+
+function applyBetFactor(factor) {
+  var inp = document.getElementById("bet-input");
+  if (!inp) return;
+  var cur = Math.max(1, parseInt(inp.value, 10) || 10);
+  var minV = (typeof BET_MIN !== "undefined" && Number(BET_MIN) > 0) ? Number(BET_MIN) : 1;
+  var maxV = (typeof BET_MAX !== "undefined" && Number(BET_MAX) > 0) ? Number(BET_MAX) : 500;
+  var bal = (typeof state !== "undefined" && state && Number(state.stars) > 0) ? Math.floor(Number(state.stars)) : maxV;
+  var cap = Math.max(minV, Math.min(maxV, bal));
+  var next = Math.round(cur * factor);
+  if (factor > 1) next = Math.min(cap, Math.max(cur + 1, next));
+  next = Math.max(minV, Math.min(maxV, next));
+  inp.value = String(next);
+  inp.dispatchEvent(new Event("input", {bubbles: true}));
+  if (typeof sfx === "function") sfx("click");
+  if (typeof haptic === "function") haptic("light");
+}
+
+function mountBetScaleButtons() {
+  var row = document.getElementById("bet-amount");
+  var inp = document.getElementById("bet-input");
+  if (!row || !inp || document.getElementById("cr180-half")) return;
+
+  var halfBtn = document.createElement("button");
+  halfBtn.type = "button";
+  halfBtn.id = "cr180-half";
+  halfBtn.className = "cr180-mul-btn";
+  halfBtn.textContent = "½";
+  halfBtn.addEventListener("click", function() { applyBetFactor(0.5); });
+
+  var dblBtn = document.createElement("button");
+  dblBtn.type = "button";
+  dblBtn.id = "cr180-dbl";
+  dblBtn.className = "cr180-mul-btn";
+  dblBtn.textContent = "×2";
+  dblBtn.addEventListener("click", function() { applyBetFactor(2); });
+
+  row.insertBefore(halfBtn, inp);
+  inp.insertAdjacentElement("afterend", dblBtn);
+}
+
+paintBestMultBadge();
+mountBetScaleButtons();
+setInterval(function() {
+  paintBestMultBadge();
+  mountBetScaleButtons();
+}, 900);
+})();
+</script>
+<!-- ===== /ПАКЕТ 180 ===== -->
 </body>
 </html>
