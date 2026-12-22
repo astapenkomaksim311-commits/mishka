@@ -15222,5 +15222,159 @@ setInterval(mountVersionFooter, 1600);
 })();
 </script>
 <!-- ===== /ПАКЕТ 200 ===== -->
+<!-- ===== ПАКЕТ 201 · АВТОФИКС ПАКЕТОВ 183, 188 И ПОРЯДКА В МЕНЮ ===== -->
+<style>
+/* 1. Чёткий порядок над сеткой плиток: быстрый возврат -> поиск -> плитки */
+html body #menu #m177-quick-back {
+  order: 6 !important;
+}
+
+html body #menu #m194-search-wrap {
+  order: 7 !important;
+}
+
+html body #menu #m124-grid {
+  order: 8 !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p201) return;
+window.__p201 = 1;
+
+/* 1. Исправляем битую ссылку без слэша из ПАКЕТА 188 при записи в буфер обмена */
+function fixRefUrl(text) {
+  var s = String(text || "");
+  if (s.indexOf("https://t.me") === 0 && s.charAt(12) !== "/") {
+    return "https://t.me" + s.slice(12);
+  }
+  return s;
+}
+
+if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && !navigator.clipboard.writeText.__p201) {
+  var origWrite = navigator.clipboard.writeText.bind(navigator.clipboard);
+  var patchedWrite = function(text) {
+    return origWrite(fixRefUrl(text));
+  };
+  patchedWrite.__p201 = true;
+  try {
+    navigator.clipboard.writeText = patchedWrite;
+  } catch (e) {}
+}
+
+/* 2. Восстанавливаем бейджи ПАКЕТА 183 (мин. цена подарка + доступные кейсы 25/100/500) */
+var CASE_PRICES_201 =;
+var minGiftPrice = 0;
+try {
+  minGiftPrice = Math.max(0, parseInt(localStorage.getItem("mMinGift183") || "0", 10) || 0);
+} catch (e) {}
+
+function calcMinGift(list) {
+  if (!Array.isArray(list) || !list.length) return 0;
+  var best = Infinity;
+  for (var i = 0; i < list.length; i++) {
+    var g = list[i];
+    if (!g) continue;
+    if (g.total && g.left != null && Number(g.left) <= 0) continue;
+    var p = Number(g.price) || 0;
+    if (p > 0 && p < best) best = p;
+  }
+  return best === Infinity ? 0 : Math.floor(best);
+}
+
+function readMinGiftPrice() {
+  if (typeof marketGifts !== "undefined" && Array.isArray(marketGifts) && marketGifts.length) {
+    var live = calcMinGift(marketGifts);
+    if (live > 0) {
+      minGiftPrice = live;
+      try { localStorage.setItem("mMinGift183", String(live)); } catch (e) {}
+      return live;
+    }
+  }
+  if (minGiftPrice > 0) return minGiftPrice;
+  if (typeof giftsData !== "undefined" && Array.isArray(giftsData)) {
+    return calcMinGift(giftsData);
+  }
+  return 0;
+}
+
+function findTile201(word) {
+  var grid = document.getElementById("m124-grid");
+  if (!grid) return null;
+  var tiles = grid.querySelectorAll(".m124-tile");
+  for (var i = 0; i < tiles.length; i++) {
+    var t = tiles[i];
+    var lbl = t.querySelector("span:last-child:not(.m174-badge)");
+    var txt = (lbl ? lbl.textContent : t.textContent || "").trim();
+    if (txt.indexOf(word) >= 0) return t;
+  }
+  return null;
+}
+
+function paintGiftAndCases() {
+  var gTile = findTile201("Подарки");
+  if (gTile) {
+    gTile.classList.add("m174-host");
+    var gb = gTile.querySelector(".m174-badge.gift");
+    var price = readMinGiftPrice();
+    if (price > 0) {
+      if (!gb) {
+        gb = document.createElement("span");
+        gb.className = "m174-badge gift";
+        gTile.appendChild(gb);
+      }
+      var gTxt = "от " + price + "⭐";
+      if (gb.textContent !== gTxt) gb.textContent = gTxt;
+    } else if (gb && gb.parentNode) {
+      gb.parentNode.removeChild(gb);
+    }
+  }
+
+  var cTile = findTile201("Кейсы");
+  if (cTile) {
+    cTile.classList.add("m174-host");
+    var cb = cTile.querySelector(".m174-badge.case");
+    var stars = Math.max(0, Math.floor((typeof state !== "undefined" && state && state.stars) || 0));
+    var ready = 0;
+    for (var i = 0; i < CASE_PRICES_201.length; i++) {
+      if (stars >= CASE_PRICES_201[i]) ready++;
+    }
+    if (ready > 0) {
+      if (!cb) {
+        cb = document.createElement("span");
+        cb.className = "m174-badge case";
+        cTile.appendChild(cb);
+      }
+      var cTxt = ready + "/" + CASE_PRICES_201.length;
+      if (cb.textContent !== cTxt) cb.textContent = cTxt;
+    } else if (cb && cb.parentNode) {
+      cb.parentNode.removeChild(cb);
+    }
+  }
+}
+
+var _origPost201 = window.apiPost;
+if (typeof _origPost201 === "function") {
+  window.apiPost = async function(ep, body) {
+    var res = await _origPost201.apply(this, arguments);
+    if (res && res.ok && String(ep || "").indexOf("/api/gifts") === 0 && Array.isArray(res.gifts)) {
+      var low = calcMinGift(res.gifts);
+      if (low > 0) {
+        minGiftPrice = low;
+        try { localStorage.setItem("mMinGift183", String(low)); } catch (e) {}
+      }
+      paintGiftAndCases();
+    }
+    return res;
+  };
+}
+
+paintGiftAndCases();
+setInterval(paintGiftAndCases, 1200);
+})();
+</script>
+<!-- ===== /ПАКЕТ 201 ===== -->
 </body>
 </html>
