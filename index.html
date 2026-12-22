@@ -14008,13 +14008,13 @@ function isFriendsTile(el) {
   if (!tile) return null;
   var lbl = tile.querySelector("span:last-child:not(.m174-badge)");
   var txt = (lbl ? lbl.textContent : tile.textContent || "").trim();
-  return "https:/" + "/t.me/" + bot + "?start=" + uid;
+  return txt.indexOf("Друзья") >= 0 ? tile : null;
 }
 
 function buildRefUrl() {
   var bot = (typeof BOT_USERNAME !== "undefined" && BOT_USERNAME) ? String(BOT_USERNAME) : "MishkaRunGame_bot";
   var uid = (typeof myUid === "function") ? String(myUid()) : "0";
-  return "https://t.me" + bot + "?start=" + uid;
+  return "https:/" + "/t.me/" + bot + "?start=" + uid;
 }
 
 function copyTextSafe(text, done) {
