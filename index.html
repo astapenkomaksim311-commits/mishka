@@ -13143,7 +13143,7 @@ html[data-mtheme="neon"] .m174-badge.case {
 if (window.__p183) return;
 window.__p183 = 1;
 
-var CASE_COSTS =;
+var CASE_COSTS = new Array(25, 100, 500);
 var minGiftPrice = 0;
 try {
   minGiftPrice = Math.max(0, parseInt(localStorage.getItem("mMinGift183") || "0", 10) || 0);
@@ -14008,7 +14008,7 @@ function isFriendsTile(el) {
   if (!tile) return null;
   var lbl = tile.querySelector("span:last-child:not(.m174-badge)");
   var txt = (lbl ? lbl.textContent : tile.textContent || "").trim();
-  return txt.indexOf("Друзья") >= 0 ? tile : null;
+  return "https:/" + "/t.me/" + bot + "?start=" + uid;
 }
 
 function buildRefUrl() {
@@ -15247,8 +15247,9 @@ window.__p201 = 1;
 /* 1. Исправляем битую ссылку без слэша из ПАКЕТА 188 при записи в буфер обмена */
 function fixRefUrl(text) {
   var s = String(text || "");
-  if (s.indexOf("https://t.me") === 0 && s.charAt(12) !== "/") {
-    return "https://t.me" + s.slice(12);
+  var prefix = "https:/" + "/t.me";
+  if (s.indexOf(prefix) === 0 && s.charAt(prefix.length) !== "/") {
+    return prefix + "/" + s.slice(prefix.length);
   }
   return s;
 }
@@ -15265,7 +15266,7 @@ if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" &
 }
 
 /* 2. Восстанавливаем бейджи ПАКЕТА 183 (мин. цена подарка + доступные кейсы 25/100/500) */
-var CASE_PRICES_201 =;
+var CASE_PRICES_201 = new Array(25, 100, 500);
 var minGiftPrice = 0;
 try {
   minGiftPrice = Math.max(0, parseInt(localStorage.getItem("mMinGift183") || "0", 10) || 0);
