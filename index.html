@@ -9934,5 +9934,558 @@ if (typeof _prevApi152 === "function") {
 })();
 </script>
 <!-- ===== /ПАКЕТ 152 ===== -->
+<!-- ===== ПАКЕТ 153 · ЕДИНЫЙ МОДУЛЬ АПГРЕЙДА (2с + 5с) И ИНВЕНТАРЯ ===== -->
+<style>
+@keyframes mShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+#inv-screen {
+  background: radial-gradient(ellipse at 50% -10%, #1e293b 0%, #0f172a 55%, #060a17 100%) !important;
+  padding: calc(54px + env(safe-area-inset-top)) 14px 96px !important;
+  z-index: 36 !important;
+}
+#inv-list {
+  width: 100%;
+  max-width: 390px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.inv-card {
+  background: linear-gradient(155deg, rgba(23, 34, 64, 0.95), rgba(11, 17, 34, 0.98));
+  border: 1.5px solid rgba(96, 165, 250, 0.3);
+  border-radius: 18px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+.inv-ico { font-size: 42px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4)); }
+.inv-nm { font-size: 13px; font-weight: 900; color: #f8fafc; text-align: center; }
+.inv-pr { font-size: 12px; font-weight: 800; color: #fde047; }
+.inv-btns { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 4px; }
+.inv-btn-sell {
+  width: 100%;
+  padding: 9px 6px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #1c1000;
+  font-size: 12px;
+  font-weight: 900;
+}
+.inv-btn-wd {
+  width: 100%;
+  padding: 8px 6px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 11px;
+  background: rgba(30, 41, 59, 0.9);
+  color: #bae6fd;
+  font-size: 12px;
+  font-weight: 800;
+}
+#u2-win-btns { display: flex; flex-direction: column; gap: 8px; width: 250px; margin-top: 4px; }
+#u2-sell-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 14px;
+  font-weight: 900;
+  font-size: 15px;
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(34, 197, 94, 0.4);
+}
+#u2-keep-btn {
+  width: 100%;
+  padding: 11px;
+  border: 1.5px solid rgba(148, 163, 184, 0.4);
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 14px;
+  background: rgba(30, 41, 59, 0.92);
+  color: #e2e8f0;
+}
+</style>
+
+<div id="inv-screen" class="modal">
+  <button class="close-modal" onclick="closeModal('inv-screen')">✕</button>
+  <div class="modal-header" style="color:#7dd3fc">🎒 Мой инвентарь</div>
+  <div class="modal-sub">Выигранные подарки можно вывести в Telegram или мгновенно продать за звёзды по полной цене.</div>
+  <div id="inv-list"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+if (window.__p153) return;
+window.__p153 = 1;
+
+var GIFTS = [
+  {id: "5170233102089322756", n: "Мишка",      e: "🧸", p: 18},
+  {id: "5170145012310081615", n: "Сердечко",   e: "💝", p: 18},
+  {id: "5168103777563050263", n: "Роза",       e: "🌹", p: 30},
+  {id: "5170250947678437525", n: "Подарок",    e: "🎁", p: 30},
+  {id: "5170144170496491616", n: "Торт",       e: "🎂", p: 60},
+  {id: "6028601630662853006", n: "Шампанское", e: "🍾", p: 60},
+  {id: "5170314324215857265", n: "Букет",      e: "💐", p: 60},
+  {id: "5170564780938756245", n: "Ракета",     e: "🚀", p: 60},
+  {id: "5170690322832818290", n: "Кольцо",     e: "💍", p: 120},
+  {id: "5168043875654172773", n: "Кубок",      e: "🏆", p: 120},
+  {id: "5170521118301225164", n: "Бриллиант",  e: "💎", p: 120}
+];
+var EXTRA_GIFTS = {
+  "tg15":  {n: "Мишка",     e: "🧸", p: 15},
+  "tg25":  {n: "Подарочек", e: "🎁", p: 25},
+  "tg50":  {n: "Ёлочка",    e: "🎄", p: 50},
+  "tg75":  {n: "Снеговик",  e: "⛄", p: 75},
+  "tg100": {n: "Мишка XL",  e: "🧸", p: 100}
+};
+
+var selectedGiftId = GIFTS[0].id;
+var lastWonGift = null;
+var busy = false;
+var actionBusy = false;
+var rafId = null;
+var CIRC = 2 * Math.PI * 92;
+
+function giftInfo(gid) {
+  var id = String(gid || "");
+  for (var i = 0; i < GIFTS.length; i++) {
+    if (GIFTS[i].id === id) return GIFTS[i];
+  }
+  if (EXTRA_GIFTS[id]) return EXTRA_GIFTS[id];
+  if (typeof marketGifts !== "undefined" && Array.isArray(marketGifts)) {
+    var mg = marketGifts.find(function(x) { return String(x.id) === id || ("tg_" + x.id) === id; });
+    if (mg) return {id: id, n: mg.name || "Подарок", e: "🎁", p: Number(mg.price) || 15};
+  }
+  return {id: id, n: "Подарок", e: "🎁", p: 15};
+}
+
+function drawArc(pct) {
+  var arc = document.getElementById("u2-arc");
+  if (!arc) return;
+  var S = Math.max(0.5, pct) * 3.6;
+  arc.setAttribute("stroke-dasharray", Math.max(2, (S / 360) * CIRC).toFixed(1) + " " + CIRC.toFixed(1));
+  arc.style.transformOrigin = "110px 110px";
+  arc.style.transform = "rotate(" + (-90 - S / 2) + "deg)";
+}
+
+function removeOneFromInv(gid) {
+  if (!Array.isArray(state.inv)) return;
+  for (var i = state.inv.length - 1; i >= 0; i--) {
+    var val = (typeof state.inv[i] === "object" && state.inv[i]) ? (state.inv[i].g || state.inv[i].id) : state.inv[i];
+    if (String(val) === String(gid)) {
+      state.inv.splice(i, 1);
+      break;
+    }
+  }
+}
+
+/* Отменяем устаревший таймаут 6.5с из Пакета 141 */
+var _origSetTimeout = window.setTimeout;
+window.setTimeout = function(fn, delay) {
+  if (delay === 6500 && typeof fn === "function" && String(fn).indexOf("Таймаут сети") >= 0) {
+    return 0;
+  }
+  return _origSetTimeout.apply(this, arguments);
+};
+
+var _origSel = window.u2SelGift;
+window.u2SelGift = function(id) {
+  selectedGiftId = String(id);
+  if (typeof _origSel === "function") _origSel.apply(this, arguments);
+  var g = giftInfo(selectedGiftId);
+  var betEl = document.getElementById("u2-bet");
+  var st = Math.max(1, Math.min(100, parseInt(betEl ? betEl.value : "10", 10) || 10));
+  var exact = Math.min(95, Math.max(1, Math.round((st / g.p) * 0.92 * 10000) / 100));
+  drawArc(exact);
+  var chEl = document.getElementById("u2-chance");
+  if (chEl) chEl.textContent = String(exact).replace(".", ",") + "%";
+};
+
+function spawnBurst(win) {
+  for (var i = 0; i < 14; i++) {
+    var b = document.createElement("span");
+    b.className = "u2-burst";
+    b.textContent = win ? (i % 3 === 0 ? "🎁" : (i % 3 === 1 ? "✨" : "❄️")) : "❄️";
+    var a = Math.random() * Math.PI * 2;
+    var d = 90 + Math.random() * 130;
+    b.style.setProperty("--dx", (Math.cos(a) * d).toFixed(0) + "px");
+    b.style.setProperty("--dy", (Math.sin(a) * d).toFixed(0) + "px");
+    document.body.appendChild(b);
+    (function(el) { _origSetTimeout(function() { el.remove(); }, 1200); })(b);
+  }
+}
+
+function setupWinButtons(gift) {
+  var winBox = document.getElementById("u2-win");
+  var wdBtn = document.getElementById("u2-wbtn");
+  if (!winBox || !wdBtn || !gift) return;
+
+  var sub = winBox.querySelector(".sub");
+  if (sub) {
+    sub.textContent = "Ты можешь вывести подарок в Telegram, оставить в инвентаре или сразу продать за " + gift.p + " ⭐.";
+  }
+
+  var wrap = document.getElementById("u2-win-btns");
+  if (!wrap) {
+    wrap = document.createElement("div");
+    wrap.id = "u2-win-btns";
+    wdBtn.parentNode.insertBefore(wrap, wdBtn);
+    wrap.appendChild(wdBtn);
+
+    var sellBtn = document.createElement("button");
+    sellBtn.id = "u2-sell-btn";
+    wrap.appendChild(sellBtn);
+
+    var keepBtn = document.createElement("button");
+    keepBtn.id = "u2-keep-btn";
+    keepBtn.textContent = "🎒 Оставить в инвентаре";
+    keepBtn.onclick = function() {
+      winBox.style.display = "none";
+      if (typeof sfx === "function") sfx("click");
+      toast("🎒 Подарок сохранён в твоём инвентаре!");
+    };
+    wrap.appendChild(keepBtn);
+  }
+
+  var sBtn = document.getElementById("u2-sell-btn");
+  if (sBtn) {
+    sBtn.disabled = false;
+    sBtn.textContent = "💰 Продать за " + gift.p + " ⭐";
+    sBtn.onclick = async function() {
+      if (!lastWonGift || actionBusy) return;
+      sBtn.disabled = true;
+      var ok = await window.sellInventoryGift(lastWonGift.id, true);
+      sBtn.disabled = false;
+      if (ok) {
+        lastWonGift = null;
+        winBox.style.display = "none";
+      }
+    };
+  }
+}
+
+function finishRoll(res, st) {
+  var scr = document.getElementById("upg2-screen");
+  var goBtn = document.getElementById("u2-go");
+  var needle = document.getElementById("u2-needle");
+  if (scr) scr.classList.remove("rolling");
+  if (needle) needle.style.willChange = "auto";
+
+  var fl = document.getElementById("u2-flash");
+  var g = (res.gift && res.gift.id)
+    ? {id: String(res.gift.id), n: String(res.gift.name || "Подарок"), e: String(res.gift.emoji || "🎁"), p: Number(res.gift.price) || 18}
+    : giftInfo(selectedGiftId);
+
+  if (fl) {
+    fl.className = res.win ? "win" : "lose";
+    fl.textContent = res.win ? ("УСПЕХ! " + g.e) : "❄ ЛЁД РАСКОЛОЛСЯ";
+    _origSetTimeout(function() { fl.className = ""; fl.textContent = ""; }, 1500);
+  }
+
+  if (!res.win) {
+    var rw = document.getElementById("u2-ringwrap");
+    if (rw) {
+      rw.classList.add("crack");
+      _origSetTimeout(function() { rw.classList.remove("crack"); }, 900);
+    }
+  }
+
+  spawnBurst(res.win);
+  state.stars = res.stars;
+  if (res.win) {
+    if (!Array.isArray(state.inv)) state.inv = [];
+    state.inv.push(g.id);
+    lastWonGift = g;
+  } else {
+    lastWonGift = null;
+  }
+  saveState();
+  updateHUD();
+
+  var u2s = document.getElementById("u2-stars");
+  if (u2s) u2s.textContent = state.stars;
+  if (goBtn) {
+    goBtn.disabled = false;
+    goBtn.textContent = "⬆️ Апгрейд за " + st + " ⭐";
+  }
+  busy = false;
+
+  if (res.win) {
+    var wic = document.getElementById("u2-wic");
+    var wttl = document.getElementById("u2-wttl");
+    var winBox = document.getElementById("u2-win");
+    if (wic) wic.textContent = g.e;
+    if (wttl) wttl.textContent = "🎉 Ты выиграл: " + g.n + "!";
+    setupWinButtons(g);
+    if (winBox) winBox.style.display = "flex";
+    if (typeof sfx === "function") sfx("cash");
+    if (typeof haptic === "function") haptic("success");
+  } else {
+    if (typeof sfx === "function") sfx("cellboom");
+    if (typeof haptic === "function") haptic("heavy");
+    toast("Не повезло. Ставка сгорела", true);
+  }
+}
+window.u2Go = function() {
+  if (busy) return;
+  var betEl = document.getElementById("u2-bet");
+  var st = parseInt(betEl ? betEl.value : "10", 10);
+  if (isNaN(st)) st = 10;
+  st = Math.max(1, Math.min(100, st));
+  if (betEl) betEl.value = String(st);
+
+  if (st > (state.stars || 0)) {
+    toast("Не хватает звёзд", true);
+    if (typeof haptic === "function") haptic("heavy");
+    return;
+  }
+
+  var scr = document.getElementById("upg2-screen");
+  var goBtn = document.getElementById("u2-go");
+  var needle = document.getElementById("u2-needle");
+  if (!scr || !goBtn || !needle) return;
+
+  busy = true;
+  lastWonGift = null;
+  goBtn.disabled = true;
+  goBtn.textContent = "Крутим… ❄️";
+  scr.classList.add("rolling");
+  needle.style.willChange = "transform";
+  if (typeof sfx === "function") sfx("go");
+  if (typeof haptic === "function") haptic("light");
+
+  var FAST_MS = 2000;
+  var SLOW_MS = 5000;
+  var V_FAST = 0.55;
+  var tStart = performance.now();
+  var ang = 0;
+  var serverRes = null;
+  var decelStart = 0;
+  var decelFrom = 0;
+  var decelDist = 0;
+
+  function abortRoll(msg) {
+    try { cancelAnimationFrame(rafId); } catch (e) {}
+    scr.classList.remove("rolling");
+    needle.style.willChange = "auto";
+    busy = false;
+    goBtn.disabled = false;
+    goBtn.textContent = "⬆️ Апгрейд за " + st + " ⭐";
+    if (msg) toast(msg, true);
+    if (typeof haptic === "function") haptic("heavy");
+  }
+
+  apiPost("/api/upgrade/roll", {
+    initData: tg.initData || "",
+    stake: st,
+    gift_id: selectedGiftId
+  }).then(function(r) {
+    if (!r || !r.ok) {
+      var msg = (r && r.error === "stars") ? "Не хватает звёзд (сервер)"
+        : (r && r.error === "range") ? "Ставка от 1 до 100 ⭐"
+        : (r && r.error === "gift") ? "Подарок не найден"
+        : "Сервер недоступен";
+      abortRoll(msg);
+      return;
+    }
+    drawArc(Number(r.chance) || 10);
+    serverRes = r;
+  }).catch(function() {
+    abortRoll("Сервер недоступен");
+  });
+
+  function frame(now) {
+    var elapsed = now - tStart;
+    if (!serverRes || elapsed < FAST_MS) {
+      ang = elapsed * V_FAST;
+      needle.setAttribute("transform", "rotate(" + (ang % 360).toFixed(2) + " 110 110)");
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
+
+    if (!decelStart) {
+      decelStart = now;
+      decelFrom = ang;
+      var ch = Number(serverRes.chance) || 10;
+      var S = ch * 3.6;
+      var targetMod;
+      if (serverRes.win) {
+        var margin = Math.min(3, S * 0.15);
+        targetMod = -S / 2 + margin + Math.random() * Math.max(0.5, S - margin * 2);
+      } else {
+        targetMod = S / 2 + 3 + Math.random() * Math.max(1, 360 - S - 6);
+      }
+      var curMod = ((decelFrom % 360) + 360) % 360;
+      var align = ((targetMod - curMod) % 360 + 360) % 360;
+      var idealDist = (V_FAST * SLOW_MS) / 4;
+      var turns = Math.max(2, Math.round((idealDist - align) / 360));
+      decelDist = turns * 360 + align;
+    }
+
+    var p = Math.min(1, (now - decelStart) / SLOW_MS);
+    var ease = 1 - Math.pow(1 - p, 4);
+    ang = decelFrom + decelDist * ease;
+    needle.setAttribute("transform", "rotate(" + (ang % 360).toFixed(2) + " 110 110)");
+
+    if (p < 1) {
+      rafId = requestAnimationFrame(frame);
+    } else {
+      finishRoll(serverRes, st);
+    }
+  }
+
+  rafId = requestAnimationFrame(frame);
+};
+
+window.u2Withdraw = async function() {
+  if (!lastWonGift || actionBusy) return;
+  actionBusy = true;
+  var btn = document.getElementById("u2-wbtn");
+  if (btn) btn.disabled = true;
+  var g = lastWonGift;
+  var r = await apiPost("/api/request", {
+    initData: tg.initData || "",
+    req: {type: "gift", id: g.id, gift: g.n, stars: g.p}
+  });
+  if (btn) btn.disabled = false;
+  actionBusy = false;
+  if (r && r.ok) {
+    removeOneFromInv(g.id);
+    saveState();
+    lastWonGift = null;
+    var winBox = document.getElementById("u2-win");
+    if (winBox) winBox.style.display = "none";
+    toast("💸 Заявка на вывод отправлена! Админ отправит подарок вручную.");
+    if (typeof sfx === "function") sfx("cash");
+  } else {
+    toast("Не удалось отправить заявку — проверь Инвентарь", true);
+    if (typeof haptic === "function") haptic("heavy");
+  }
+};
+
+var _origExit = window.exitUpgrade;
+window.exitUpgrade = function() {
+  try { cancelAnimationFrame(rafId); } catch (e) {}
+  busy = false;
+  if (typeof _origExit === "function") return _origExit.apply(this, arguments);
+};
+
+window.sellInventoryGift = async function(gid, fromUpgrade) {
+  if (actionBusy) return false;
+  actionBusy = true;
+  if (typeof sfx === "function") sfx("click");
+  var r = await apiPost("/api/inv/sell", {initData: tg.initData || "", gift_id: gid});
+  actionBusy = false;
+  if (r && r.ok) {
+    state.stars = r.stars;
+    if (Array.isArray(r.inv)) state.inv = r.inv;
+    else removeOneFromInv(gid);
+    saveState();
+    if (typeof updateHUD === "function") updateHUD();
+    var u2s = document.getElementById("u2-stars");
+    if (u2s) u2s.textContent = state.stars;
+    toast("💰 Подарок продан за +" + r.sold + " ⭐!");
+    if (typeof sfx === "function") sfx("cash");
+    if (typeof haptic === "function") haptic("success");
+    if (!fromUpgrade) renderInventory();
+    return true;
+  }
+  toast("Не удалось продать подарок — обнови инвентарь", true);
+  return false;
+};
+
+window.withdrawInventoryGift = async function(gid) {
+  if (actionBusy) return;
+  actionBusy = true;
+  if (typeof sfx === "function") sfx("click");
+  var info = giftInfo(gid);
+  var r = await apiPost("/api/request", {
+    initData: tg.initData || "",
+    req: {type: "gift", id: gid, gift: info.n, stars: info.p}
+  });
+  actionBusy = false;
+  if (r && r.ok) {
+    removeOneFromInv(gid);
+    saveState();
+    toast("🎁 Заявка на вывод отправлена! Админ отправит подарок в Telegram.");
+    if (typeof sfx === "function") sfx("cash");
+    renderInventory();
+  } else {
+    toast("Не удалось отправить заявку на вывод", true);
+  }
+};
+
+function renderInventory() {
+  var box = document.getElementById("inv-list");
+  if (!box) return;
+  var items = Array.isArray(state.inv)
+    ? state.inv.map(function(x) { return (typeof x === "object" && x) ? (x.g || x.id) : x; }).filter(Boolean)
+    : [];
+  if (!items.length) {
+    box.style.display = "block";
+    box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:13px;padding:24px 10px">Инвентарь пуст 🎒<br><span style="font-size:11px;color:#64748b">Выигрывай подарки в Апгрейде или Mishka Pass!</span></div>';
+    return;
+  }
+  box.style.display = "grid";
+  box.innerHTML = items.map(function(gid) {
+    var info = giftInfo(gid);
+    return '<div class="inv-card">' +
+      '<div class="inv-ico">' + info.e + '</div>' +
+      '<div class="inv-nm">' + info.n + '</div>' +
+      '<div class="inv-pr">Цена: ' + info.p + ' ⭐</div>' +
+      '<div class="inv-btns">' +
+        '<button class="inv-btn-sell" onclick="sellInventoryGift(\'' + gid + '\', false)">💰 Продать · ' + info.p + ' ⭐</button>' +
+        '<button class="inv-btn-wd" onclick="withdrawInventoryGift(\'' + gid + '\')">🎁 Вывести</button>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+window.openInventory = async function() {
+  if (typeof sfx === "function") sfx("click");
+  var scr = document.getElementById("inv-screen");
+  if (scr) scr.style.display = "flex";
+  renderInventory();
+  if (tg.initData) {
+    var d = await apiPost("/api/sync", {initData: tg.initData, best: state.best || 0, avatar: state.avatar});
+    if (d && d.ok && d.you && Array.isArray(d.you.inv)) {
+      state.inv = d.you.inv;
+      saveState();
+      renderInventory();
+    }
+  }
+};
+
+function injectInventoryTile() {
+  var grid = document.getElementById("m124-grid");
+  if (!grid || document.getElementById("m148-inv-tile")) return;
+  var tile = document.createElement("button");
+  tile.id = "m148-inv-tile";
+  tile.className = "m124-tile";
+  tile.style.borderColor = "rgba(56, 189, 248, 0.45)";
+  tile.innerHTML = '<span class="t-ico">🎒</span><span>Инвентарь</span>';
+  tile.addEventListener("click", function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    window.openInventory();
+  });
+  grid.insertBefore(tile, grid.firstChild);
+}
+
+injectInventoryTile();
+setInterval(injectInventoryTile, 600);
+})();
+</script>
+<!-- ===== /ПАКЕТ 153 ===== -->
 </body>
 </html>
