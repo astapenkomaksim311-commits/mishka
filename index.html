@@ -24935,5 +24935,190 @@ setInterval(function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 271 ===== -->
+<!-- ===== ПАКЕТ 272 · ФИНАЛЬНЫЙ ФИКС: СНЕГ + РЕФ-ССЫЛКИ + ШАРИНГ + SYNC ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p272) return;
+window.__p272 = 1;
+
+var TG_BASE = ["https:/", "t.me"].join("/");
+
+function getBotName() {
+  var raw = (typeof BOT_USERNAME !== "undefined" && BOT_USERNAME)
+    ? String(BOT_USERNAME)
+    : "MishkaRunGame_bot";
+  return raw.replace(/^@+/, "");
+}
+
+function getCleanRefUrl() {
+  var uid = (typeof myUid === "function") ? String(myUid() || "0") : "0";
+  return TG_BASE + "/" + getBotName() + "?start=" + uid;
+}
+
+function getCleanShareUrl(refUrl, text) {
+  return TG_BASE + "/share/url?url=" + encodeURIComponent(refUrl) + "&text=" + encodeURIComponent(text);
+}
+
+function copySafe(val) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(val).catch(function() {
+      var ta = document.createElement("textarea");
+      ta.value = val;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+    });
+  }
+  var ta = document.createElement("textarea");
+  ta.value = val;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  ta.remove();
+  return Promise.resolve();
+}
+
+/* 1. Всегда правильная реферальная ссылка в обоих полях (#m262-ref-link и #rf-link-in) */
+function syncRefInputs() {
+  var good = getCleanRefUrl();
+  var prefix = TG_BASE + "/";
+  var a = document.getElementById("m262-ref-link");
+  if (a && a.value !== good) a.value = good;
+  var b = document.getElementById("rf-link-in");
+  if (b && (!b.value || b.value.indexOf(prefix) !== 0)) b.value = good;
+}
+
+/* 2. Перехват копирования и шаринга поверх Пакетов 262, 264 и 265 */
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var copyBtn = e.target.closest("#m262-ref-copy, #rf-copy-btn");
+  if (copyBtn) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    var url = getCleanRefUrl();
+    syncRefInputs();
+    copySafe(url).then(function() {
+      if (typeof toast === "function") toast("📋 Ссылка скопирована: " + url);
+      if (typeof sfx === "function") sfx("click");
+    });
+    return;
+  }
+  var shareBtn = e.target.closest("#m262-ref-share, #rf-share-btn");
+  if (shareBtn) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    var refUrl = getCleanRefUrl();
+    var msg = "Заходи в Mishka Game 🐻 — Краш, Башня, Арена и Апгрейд! Лови +5 ⭐ по моей ссылке:";
+    var shareUrl = getCleanShareUrl(refUrl, msg);
+    if (typeof sfx === "function") sfx("click");
+    try {
+      tg.openTelegramLink(shareUrl);
+    } catch (err) {
+      copySafe(refUrl);
+      if (typeof toast === "function") toast("📋 Ссылка скопирована!");
+    }
+  }
+}, true);
+
+/* 3. Переопределяем inviteFriend и shareRefLink с гарантированным слэшем после t.me */
+window.shareRefLink = function() {
+  var refUrl = getCleanRefUrl();
+  var msg = "Заходи в Mishka Game 🐻 — Краш, Башня, Арена и Mishka Pass! Лови +5 ⭐ бонусом по моей ссылке:";
+  if (typeof sfx === "function") sfx("click");
+  try {
+    tg.openTelegramLink(getCleanShareUrl(refUrl, msg));
+  } catch (err) {
+    copySafe(refUrl);
+  }
+};
+
+/* 4. Гарантированная нормализация gifts (строки и объекты {g}/{id}) в /api/sync */
+var prevFetch272 = window.fetch;
+if (typeof prevFetch272 === "function" && !prevFetch272.__p272) {
+  var wrappedFetch = function(url, opts) {
+    if (String(url || "").indexOf("/api/sync") >= 0 && opts && typeof opts.body === "string") {
+      try {
+        var body = JSON.parse(opts.body);
+        if (typeof state !== "undefined" && state && Array.isArray(state.inv)) {
+          body.gifts = state.inv.map(function(x) {
+            return (x && typeof x === "object") ? String(x.g || x.id || "") : String(x || "");
+          }).filter(Boolean);
+        }
+        opts = Object.assign({}, opts, {body: JSON.stringify(body)});
+      } catch (e) {}
+    }
+    return prevFetch272.call(this, url, opts);
+  };
+  wrappedFetch.__p272 = 1;
+  window.fetch = wrappedFetch;
+}
+
+/* 5. Пауза цикла фонового снега #m-snow18 при свёрнутой вкладке, в играх и при открытых шторках */
+if (!window.__p271Snow) {
+  window.__p271Snow = 1;
+  var oldSnow = document.getElementById("m-snow18");
+  if (oldSnow && oldSnow.parentNode) {
+    var snowCv = oldSnow.cloneNode(false);
+    oldSnow.parentNode.replaceChild(snowCv, oldSnow);
+    var sg = snowCv.getContext("2d");
+    var flakes = [];
+
+    function fitSnow() {
+      var d = Math.min(1.5, window.devicePixelRatio || 1);
+      snowCv.width = innerWidth * d;
+      snowCv.height = innerHeight * d;
+      sg.setTransform(d, 0, 0, d, 0, 0);
+    }
+    fitSnow();
+    window.addEventListener("resize", fitSnow, {passive: true});
+
+    for (var i = 0; i < 40; i++) {
+      flakes.push({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: 1 + Math.random() * 2.1,
+        sp: 0.4 + Math.random() * 0.9,
+        dr: (Math.random() - 0.5) * 0.5
+      });
+    }
+
+    function snowStep() {
+      var b = document.body.classList;
+      if (!document.hidden && !b.contains("in-game") && !b.contains("runner-active") && !b.contains("m268-overlay-open")) {
+        sg.clearRect(0, 0, innerWidth, innerHeight);
+        sg.fillStyle = "rgba(238,246,255,0.65)";
+        for (var j = 0; j < flakes.length; j++) {
+          var f = flakes[j];
+          f.y += f.sp;
+          f.x += f.dr;
+          if (f.y > innerHeight + 6) {
+            f.y = -6;
+            f.x = Math.random() * innerWidth;
+          }
+          sg.beginPath();
+          sg.arc(f.x, f.y, f.r, 0, 6.28);
+          sg.fill();
+        }
+      }
+      requestAnimationFrame(snowStep);
+    }
+    requestAnimationFrame(snowStep);
+  }
+}
+
+syncRefInputs();
+setInterval(function() {
+  if (document.hidden) return;
+  syncRefInputs();
+}, 400);
+})();
+</script>
+<!-- ===== /ПАКЕТ 272 ===== -->
 </body>
 </html>
