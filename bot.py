@@ -1077,7 +1077,8 @@ def cr_state_response(user, ms):
     bets = []
     for uid, b in rd.items():
         p = PLAYERS.get(uid) or {}
-        bets.append({"uid": uid, "name": b.get("name") or "Игрок",
+        shown_nm = "Стример" if p.get("hideNick") else (b.get("name") or "Игрок")
+        bets.append({"uid": uid, "name": shown_nm,
                      "avatar": p.get("avatar") or "snow", "lvl": player_level(p),
                      "amt": b["amt"],
                      "cash": bool(b.get("cash")),
@@ -1287,6 +1288,8 @@ def merge_user(user, data):
             "skins": skins,
             "currentSkin": old.get("currentSkin") or "bear",
             "avatar": avatar,
+            "hideNick": bool(data["hideNick"]) if "hideNick" in data else bool(old.get("hideNick", False)),
+            "hideBal": bool(data["hideBal"]) if "hideBal" in data else bool(old.get("hideBal", False)),
             "theme": data.get("theme") if data.get("theme") in VALID_THEMES else (old.get("theme") or "cosmos"),
             "boostUntil": int(old.get("boostUntil", 0) or 0),
             "passUntil": int(old.get("passUntil", 0) or 0),
@@ -1544,7 +1547,7 @@ def got_payment(message):
         markup = InlineKeyboardMarkup()
         markup.add(InlineKeyboardButton(
             "🎮 Открыть игру",
-            web_app=telebot.types.WebAppInfo(url="https://" + "mishka-bosss-mishkaadmins.mia0.amvera.tech")
+             web_app=telebot.types.WebAppInfo(url=PUBLIC_URL)
         ))
         bot.send_message(message.chat.id, text, reply_markup=markup)
         return
@@ -1790,10 +1793,16 @@ def arena_state(user):
             else:
                 left = max(0, int(ARENA_SHOW - (now - r["finished"])))
                 phase = "finished"
-            players = [{"uid": pl["uid"], "name": pl["name"], "avatar": pl["avatar"],
-                        "stake": pl["stake"],
-                        "chance": round(100.0 * pl["stake"] / total, 2) if total else 0}
-                       for pl in r["players"]]
+            players = [
+                {
+                    "uid": pl["uid"],
+                    "name": "Стример" if (PLAYERS.get(pl["uid"]) or {}).get("hideNick") else pl["name"],
+                    "avatar": pl["avatar"],
+                    "stake": pl["stake"],
+                    "chance": round(100.0 * pl["stake"] / total, 2) if total else 0,
+                }
+                for pl in r["players"]
+            ]
             for pl in players:
                 if pl["uid"] == uid:
                     my = {"stake": pl["stake"], "chance": pl["chance"]}
@@ -1842,9 +1851,11 @@ class ApiHandler(BaseHTTPRequestHandler):
                 top = [
                     {
                         "id": p["id"],
-                        "name": ("@" + p["username"]) if p.get("username") else (p.get("name") or "Игрок"),
+                        "name": "Стример" if p.get("hideNick") else (("@" + p["username"]) if p.get("username") else (p.get("name") or "Игрок")),
                         "best": int(p.get("best", 0) or 0),
-                        "wallet": int(p.get("stars", 0) or 0),
+                        "wallet": None if p.get("hideBal") else int(p.get("stars", 0) or 0),
+                        "hideNick": bool(p.get("hideNick", False)),
+                        "hideBal": bool(p.get("hideBal", False)),
                         "avatar": p.get("avatar") or "snow",
                         "lvl": player_level(p),
                         "online": (now - float(p.get("ts", 0) or 0)) < ONLINE_SEC,
@@ -3207,7 +3218,7 @@ def cmd_start(message):
     markup = InlineKeyboardMarkup()
     markup.add(InlineKeyboardButton(
         "🎮 Открыть игру",
-        url=PUBLIC_URL
+         web_app=telebot.types.WebAppInfo(url=PUBLIC_URL)
     ))
 
     bot.send_message(
