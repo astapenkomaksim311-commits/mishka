@@ -728,7 +728,7 @@ c.innerHTML+=`<div class="card${me?' me':''}" style="flex-direction:column;align
 <div style="display:flex;align-items:center;gap:8px">${medal?`<span style="font-size:20px">${medal}</span>`:`<span style="font-size:16px;color:${col}">${i+1}</span>`}
 ${avaHTML(p.avatar||'snow',26)}
 <span style="font-size:15px;font-weight:900;color:${col}">${online?'<span class="dot-on">🟢</span> ':''}${escH(p.name)}${me?' <span style="color:#f1c40f">(ты)</span>':''}</span></div>
-<div style="color:${col};font-weight:bold;font-size:13px;opacity:.92">Рекорд: ${p.best||0} · ⭐ ${p.wallet||0}</div></div>`})}
+<div style="color:${col};font-weight:bold;font-size:13px;opacity:.92">Рекорд: ${p.best||0} · ⭐ ${p.wallet==null?'•••':p.wallet}</div></div>`})}
 
 // ===== БОНУС ДНЯ =====
 function dailyBonus(){sfx('click');
