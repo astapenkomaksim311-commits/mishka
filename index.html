@@ -22536,5 +22536,2400 @@ setInterval(syncPassReadyTag, 400);
 })();
 </script>
 <!-- ===== /ПАКЕТ 259 ===== -->
+<!-- ===== ПАКЕТ 260 · ЖИВАЯ ОБОЛОЧКА MISHKA (5 ВКЛАДОК, СЛАЙДЕР, LIVE-ЛЕНТА, ПРОФИЛЬ) ===== -->
+<style>
+body.m260-on #hud,
+body.m260-on #menu > :not(#m260-shell) {
+  display: none !important;
+}
+
+body.m260-on #menu {
+  padding: 0 !important;
+  overflow: hidden !important;
+  background:
+    radial-gradient(circle at 16% 6%, rgba(99, 102, 241, 0.22) 0%, transparent 44%),
+    radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.16) 0%, transparent 46%),
+    linear-gradient(180deg, #0b1024 0%, #090d1d 55%, #070a16 100%) !important;
+}
+
+#m260-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#m260-topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background: rgba(11, 16, 36, 0.88);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.08);
+  z-index: 6;
+}
+
+#m260-top-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+#m260-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  background: radial-gradient(circle at 30% 30%, #312e81, #0f172a);
+  border: 1px solid rgba(165, 180, 252, 0.35);
+  flex-shrink: 0;
+}
+
+#m260-bal-pill {
+  height: 34px;
+  padding: 0 4px 0 10px;
+  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(30, 41, 59, 0.82);
+  border: 1px solid rgba(226, 232, 240, 0.14);
+  font-size: 13px;
+  font-weight: 900;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+#m260-top-plus {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 99px;
+  border: none;
+  background: rgba(99, 102, 241, 0.36);
+  color: #e0e7ff;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+#m260-top-ava {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(254, 240, 138, 0.5);
+  background: rgba(30, 41, 59, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+#m260-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 14px calc(92px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.m260-pane {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.m260-pane.act {
+  display: flex;
+}
+
+/* Автослайдер в шапке вкладки «Игры» */
+#m260-hero {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  min-height: 128px;
+  box-shadow: 0 12px 28px rgba(4, 7, 18, 0.45);
+}
+
+.m260-slide {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 16px 20px;
+  min-height: 128px;
+}
+
+.m260-slide.act {
+  display: flex;
+  animation: fadeIn 0.25s ease;
+}
+
+.m260-slide-upg {
+  background: linear-gradient(125deg, #c25e00 0%, #f59e0b 58%, #fbbf24 100%);
+}
+
+.m260-slide-qst {
+  background: linear-gradient(125deg, #065f46 0%, #10b981 58%, #34d399 100%);
+}
+
+.m260-slide-pass {
+  background: linear-gradient(125deg, #4c1d95 0%, #7c3aed 58%, #38bdf8 100%);
+}
+
+.m260-slide h3 {
+  margin: 0 0 3px;
+  font-size: 20px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.m260-slide p {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.m260-slide-cta {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(15, 23, 42, 0.28);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.m260-slide-art {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  background: rgba(15, 23, 42, 0.24);
+  border: 2px solid rgba(255, 255, 255, 0.42);
+  animation: m260Float 2.8s ease-in-out infinite;
+}
+
+@keyframes m260Float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(4deg); }
+}
+
+#m260-dots {
+  position: absolute;
+  right: 12px;
+  bottom: 9px;
+  display: flex;
+  gap: 5px;
+}
+
+.m260-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.45);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.m260-dot.act {
+  width: 16px;
+  background: #fff;
+}
+
+/* Живая лента LIVE */
+#m260-live-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+#m260-live-pill {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #e2e8f0;
+}
+
+#m260-live-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+  animation: pulseDot 1.2s ease-in-out infinite;
+}
+
+#m260-live-viewport {
+  flex: 1;
+  overflow: hidden;
+  border-radius: 15px;
+}
+
+#m260-live-track {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  animation: m260Marquee 22s linear infinite;
+}
+
+@keyframes m260Marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.m260-live-chip {
+  height: 48px;
+  padding: 0 12px 0 8px;
+  border-radius: 15px;
+  background: rgba(23, 31, 58, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.m260-live-chip b {
+  display: block;
+  font-size: 11px;
+  color: #f8fafc;
+}
+
+.m260-live-chip span {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #4ade80;
+}
+
+/* Баннер Заработок и строка чата */
+.m260-banner {
+  border-radius: 20px;
+  padding: 15px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background:
+    radial-gradient(circle at 88% 50%, rgba(168, 85, 247, 0.35), transparent 55%),
+    linear-gradient(135deg, #1d1b4b 0%, #2e1a66 100%);
+  border: 1px solid rgba(196, 181, 253, 0.28);
+}
+
+.m260-banner h4 {
+  margin: 0 0 3px;
+  font-size: 17px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.m260-banner p {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.m260-gold-btn {
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 99px;
+  border: none;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #1c1000;
+  font-size: 11.5px;
+  font-weight: 900;
+}
+
+.m260-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: rgba(20, 27, 52, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  color: #f8fafc;
+  text-align: left;
+  width: 100%;
+}
+
+.m260-sec-ttl {
+  margin: 4px 2px -2px;
+  font-size: 19px;
+  font-weight: 900;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Вертикальные карточки игр как на видео */
+.m260-game-card {
+  position: relative;
+  border-radius: 20px;
+  padding: 15px 16px;
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: linear-gradient(125deg, #121a36 0%, #1c1f4a 62%, #242159 100%);
+  overflow: hidden;
+  width: 100%;
+}
+
+.m260-game-card:active {
+  transform: scale(0.98);
+}
+
+.m260-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 9.5px;
+  font-weight: 900;
+  margin-bottom: 5px;
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+.m260-game-card h5 {
+  margin: 0 0 2px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.m260-game-card small {
+  font-size: 11.5px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.m260-game-art {
+  font-size: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: m260Float 3s ease-in-out infinite;
+}
+
+.m260-xpill {
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #052e16;
+  background: #4ade80;
+}
+
+/* Блоки вкладок «Бонусы» и «Профиль» */
+.m260-card {
+  border-radius: 20px;
+  padding: 15px;
+  background: rgba(20, 27, 52, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.m260-stats3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.m260-stats3 > div {
+  border-radius: 13px;
+  padding: 8px 4px;
+  text-align: center;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.m260-stats3 span {
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.m260-stats3 b {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: #fde68a;
+}
+
+.m260-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  font-size: 13px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.m260-switch input {
+  width: 40px;
+  height: 22px;
+  accent-color: #fbbf24;
+}
+
+/* Нижняя навигация на 5 вкладок с круглой центральной кнопкой */
+#m260-tabbar {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  height: 62px;
+  border-radius: 22px;
+  background: rgba(15, 20, 42, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  padding: 0 4px;
+  z-index: 26;
+}
+
+.m260-tab {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 0;
+}
+
+.m260-tab .ic {
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.m260-tab.act {
+  color: #f8fafc;
+}
+
+.m260-tab-center .m260-orb {
+  width: 46px;
+  height: 46px;
+  margin-top: -22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: radial-gradient(circle at 35% 30%, #fbbf24, #4338ca 62%, #0f172a);
+  border: 2px solid rgba(253, 224, 71, 0.72);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p260) return;
+window.__p260 = 1;
+
+var menu = document.getElementById("menu");
+if (!menu) return;
+document.body.classList.add("m260-on");
+
+var hideNick = false;
+var hideBal = false;
+try {
+  hideNick = localStorage.getItem("m260HideNick") === "1";
+  hideBal = localStorage.getItem("m260HideBal") === "1";
+} catch (e) {}
+
+var shell = document.createElement("div");
+shell.id = "m260-shell";
+shell.innerHTML =
+  '<div id="m260-topbar">' +
+    '<div id="m260-top-left">' +
+      '<div id="m260-logo">🐻</div>' +
+      '<div id="m260-bal-pill"><span>⭐ <span id="m260-bal-val">0</span></span><button type="button" id="m260-top-plus">Пополнить</button></div>' +
+    '</div>' +
+    '<button type="button" id="m260-top-ava" aria-label="Профиль">❄️</button>' +
+  '</div>' +
+  '<div id="m260-scroll">' +
+    '<div class="m260-pane act" data-pane="games">' +
+      '<div id="m260-hero">' +
+        '<div class="m260-slide m260-slide-upg act">' +
+          '<div><h3>Апгрейд</h3><p>Преврати подарок в более ценный</p><button type="button" class="m260-slide-cta" data-act="upgrade">Открыть</button></div>' +
+          '<div class="m260-slide-art">⬆️</div>' +
+        '</div>' +
+        '<div class="m260-slide m260-slide-qst">' +
+          '<div><h3>Задания</h3><p>Выполняй задания и получай ⭐</p><button type="button" class="m260-slide-cta" data-act="quests">Открыть</button></div>' +
+          '<div class="m260-slide-art">✅</div>' +
+        '</div>' +
+        '<div class="m260-slide m260-slide-pass">' +
+          '<div><h3>Mishka Pass</h3><p>Сезонные звёзды и подарки</p><button type="button" class="m260-slide-cta" data-act="pass">Открыть</button></div>' +
+          '<div class="m260-slide-art">👑</div>' +
+        '</div>' +
+        '<div id="m260-dots"><span class="m260-dot act"></span><span class="m260-dot"></span><span class="m260-dot"></span></div>' +
+      '</div>' +
+      '<div id="m260-live-row">' +
+        '<div id="m260-live-pill"><i></i><span>LIVE</span></div>' +
+        '<div id="m260-live-viewport"><div id="m260-live-track"></div></div>' +
+      '</div>' +
+      '<div class="m260-banner">' +
+        '<div><h4>Заработок</h4><p>Выполняй задания и забирай ⭐</p><button type="button" class="m260-gold-btn" data-tab-jump="earn">К заданиям ›</button></div>' +
+        '<div style="font-size:38px">⭐</div>' +
+      '</div>' +
+      '<button type="button" class="m260-link-row" data-act="quests">' +
+        '<span style="font-size:12.5px;font-weight:700">✈️ <b>Задания дня</b> · забирай награды сразу</span>' +
+        '<span style="opacity:.7">›</span>' +
+      '</button>' +
+      '<div class="m260-sec-ttl"><span>Игры</span></div>' +
+      '<button type="button" class="m260-game-card" data-act="upgrade">' +
+        '<div><h5>Апгрейд</h5><small>Улучши подарок с шансом до 95%</small></div>' +
+        '<div class="m260-game-art">🎁</div>' +
+      '</button>' +
+      '<button type="button" class="m260-game-card" data-act="crash">' +
+        '<div><span class="m260-tag">● LIVE</span><h5>Краш</h5><small>Полёт ракеты до ×25.00</small></div>' +
+        '<div class="m260-game-art"><span class="m260-xpill">×1.35</span>🚀</div>' +
+      '</button>' +
+      '<button type="button" class="m260-game-card" data-act="cases">' +
+        '<div><h5>Кейсы</h5><small>Обычный, редкий и легендарный</small></div>' +
+        '<div class="m260-game-art">📦</div>' +
+      '</button>' +
+      '<button type="button" class="m260-game-card" data-act="tower">' +
+        '<div><span class="m260-tag">● Новое</span><h5>Башня</h5><small>9 этажей · джекпот ×16730</small></div>' +
+        '<div class="m260-game-art">🏰</div>' +
+      '</button>' +
+      '<button type="button" class="m260-game-card" data-act="arena">' +
+        '<div><h5>Арена</h5><small>Общий банк звёзд против игроков</small></div>' +
+        '<div class="m260-game-art">🏟</div>' +
+      '</button>' +
+      '<button type="button" class="m260-game-card" data-act="runner">' +
+        '<div><h5>3D Раннер</h5><small>Зимние трассы и личный рекорд</small></div>' +
+        '<div class="m260-game-art">🏂</div>' +
+      '</button>' +
+      '<button type="button" class="m260-game-card" data-act="dice">' +
+        '<div><h5>Кости-дуэль</h5><small>Два кубика против бота · ×1.9</small></div>' +
+        '<div class="m260-game-art">🎲</div>' +
+      '</button>' +
+    '</div>' +
+    '<div class="m260-pane" data-pane="earn">' +
+      '<div class="m260-sec-ttl"><span>Заработок</span></div>' +
+      '<div class="m260-banner">' +
+        '<div><h4>Зарабатывай без вложений</h4><p>Ежедневные задания, колесо и бонус серии</p><button type="button" class="m260-gold-btn" data-act="quests">Начать</button></div>' +
+        '<div style="font-size:38px">🎯</div>' +
+      '</div>' +
+      '<button type="button" class="m260-game-card" data-act="quests">' +
+        '<div><h5>Задания дня</h5><small>3 миссии каждый день + бонус за все</small></div>' +
+        '<div class="m260-game-art">📋</div>' +
+      '</button>' +
+      '<button type="button" class="m260-game-card" data-act="wheel">' +
+        '<div><h5>Колесо фортуны</h5><small>Бесплатный спин раз в день · до 50 ⭐</small></div>' +
+        '<div class="m260-game-art">🎡</div>' +
+      '</button>' +
+      '<button type="button" class="m260-game-card" data-act="daily">' +
+        '<div><h5>Бонус дня</h5><small>Серия до 7 дней · награда до 21 ⭐</small></div>' +
+        '<div class="m260-game-art">🎁</div>' +
+      '</button>' +
+      '<div class="m260-card">' +
+        '<div style="font-size:14px;font-weight:900;color:#f8fafc">🎬 Ролики и комментарии в Telegram</div>' +
+        '<div style="font-size:12px;color:#94a3b8">Скоро добавим задания за видео и активность</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="m260-pane" data-pane="bonuses">' +
+      '<div class="m260-sec-ttl"><span>Бонусы</span></div>' +
+      '<div class="m260-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+          '<b style="font-size:15px;color:#f8fafc">🤝 Друзья · +10 ⭐ за друга</b>' +
+          '<button type="button" class="m260-gold-btn" data-act="ref">Открыть</button>' +
+        '</div>' +
+        '<div style="font-size:12px;color:#94a3b8">Друг получает +5 ⭐ на старт, а ты — 5% с пополнений</div>' +
+        '<div class="m260-stats3">' +
+          '<div><span>ПРИГЛАШЕНО</span><b id="m260-rf-cnt">0</b></div>' +
+          '<div><span>БОНУС</span><b>+10 ⭐</b></div>' +
+          '<div><span>ЗАРАБОТАНО</span><b id="m260-rf-earn">0 ⭐</b></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="m260-card">' +
+        '<b style="font-size:15px;color:#f8fafc">🎟 Промокоды</b>' +
+        '<div style="font-size:12px;color:#94a3b8">Введи код и сразу забери звёзды на баланс</div>' +
+        '<div style="display:flex;gap:8px">' +
+          '<input id="m260-promo-in" type="text" placeholder="ВВЕДИ КОД" style="flex:1;min-width:0;height:38px;border-radius:12px;border:1px solid rgba(148,163,184,0.28);background:rgba(15,23,42,0.85);color:#fff;padding:0 12px;font-weight:800;text-transform:uppercase">' +
+          '<button type="button" id="m260-promo-btn" class="m260-gold-btn" style="height:38px;padding:0 14px">Применить</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="m260-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+          '<b style="font-size:15px;color:#f8fafc">👑 Mishka Pass</b>' +
+          '<span id="m260-midnight" style="font-size:12px;font-weight:900;color:#bae6fd;font-variant-numeric:tabular-nums">00:00:00</span>' +
+        '</div>' +
+        '<div style="font-size:12px;color:#94a3b8">Копи XP в играх и забирай звёзды и подарки Telegram</div>' +
+        '<button type="button" class="m260-gold-btn" style="height:36px" data-act="pass">Открыть награды сезона</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="m260-pane" data-pane="profile">' +
+      '<div class="m260-card">' +
+        '<div style="display:flex;align-items:center;gap:12px">' +
+          '<div id="m260-prof-ava" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:rgba(30,41,59,0.9);border:1.5px solid rgba(254,240,138,0.55)">❄️</div>' +
+          '<div style="flex:1;min-width:0">' +
+            '<div id="m260-prof-name" style="font-size:17px;font-weight:900;color:#f8fafc">Игрок</div>' +
+            '<div id="m260-prof-id" style="font-size:11.5px;color:#94a3b8">ID: —</div>' +
+          '</div>' +
+          '<div id="m260-prof-bal" style="font-size:16px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums">0 ⭐</div>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+          '<button type="button" class="m260-gold-btn" style="height:36px" data-act="topup">Пополнить</button>' +
+          '<button type="button" class="m260-link-row" style="justify-content:center;height:36px;padding:0" data-act="withdraw">Вывод</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="m260-card">' +
+        '<div id="m260-inv-meta" style="font-size:12.5px;font-weight:800;color:#e2e8f0;text-align:center">0 предметов · Общая стоимость 0 ⭐</div>' +
+        '<button type="button" class="m260-gold-btn" style="height:36px" data-act="upgrade">Открыть апгрейд</button>' +
+      '</div>' +
+      '<button type="button" class="m260-link-row" data-act="inv"><span>🎒 Мои предметы</span><span style="opacity:.7">›</span></button>' +
+      '<button type="button" class="m260-link-row" data-act="hist"><span>📜 История игр</span><span style="opacity:.7">›</span></button>' +
+      '<button type="button" class="m260-link-row" data-act="gifts"><span>🎁 Магазин подарков</span><span style="opacity:.7">›</span></button>' +
+      '<button type="button" class="m260-link-row" data-act="lb"><span>🏆 Лидеры</span><span style="opacity:.7">›</span></button>' +
+      '<button type="button" class="m260-link-row" data-act="ach"><span>🏅 Достижения</span><span style="opacity:.7">›</span></button>' +
+      '<button type="button" class="m260-link-row" data-act="stats"><span>📊 Статистика</span><span style="opacity:.7">›</span></button>' +
+      '<button type="button" class="m260-link-row" data-act="avatars"><span>✨ Выбрать аватарку</span><span style="opacity:.7">›</span></button>' +
+      '<button type="button" id="m260-adm-row" class="m260-link-row" style="display:none" data-act="admin"><span>🔔 Заявки игроков</span><span style="opacity:.7">›</span></button>' +
+      '<div class="m260-card">' +
+        '<b style="font-size:14px;color:#f8fafc">🛡 Режим стримера</b>' +
+        '<label class="m260-switch"><span>Скрыть ник</span><input id="m260-sw-nick" type="checkbox"></label>' +
+        '<label class="m260-switch"><span>Скрыть баланс</span><input id="m260-sw-bal" type="checkbox"></label>' +
+      '</div>' +
+    '</div>' +
+  '</div>' +
+  '<nav id="m260-tabbar">' +
+    '<button type="button" class="m260-tab act" data-tab="games"><span class="ic">🏠</span><span>Игры</span></button>' +
+    '<button type="button" class="m260-tab" data-tab="earn"><span class="ic">✅</span><span>Заработок</span></button>' +
+    '<button type="button" class="m260-tab m260-tab-center" data-act="upgrade"><span class="m260-orb">⬆️</span><span>Апгрейд</span></button>' +
+    '<button type="button" class="m260-tab" data-tab="bonuses"><span class="ic">⭐</span><span>Бонусы</span></button>' +
+    '<button type="button" class="m260-tab" data-tab="profile"><span class="ic">👤</span><span>Профиль</span></button>' +
+  '</nav>';
+
+menu.appendChild(shell);
+
+var LIVE_SEED = [
+  {ico: "🧸", nm: "Мишка",  val: "+18 ⭐"},
+  {ico: "🌹", nm: "Роза",   val: "+30 ⭐"},
+  {ico: "🚀", nm: "Краш",   val: "×3.40"},
+  {ico: "🎂", nm: "Торт",   val: "+60 ⭐"},
+  {ico: "🏰", nm: "Башня",  val: "×7.65"},
+  {ico: "💍", nm: "Кольцо", val: "+120 ⭐"}
+];
+var liveTrack = document.getElementById("m260-live-track");
+if (liveTrack) {
+  liveTrack.innerHTML = LIVE_SEED.concat(LIVE_SEED).map(function(x) {
+    return (
+      '<div class="m260-live-chip">' +
+        '<span style="font-size:20px">' + x.ico + '</span>' +
+        '<div><b>' + x.nm + '</b><span>' + x.val + '</span></div>' +
+      '</div>'
+    );
+  }).join("");
+}
+
+var ACTIONS = {
+  upgrade:  function() { if (typeof openUpgrade === "function") openUpgrade(); },
+  crash:    function() { if (typeof openCrash === "function") openCrash(); },
+  tower:    function() { if (typeof openTower === "function") openTower(); },
+  arena:    function() { if (typeof openArena === "function") openArena(); },
+  runner:   function() { if (typeof startRunner === "function") startRunner(); },
+  cases:    function() { if (typeof openCasesDirect === "function") openCasesDirect(); },
+  dice:     function() { if (typeof openDiceDirect === "function") openDiceDirect(); },
+  quests:   function() { if (typeof openQuestsDirect === "function") openQuestsDirect(); },
+  wheel:    function() { if (typeof openWheel === "function") openWheel(); },
+  daily:    function() { if (typeof dailyBonus === "function") dailyBonus(); },
+  pass:     function() { if (typeof openMishkaPass === "function") openMishkaPass(); },
+  ref:      function() { if (typeof inviteFriend === "function") inviteFriend(); },
+  topup:    function() { if (typeof topUpStars === "function") topUpStars(); },
+  withdraw: function() { if (typeof openWithdraw === "function") openWithdraw(); },
+  inv:      function() { if (typeof openInventory === "function") openInventory(); },
+  hist:     function() { if (typeof openHistDirect === "function") openHistDirect(); },
+  gifts:    function() { if (typeof renderGifts === "function") renderGifts(); },
+  lb:       function() { if (typeof openLeaderboard === "function") openLeaderboard(); },
+  ach:      function() { if (typeof openAchDirect === "function") openAchDirect(); },
+  stats:    function() { if (typeof renderStats === "function") renderStats(); },
+  avatars:  function() { if (typeof renderAvatars === "function") renderAvatars(); },
+  admin:    function() { if (typeof renderAdmin === "function") renderAdmin(); }
+};
+
+function switchTab(name) {
+  shell.querySelectorAll(".m260-pane").forEach(function(p) {
+    p.classList.toggle("act", p.getAttribute("data-pane") === name);
+  });
+  shell.querySelectorAll(".m260-tab[data-tab]").forEach(function(b) {
+    b.classList.toggle("act", b.getAttribute("data-tab") === name);
+  });
+  var sc = document.getElementById("m260-scroll");
+  if (sc) sc.scrollTop = 0;
+  if (name === "bonuses" && typeof apiPost === "function" && tg && tg.initData) {
+    apiPost("/api/ref/info", {initData: tg.initData}).then(function(r) {
+      if (r && r.ok) {
+        var rc = document.getElementById("m260-rf-cnt");
+        var re = document.getElementById("m260-rf-earn");
+        if (rc) rc.textContent = String(r.count || 0);
+        if (re) re.textContent = (r.earned || 0) + " ⭐";
+      }
+    }).catch(function() {});
+  }
+}
+
+shell.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var tBtn = e.target.closest("[data-tab]");
+  if (tBtn) {
+    switchTab(tBtn.getAttribute("data-tab"));
+    if (typeof sfx === "function") sfx("click");
+    return;
+  }
+  var jBtn = e.target.closest("[data-tab-jump]");
+  if (jBtn) {
+    switchTab(jBtn.getAttribute("data-tab-jump"));
+    if (typeof sfx === "function") sfx("click");
+    return;
+  }
+  var aBtn = e.target.closest("[data-act]");
+  if (aBtn) {
+    var act = aBtn.getAttribute("data-act");
+    if (ACTIONS[act]) ACTIONS[act]();
+  }
+});
+
+var plusBtn = document.getElementById("m260-top-plus");
+if (plusBtn) plusBtn.addEventListener("click", function() { ACTIONS.topup(); });
+var topAva = document.getElementById("m260-top-ava");
+if (topAva) topAva.addEventListener("click", function() { switchTab("profile"); });
+
+var pBtn = document.getElementById("m260-promo-btn");
+if (pBtn) {
+  pBtn.addEventListener("click", async function() {
+    var inp = document.getElementById("m260-promo-in");
+    var code = inp ? inp.value.trim().toUpperCase() : "";
+    if (!code) {
+      toast("Впиши промокод", true);
+      return;
+    }
+    var r = await apiPost("/api/promo", {initData: tg.initData || "", code: code});
+    if (r && r.ok) {
+      inp.value = "";
+      toast("🎉 Промокод активирован! +" + r.reward + " ⭐");
+      if (typeof syncToServer === "function") syncToServer();
+    } else {
+      var er = r && r.error;
+      toast(er === "used" ? "Ты уже активировал этот код" : (er === "max" ? "Активации закончились" : "Промокод не найден"), true);
+    }
+  });
+}
+
+var swNick = document.getElementById("m260-sw-nick");
+var swBal = document.getElementById("m260-sw-bal");
+if (swNick) {
+  swNick.checked = hideNick;
+  swNick.addEventListener("change", function() {
+    hideNick = !!swNick.checked;
+    try { localStorage.setItem("m260HideNick", hideNick ? "1" : "0"); } catch (e) {}
+    syncShell();
+  });
+}
+if (swBal) {
+  swBal.checked = hideBal;
+  swBal.addEventListener("change", function() {
+    hideBal = !!swBal.checked;
+    try { localStorage.setItem("m260HideBal", hideBal ? "1" : "0"); } catch (e) {}
+    syncShell();
+  });
+}
+
+var slideIdx = 0;
+setInterval(function() {
+  var slides = shell.querySelectorAll(".m260-slide");
+  var dots = shell.querySelectorAll(".m260-dot");
+  if (!slides.length) return;
+  slideIdx = (slideIdx + 1) % slides.length;
+  for (var i = 0; i < slides.length; i++) {
+    slides[i].classList.toggle("act", i === slideIdx);
+    if (dots[i]) dots[i].classList.toggle("act", i === slideIdx);
+  }
+}, 4500);
+
+var AV_EMO = {snow: "❄️", star: "⭐", bear: "🐻", gift: "🎁", rocket: "🚀", crown: "👑", fire: "🔥", gem: "💎", santa: "🎅", tree: "🎄"};
+var PRICES = {
+  "5170233102089322756": 18,
+  "5170145012310081615": 18,
+  "5168103777563050263": 30,
+  "5170250947678437525": 30,
+  "5170144170496491616": 60,
+  "6028601630662853006": 60,
+  "5170314324215857265": 60,
+  "5170564780938756245": 60,
+  "5170690322832818290": 120,
+  "5168043875654172773": 120,
+  "5170521118301225164": 120
+};
+
+function syncShell() {
+  var st = (typeof state !== "undefined" && state) ? state : {};
+  var stars = Math.floor(Number(st.stars) || 0);
+  var balText = hideBal ? "•••" : String(stars);
+  var b1 = document.getElementById("m260-bal-val");
+  var b2 = document.getElementById("m260-prof-bal");
+  if (b1) b1.textContent = balText;
+  if (b2) b2.textContent = hideBal ? "••• ⭐" : (stars + " ⭐");
+
+  var em = AV_EMO[st.avatar || "snow"] || "❄️";
+  var a1 = document.getElementById("m260-top-ava");
+  var a2 = document.getElementById("m260-prof-ava");
+  if (a1) a1.textContent = em;
+  if (a2) a2.textContent = em;
+
+  var u = (typeof tg !== "undefined" && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+  var pName = document.getElementById("m260-prof-name");
+  var pId = document.getElementById("m260-prof-id");
+  if (pName) pName.textContent = hideNick ? "Игрок" : ((u && u.first_name) || "Игрок");
+  if (pId) pId.textContent = hideNick ? "Режим стримера" : ("ID: " + ((u && u.id) || "—") + (u && u.username ? " · @" + u.username : ""));
+
+  var inv = Array.isArray(st.inv) ? st.inv : [];
+  var sum = 0;
+  for (var i = 0; i < inv.length; i++) {
+    var gid = String((typeof inv[i] === "object" && inv[i]) ? (inv[i].g || inv[i].id) : inv[i]);
+    sum += PRICES[gid] || 15;
+  }
+  var invMeta = document.getElementById("m260-inv-meta");
+  if (invMeta) invMeta.textContent = inv.length + " предметов · Общая стоимость " + sum + " ⭐";
+
+  var admRow = document.getElementById("m260-adm-row");
+  if (admRow) admRow.style.display = (typeof isAdmin === "function" && isAdmin()) ? "flex" : "none";
+
+  var msk = Date.now() + 3 * 3600000;
+  var left = Math.max(0, Math.floor((86400000 - (msk % 86400000)) / 1000));
+  var hh = ("0" + Math.floor(left / 3600)).slice(-2);
+  var mm = ("0" + Math.floor((left % 3600) / 60)).slice(-2);
+  var ss = ("0" + (left % 60)).slice(-2);
+  var cd = document.getElementById("m260-midnight");
+  if (cd) cd.textContent = hh + ":" + mm + ":" + ss;
+}
+
+syncShell();
+setInterval(syncShell, 1000);
+})();
+</script>
+<!-- ===== /ПАКЕТ 260 ===== -->
+<!-- ===== ПАКЕТ 261 · ЖИВАЯ ЛЕНТА #m260-live-track + ДВЕ НИЖНИЕ ПЛИТКИ В #upg2-screen ===== -->
+<style>
+/* 1. Подсветка живых карточек в бегущей ленте #m260-live-track */
+#m260-live-track .m260-live-chip.m261-live {
+  border-color: rgba(74, 222, 128, 0.34);
+  background: linear-gradient(125deg, rgba(16, 185, 129, 0.14), rgba(23, 31, 58, 0.94));
+}
+
+#m260-live-track .m260-live-chip.m261-lb span {
+  color: #fde68a;
+}
+
+/* 2. Две нижние плитки выбора ставки и цели в #upg2-screen (в стиле видео) */
+#m261-upg-slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.m261-slot {
+  min-height: 82px;
+  padding: 10px 8px;
+  border-radius: 18px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.22), transparent 68%),
+    rgba(20, 27, 52, 0.92);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+  touch-action: manipulation;
+  box-shadow: 0 8px 20px rgba(4, 7, 18, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.12s ease, border-color 0.2s ease;
+}
+
+.m261-slot:active {
+  transform: scale(0.96);
+}
+
+.m261-slot.target {
+  border-color: rgba(254, 240, 138, 0.42);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.2), transparent 68%),
+    rgba(24, 30, 58, 0.94);
+}
+
+.m261-slot .dir {
+  font-size: 11px;
+  font-weight: 900;
+  color: #bae6fd;
+  line-height: 1;
+}
+
+.m261-slot.target .dir {
+  color: #fde68a;
+}
+
+.m261-slot .main {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #f8fafc;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m261-slot .sub {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+@keyframes m261SlotFlash {
+  0% {
+    border-color: rgba(254, 240, 138, 0.95);
+    box-shadow: 0 0 0 3px rgba(254, 240, 138, 0.24), 0 8px 20px rgba(4, 7, 18, 0.34);
+  }
+  100% {
+    border-color: rgba(254, 240, 138, 0.42);
+    box-shadow: 0 8px 20px rgba(4, 7, 18, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+}
+
+#u2-bet.m261-flash,
+#u2-gifts.m261-flash {
+  animation: m261SlotFlash 0.55s ease-out !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p261) return;
+window.__p261 = 1;
+
+/* 1. Живая лента #m260-live-track из /api/crash/state и /api/leaderboard */
+var liveCrashItems = [];
+var liveLeaderItems = [];
+var lastLiveSig = "";
+
+function safeTxt(s) {
+  return String(s || "").replace(/[&<>"]/g, function(ch) {
+    return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[ch];
+  });
+}
+
+function renderLiveTrack() {
+  var track = document.getElementById("m260-live-track");
+  if (!track) return;
+  var pool = liveCrashItems.concat(liveLeaderItems);
+  if (!pool.length) return;
+
+  var sig = pool.map(function(x) { return x.nm + ":" + x.val; }).join("|");
+  if (sig === lastLiveSig) return;
+  lastLiveSig = sig;
+
+  var doubled = pool.concat(pool);
+  track.innerHTML = doubled.map(function(x) {
+    return (
+      '<div class="m260-live-chip ' + x.cls + '">' +
+        '<span style="font-size:19px">' + x.ico + '</span>' +
+        '<div><b>' + safeTxt(x.nm) + '</b><span>' + safeTxt(x.val) + '</span></div>' +
+      '</div>'
+    );
+  }).join("");
+}
+
+async function pullLiveFeed() {
+  var menu = document.getElementById("menu");
+  if (!menu || getComputedStyle(menu).display === "none") return;
+
+  if (typeof apiPost === "function") {
+    try {
+      var cr = await apiPost("/api/crash/state", {
+        initData: (typeof tg !== "undefined" && tg.initData) ? tg.initData : ""
+      });
+      if (cr && cr.ok) {
+        var nextCr = [];
+        var bets = Array.isArray(cr.bets) ? cr.bets : [];
+        for (var i = 0; i < bets.length && nextCr.length < 4; i++) {
+          var b = bets[i];
+          var nm = String(b.name || "Игрок").replace(/^@/, "");
+          if (b.cash && Number(b.mult) >= 1.01) {
+            nextCr.push({
+              ico: "🚀",
+              nm: nm,
+              val: "+" + Math.floor((Number(b.amt) || 0) * Number(b.mult)) + " ⭐",
+              cls: "m261-live"
+            });
+          } else if (Number(b.amt) > 0) {
+            nextCr.push({
+              ico: "🚀",
+              nm: nm,
+              val: "ставка " + Number(b.amt) + " ⭐",
+              cls: "m261-live"
+            });
+          }
+        }
+        var hist = Array.isArray(cr.hist) ? cr.hist : [];
+        for (var h = 0; h < hist.length && nextCr.length < 5; h++) {
+          var mv = Number(hist[h]) || 1.01;
+          nextCr.push({
+            ico: "📈",
+            nm: "Краш",
+            val: "×" + mv.toFixed(2),
+            cls: "m261-live"
+          });
+        }
+        liveCrashItems = nextCr;
+        if (hist.length > 0) {
+          var xPill = document.getElementById("m260-live-x");
+          if (xPill) xPill.textContent = "×" + (Number(hist[0]) || 1.01).toFixed(2);
+        }
+      }
+    } catch (e) {}
+  }
+
+  if (typeof apiGet === "function") {
+    try {
+      var lb = await apiGet("/api/leaderboard");
+      if (lb && lb.ok && Array.isArray(lb.top)) {
+        liveLeaderItems = lb.top.slice(0, 5).map(function(p) {
+          return {
+            ico: "🏆",
+            nm: String(p.name || "Игрок").replace(/^@/, ""),
+            val: (Number(p.wallet) || 0) + " ⭐",
+            cls: "m261-lb"
+          };
+        });
+      }
+    } catch (e) {}
+  }
+
+  renderLiveTrack();
+}
+
+setTimeout(pullLiveFeed, 700);
+setInterval(pullLiveFeed, 8000);
+
+/* 2. Две нижние плитки выбора ставки и цели в #upg2-screen */
+function flashEl(el) {
+  if (!el) return;
+  el.classList.remove("m261-flash");
+  void el.offsetWidth;
+  el.classList.add("m261-flash");
+}
+
+function mountUpgradeSlots() {
+  var wrap = document.getElementById("u2-wrap");
+  var pill = document.getElementById("u2-target-pill");
+  if (!wrap || !pill) return;
+
+  var slots = document.getElementById("m261-upg-slots");
+  if (!slots) {
+    slots = document.createElement("div");
+    slots.id = "m261-upg-slots";
+    slots.innerHTML =
+      '<button type="button" class="m261-slot" id="m261-slot-stake">' +
+        '<span class="dir">⌄</span>' +
+        '<span class="main" id="m261-stake-txt">10 ⭐</span>' +
+        '<span class="sub">Ставка с баланса</span>' +
+      '</button>' +
+      '<button type="button" class="m261-slot target" id="m261-slot-target">' +
+        '<span class="dir">⌃</span>' +
+        '<span class="main" id="m261-target-txt">🧸 Мишка</span>' +
+        '<span class="sub" id="m261-target-price">Цель · 18 ⭐</span>' +
+      '</button>';
+    pill.insertAdjacentElement("afterend", slots);
+
+    var sBtn = document.getElementById("m261-slot-stake");
+    var tBtn = document.getElementById("m261-slot-target");
+    if (sBtn) {
+      sBtn.addEventListener("click", function() {
+        var inp = document.getElementById("u2-bet");
+        if (inp) {
+          inp.focus();
+          if (inp.select) inp.select();
+          flashEl(inp);
+        }
+        if (typeof sfx === "function") sfx("click");
+      });
+    }
+    if (tBtn) {
+      tBtn.addEventListener("click", function() {
+        var box = document.getElementById("u2-gifts");
+        if (box) {
+          try { box.scrollIntoView({behavior: "smooth", block: "nearest"}); } catch (e) {}
+          flashEl(box);
+        }
+        if (typeof sfx === "function") sfx("click");
+      });
+    }
+  }
+
+  var betEl = document.getElementById("u2-bet");
+  var stTxt = document.getElementById("m261-stake-txt");
+  if (stTxt && betEl) {
+    var stVal = parseInt(betEl.value, 10) || 1;
+    stTxt.textContent = stVal + " ⭐";
+  }
+
+  var sel = document.querySelector("#u2-gifts .u2-g.sel");
+  var tgTxt = document.getElementById("m261-target-txt");
+  var tgPrice = document.getElementById("m261-target-price");
+  if (sel && tgTxt && tgPrice) {
+    var ic = (sel.querySelector(".ic") || {}).textContent || "🎁";
+    var nm = (sel.querySelector(".nm") || {}).textContent || "Подарок";
+    var pr = (sel.querySelector(".pr") || {}).textContent || "";
+    tgTxt.textContent = ic + " " + nm;
+    tgPrice.textContent = pr ? ("Цель · " + pr) : "Подарок для апгрейда";
+  }
+}
+
+mountUpgradeSlots();
+setInterval(mountUpgradeSlots, 450);
+})();
+</script>
+<!-- ===== /ПАКЕТ 261 ===== -->
+<!-- ===== ПАКЕТ 262 · РЕФЕРАЛЬНАЯ ССЫЛКА ВО ВКЛАДКЕ БОНУСЫ + ЖИВОЙ ИНВЕНТАРЬ В ПРОФИЛЕ ===== -->
+<style>
+/* 1. Поле реферальной ссылки и кнопки копирования/отправки во вкладке «Бонусы» */
+#m262-ref-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+#m262-ref-link {
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 700;
+  outline: none;
+}
+
+#m262-ref-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+#m262-ref-copy,
+#m262-ref-share {
+  height: 36px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 900;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, filter 0.2s ease;
+}
+
+#m262-ref-copy:active,
+#m262-ref-share:active {
+  transform: scale(0.95);
+}
+
+#m262-ref-copy {
+  border: 1px solid rgba(167, 243, 208, 0.45);
+  background: rgba(16, 185, 129, 0.18);
+  color: #bbf7d0;
+}
+
+#m262-ref-share {
+  border: none;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #1c1000;
+}
+
+/* 2. Список предметов инвентаря прямо внутри карточки во вкладке «Профиль» */
+#m262-prof-inv {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+#m262-prof-inv.empty {
+  display: block;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #94a3b8;
+  padding: 6px 0;
+}
+
+.m262-item {
+  border-radius: 14px;
+  padding: 9px 7px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.m262-item .ic {
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.m262-item .nm {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m262-item .pr {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fde68a;
+}
+
+.m262-item .acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.m262-item button {
+  height: 26px;
+  padding: 0 4px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 900;
+  touch-action: manipulation;
+}
+
+.m262-item .sell {
+  border: none;
+  background: linear-gradient(125deg, #fef9c3, #bbf7d0);
+  color: #0b1633;
+}
+
+.m262-item .wd {
+  border: 1px solid rgba(186, 230, 253, 0.34);
+  background: rgba(255, 255, 255, 0.08);
+  color: #bae6fd;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p262) return;
+window.__p262 = 1;
+
+var GIFTS_MAP = {
+  "5170233102089322756": {n: "Мишка",      e: "🧸", p: 18},
+  "5170145012310081615": {n: "Сердечко",   e: "💝", p: 18},
+  "5168103777563050263": {n: "Роза",       e: "🌹", p: 30},
+  "5170250947678437525": {n: "Подарок",    e: "🎁", p: 30},
+  "5170144170496491616": {n: "Торт",       e: "🎂", p: 60},
+  "6028601630662853006": {n: "Шампанское", e: "🍾", p: 60},
+  "5170314324215857265": {n: "Букет",      e: "💐", p: 60},
+  "5170564780938756245": {n: "Ракета",     e: "🚀", p: 60},
+  "5170690322832818290": {n: "Кольцо",     e: "💍", p: 120},
+  "5168043875654172773": {n: "Кубок",      e: "🏆", p: 120},
+  "5170521118301225164": {n: "Бриллиант",  e: "💎", p: 120},
+  "tg15":                {n: "Мишка",      e: "🧸", p: 15},
+  "tg25":                {n: "Подарочек",  e: "🎁", p: 25},
+  "tg50":                {n: "Ёлочка",     e: "🎄", p: 50},
+  "tg75":                {n: "Снеговик",   e: "⛄", p: 75},
+  "tg100":               {n: "Мишка XL",   e: "🧸", p: 100}
+};
+
+function currentRefUrl() {
+  var botName = (typeof BOT_USERNAME !== "undefined" && BOT_USERNAME) ? BOT_USERNAME : "MishkaRunGame_bot";
+  var uid = (typeof myUid === "function") ? myUid() : "0";
+  return "https://t.me" + botName + "?start=" + (uid || "0");
+}
+
+function copyFallback(val) {
+  var ta = document.createElement("textarea");
+  ta.value = val;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  ta.remove();
+}
+
+/* 1. Кнопки копирования и отправки реферальной ссылки во вкладке «Бонусы» */
+function mountBonusRefControls() {
+  var cntEl = document.getElementById("m260-rf-cnt");
+  var card = cntEl && cntEl.closest ? cntEl.closest(".m260-card") : null;
+  if (!card) return;
+
+  var box = document.getElementById("m262-ref-box");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "m262-ref-box";
+    box.innerHTML =
+      '<input id="m262-ref-link" type="text" readonly>' +
+      '<div id="m262-ref-btns">' +
+        '<button type="button" id="m262-ref-copy">Скопировать</button>' +
+        '<button type="button" id="m262-ref-share">Поделиться</button>' +
+      '</div>';
+    card.appendChild(box);
+
+    var copyBtn = document.getElementById("m262-ref-copy");
+    var shareBtn = document.getElementById("m262-ref-share");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function() {
+        var url = currentRefUrl();
+        function done() {
+          copyBtn.textContent = "✓ Скопировано";
+          if (typeof toast === "function") toast("📋 Реферальная ссылка скопирована!");
+          if (typeof sfx === "function") sfx("click");
+          setTimeout(function() { copyBtn.textContent = "Скопировать"; }, 1200);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done).catch(function() {
+            copyFallback(url);
+            done();
+          });
+        } else {
+          copyFallback(url);
+          done();
+        }
+      });
+    }
+    if (shareBtn) {
+      shareBtn.addEventListener("click", function() {
+        var url = currentRefUrl();
+        var txt = "Заходи в Mishka Game 🐻 — Краш, Башня, Арена и Апгрейд! Лови +5 ⭐ по моей ссылке:";
+        if (typeof sfx === "function") sfx("click");
+        try {
+          tg.openTelegramLink("https://t.me" + encodeURIComponent(url) + "&text=" + encodeURIComponent(txt));
+        } catch (e) {
+          copyFallback(url);
+          if (typeof toast === "function") toast("📋 Ссылка скопирована!");
+        }
+      });
+    }
+  }
+
+  var inp = document.getElementById("m262-ref-link");
+  var urlNow = currentRefUrl();
+  if (inp && inp.value !== urlNow) {
+    inp.value = urlNow;
+  }
+}
+
+/* 2. Автоподгрузка и отрисовка списка предметов инвентаря во вкладке «Профиль» */
+var lastInvSig = "";
+var lastSyncAt = 0;
+
+function renderProfileInv() {
+  var meta = document.getElementById("m260-inv-meta");
+  if (!meta || !meta.parentNode) return;
+
+  var box = document.getElementById("m262-prof-inv");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "m262-prof-inv";
+    meta.insertAdjacentElement("afterend", box);
+  }
+
+  var st = (typeof state !== "undefined" && state) ? state : {};
+  var rawList = Array.isArray(st.inv) ? st.inv : [];
+  var ids = rawList.map(function(x) {
+    return String((typeof x === "object" && x) ? (x.g || x.id) : x);
+  }).filter(Boolean);
+
+  var sig = ids.join(",");
+  if (sig === lastInvSig) return;
+  lastInvSig = sig;
+
+  if (!ids.length) {
+    box.className = "empty";
+    box.textContent = "Предметов пока нет — выигрывай подарки в Апгрейде";
+    return;
+  }
+
+  box.className = "";
+  box.innerHTML = ids.slice(0, 6).map(function(gid) {
+    var g = GIFTS_MAP[gid] || {n: "Подарок", e: "🎁", p: 15};
+    return (
+      '<div class="m262-item">' +
+        '<div class="ic">' + g.e + '</div>' +
+        '<div class="nm">' + g.n + '</div>' +
+        '<div class="pr">' + g.p + ' ⭐</div>' +
+        '<div class="acts">' +
+          '<button type="button" class="sell" data-sell-gid="' + gid + '">+' + g.p + ' ⭐</button>' +
+          '<button type="button" class="wd" data-wd-gid="' + gid + '">Вывод</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join("");
+}
+
+document.addEventListener("click", async function(e) {
+  if (!e.target || !e.target.closest) return;
+  var sellBtn = e.target.closest("#m262-prof-inv [data-sell-gid]");
+  if (sellBtn) {
+    var sGid = sellBtn.getAttribute("data-sell-gid");
+    if (sGid && typeof window.sellInventoryGift === "function") {
+      await window.sellInventoryGift(sGid, false);
+      lastInvSig = "\0";
+      renderProfileInv();
+    }
+    return;
+  }
+  var wdBtn = e.target.closest("#m262-prof-inv [data-wd-gid]");
+  if (wdBtn) {
+    var wGid = wdBtn.getAttribute("data-wd-gid");
+    if (wGid && typeof window.withdrawInventoryGift === "function") {
+      await window.withdrawInventoryGift(wGid);
+      lastInvSig = "\0";
+      renderProfileInv();
+    }
+  }
+});
+
+async function pullProfileInvFromServer() {
+  var pane = document.querySelector('#m260-shell .m260-pane[data-pane="profile"]');
+  if (!pane || !pane.classList.contains("act")) return;
+  var now = Date.now();
+  if (now - lastSyncAt < 8000) return;
+  lastSyncAt = now;
+  if (typeof apiPost === "function" && typeof tg !== "undefined" && tg.initData) {
+    try {
+      var st = (typeof state !== "undefined" && state) ? state : {};
+      var res = await apiPost("/api/sync", {
+        initData: tg.initData,
+        best: st.best || 0,
+        avatar: st.avatar
+      });
+      if (res && res.ok && res.you && Array.isArray(res.you.inv)) {
+        state.inv = res.you.inv;
+        if (typeof saveState === "function") saveState();
+        renderProfileInv();
+      }
+    } catch (e) {}
+  }
+}
+
+mountBonusRefControls();
+renderProfileInv();
+setInterval(function() {
+  mountBonusRefControls();
+  renderProfileInv();
+  pullProfileInvFromServer();
+}, 700);
+})();
+</script>
+<!-- ===== /ПАКЕТ 262 ===== -->
+<!-- ===== ПАКЕТ 263 · КНОПКА «ПОКАЗАТЬ ВСЕ (N)» В #m262-prof-inv + СЧЁТЧИК АКТИВНЫХ ДРУЗЕЙ ===== -->
+<style>
+#m263-inv-more {
+  width: 100%;
+  height: 32px;
+  border-radius: 99px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.07);
+  color: #bae6fd;
+  font-size: 11.5px;
+  font-weight: 800;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, background 0.2s ease;
+}
+
+#m263-inv-more:active {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+#m263-inv-more.empty {
+  display: none !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p263) return;
+window.__p263 = 1;
+
+/* 1. Кнопка «Показать все (N)» под превью #m262-prof-inv, если предметов > 6 */
+function syncInvMoreBtn() {
+  var box = document.getElementById("m262-prof-inv");
+  if (!box || !box.parentNode) return;
+
+  var btn = document.getElementById("m263-inv-more");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "m263-inv-more";
+    btn.className = "empty";
+    btn.addEventListener("click", function() {
+      if (typeof window.openInventory === "function") window.openInventory();
+      else if (typeof sfx === "function") sfx("click");
+    });
+    box.insertAdjacentElement("afterend", btn);
+  } else if (btn.previousElementSibling !== box) {
+    box.insertAdjacentElement("afterend", btn);
+  }
+
+  var st = (typeof state !== "undefined" && state) ? state : {};
+  var raw = Array.isArray(st.inv) ? st.inv : [];
+  var total = 0;
+  for (var i = 0; i < raw.length; i++) {
+    var gid = String((typeof raw[i] === "object" && raw[i]) ? (raw[i].g || raw[i].id) : raw[i]);
+    if (gid) total++;
+  }
+
+  if (total <= 6) {
+    btn.classList.add("empty");
+    return;
+  }
+
+  btn.classList.remove("empty");
+  btn.textContent = "Показать все (" + total + ")";
+}
+
+/* 2. Счётчик активных друзей (уровень 2+) во второй ячейке .m260-stats3 вкладки «Бонусы» */
+var lastRefCheckAt = 0;
+var activeFriendsCnt = 0;
+
+function paintActiveFriendsSlot() {
+  var cntEl = document.getElementById("m260-rf-cnt");
+  var statsRow = cntEl && cntEl.closest ? cntEl.closest(".m260-stats3") : null;
+  if (!statsRow || statsRow.children.length < 2) return;
+
+  var mid = statsRow.children[1];
+  var lbl = mid.querySelector("span");
+  var val = document.getElementById("m263-rf-act");
+  if (lbl && lbl.textContent !== "АКТИВНЫХ") {
+    lbl.textContent = "АКТИВНЫХ";
+  }
+  if (!val) {
+    val = mid.querySelector("b");
+    if (val) val.id = "m263-rf-act";
+  }
+  if (val) {
+    val.textContent = String(activeFriendsCnt);
+  }
+}
+
+async function pullActiveFriends() {
+  var pane = document.querySelector('#m260-shell .m260-pane[data-pane="bonuses"]');
+  if (!pane || !pane.classList.contains("act")) return;
+  var now = Date.now();
+  if (now - lastRefCheckAt < 6000) return;
+  lastRefCheckAt = now;
+
+  if (typeof apiPost !== "function" || typeof tg === "undefined" || !tg.initData) return;
+  try {
+    var r = await apiPost("/api/ref/info", {initData: tg.initData});
+    if (r && r.ok) {
+      var list = Array.isArray(r.friends) ? r.friends : [];
+      var act = 0;
+      for (var i = 0; i < list.length; i++) {
+        if ((Number(list[i] && list[i].lvl) || 1) >= 2) act++;
+      }
+      activeFriendsCnt = act;
+      paintActiveFriendsSlot();
+    }
+  } catch (e) {}
+}
+
+syncInvMoreBtn();
+paintActiveFriendsSlot();
+setInterval(function() {
+  syncInvMoreBtn();
+  paintActiveFriendsSlot();
+  pullActiveFriends();
+}, 700);
+})();
+</script>
+<!-- ===== /ПАКЕТ 263 ===== -->
+<!-- ===== ПАКЕТ 264 · ПОСЛЕДНИЕ ДРУЗЬЯ ВО ВКЛАДКЕ БОНУСЫ + ТОЧНЫЙ ФОРМАТ #m262-ref-link ===== -->
+<style>
+#m264-ref-friends {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+#m264-ref-friends.empty {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  padding: 4px 0 2px;
+}
+
+.m264-rf-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.m264-rf-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.m264-rf-nm {
+  font-size: 12px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m264-rf-lv {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #bbf7d0;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(167, 243, 208, 0.34);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p264) return;
+window.__p264 = 1;
+
+var AV_MAP = {
+  snow: "❄️", star: "⭐", bear: "🐻", gift: "🎁", rocket: "🚀",
+  crown: "👑", fire: "🔥", gem: "💎", santa: "🎅", tree: "🎄"
+};
+
+function exactRefLink() {
+  var botName = (typeof BOT_USERNAME !== "undefined" && BOT_USERNAME) ? String(BOT_USERNAME).replace(/^@/, "") : "MishkaRunGame_bot";
+  var uid = (typeof myUid === "function") ? String(myUid() || "0") : "0";
+  return "https://t.me" + botName + "?start=" + uid;
+}
+
+function escapeTxt(s) {
+  return String(s || "").replace(/[&<>"]/g, function(ch) {
+    return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[ch];
+  });
+}
+
+/* 1. Поддерживаем точный формат ссылки https://t.me<BOT_USERNAME>?start=<uid> */
+function fixRefLinkInput() {
+  var inp = document.getElementById("m262-ref-link");
+  if (!inp) return;
+  var wanted = exactRefLink();
+  if (inp.value !== wanted) {
+    inp.value = wanted;
+  }
+}
+
+/* 2. Показ списка последних приглашённых друзей с уровнем под #m262-ref-btns */
+var lastListSig = "";
+var lastFetchTs = 0;
+
+function renderRecentFriends(list) {
+  var btns = document.getElementById("m262-ref-btns");
+  if (!btns || !btns.parentNode) return;
+
+  var box = document.getElementById("m264-ref-friends");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "m264-ref-friends";
+    box.className = "empty";
+    box.textContent = "Пока нет приглашённых друзей";
+    btns.insertAdjacentElement("afterend", box);
+  } else if (box.previousElementSibling !== btns) {
+    btns.insertAdjacentElement("afterend", box);
+  }
+
+  if (!Array.isArray(list)) return;
+  var recent = list.slice(-5).reverse();
+  var sig = recent.map(function(f) {
+    return String((f && f.name) || "") + ":" + String((f && f.lvl) || 1);
+  }).join("|");
+  if (sig === lastListSig) return;
+  lastListSig = sig;
+
+  if (!recent.length) {
+    box.className = "empty";
+    box.textContent = "Пока нет приглашённых друзей";
+    return;
+  }
+
+  box.className = "";
+  box.innerHTML = recent.map(function(f) {
+    var ico = AV_MAP[(f && f.avatar) || "snow"] || "❄️";
+    var nm = escapeTxt((f && f.name) || "Игрок");
+    var lv = Number((f && f.lvl) || 1) || 1;
+    return (
+      '<div class="m264-rf-row">' +
+        '<div class="m264-rf-left">' +
+          '<span style="font-size:16px">' + ico + '</span>' +
+          '<span class="m264-rf-nm">' + nm + '</span>' +
+        '</div>' +
+        '<span class="m264-rf-lv">Ур. ' + lv + '</span>' +
+      '</div>'
+    );
+  }).join("");
+}
+
+async function pullRecentFriends() {
+  var pane = document.querySelector('#m260-shell .m260-pane[data-pane="bonuses"]');
+  if (!pane || !pane.classList.contains("act")) return;
+  var now = Date.now();
+  if (now - lastFetchTs < 6000) return;
+  lastFetchTs = now;
+
+  if (typeof apiPost !== "function" || typeof tg === "undefined" || !tg.initData) return;
+  try {
+    var r = await apiPost("/api/ref/info", {initData: tg.initData});
+    if (r && r.ok) {
+      renderRecentFriends(Array.isArray(r.friends) ? r.friends : []);
+    }
+  } catch (e) {}
+}
+
+fixRefLinkInput();
+renderRecentFriends(null);
+setInterval(function() {
+  fixRefLinkInput();
+  pullRecentFriends();
+}, 700);
+})();
+</script>
+<!-- ===== /ПАКЕТ 264 ===== -->
+<!-- ===== ПАКЕТ 265 · КНОПКА «ВЕСЬ СПИСОК (N)» ПОД #m264-ref-friends + ТОЧНОЕ КОПИРОВАНИЕ И ОТПРАВКА ===== -->
+<style>
+#m265-ref-more {
+  width: 100%;
+  height: 32px;
+  margin-top: 2px;
+  border-radius: 99px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.07);
+  color: #bae6fd;
+  font-size: 11.5px;
+  font-weight: 800;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, background 0.2s ease;
+}
+
+#m265-ref-more:active {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+#m265-ref-more.empty {
+  display: none !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p265) return;
+window.__p265 = 1;
+
+var totalFriendsCnt = 0;
+
+function exactRefUrl265() {
+  var botName = (typeof BOT_USERNAME !== "undefined" && BOT_USERNAME)
+    ? String(BOT_USERNAME).replace(/^@/, "")
+    : "MishkaRunGame_bot";
+  var uid = (typeof myUid === "function") ? String(myUid() || "0") : "0";
+  return "https://t.me" + botName + "?start=" + uid;
+}
+
+function copyFallback265(val) {
+  var ta = document.createElement("textarea");
+  ta.value = val;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  ta.remove();
+}
+
+/* 1. Кнопка «Весь список (N)» под #m264-ref-friends, если приглашено > 5 друзей */
+function syncRefMoreBtn() {
+  var box = document.getElementById("m264-ref-friends");
+  if (!box || !box.parentNode) return;
+
+  var btn = document.getElementById("m265-ref-more");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "m265-ref-more";
+    btn.className = "empty";
+    btn.addEventListener("click", function() {
+      if (typeof inviteFriend === "function") inviteFriend();
+      else if (typeof sfx === "function") sfx("click");
+    });
+    box.insertAdjacentElement("afterend", btn);
+  } else if (btn.previousElementSibling !== box) {
+    box.insertAdjacentElement("afterend", btn);
+  }
+
+  var cntNode = document.getElementById("m260-rf-cnt");
+  var fromDom = cntNode ? (parseInt(cntNode.textContent, 10) || 0) : 0;
+  var count = Math.max(totalFriendsCnt, fromDom);
+
+  if (count <= 5) {
+    btn.classList.add("empty");
+    return;
+  }
+
+  btn.classList.remove("empty");
+  btn.textContent = "Весь список (" + count + ")";
+}
+
+var origPost265 = window.apiPost;
+if (typeof origPost265 === "function") {
+  window.apiPost = async function(ep) {
+    var res = await origPost265.apply(this, arguments);
+    if (String(ep || "").indexOf("/api/ref/info") === 0 && res && res.ok) {
+      var listLen = Array.isArray(res.friends) ? res.friends.length : 0;
+      totalFriendsCnt = Math.max(Number(res.count) || 0, listLen);
+      setTimeout(syncRefMoreBtn, 0);
+    }
+    return res;
+  };
+}
+
+/* 2. Перехват копирования и отправки с точным форматом https://t.me<BOT_USERNAME>?start=<uid> */
+document.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var copyBtn = e.target.closest("#m262-ref-copy");
+  if (copyBtn) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    var url = exactRefUrl265();
+    var inp = document.getElementById("m262-ref-link");
+    if (inp) inp.value = url;
+
+    function markDone() {
+      copyBtn.textContent = "✓ Скопировано";
+      if (typeof toast === "function") toast("📋 Реферальная ссылка скопирована!");
+      if (typeof sfx === "function") sfx("click");
+      setTimeout(function() { copyBtn.textContent = "Скопировать"; }, 1200);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(markDone).catch(function() {
+        copyFallback265(url);
+        markDone();
+      });
+    } else {
+      copyFallback265(url);
+      markDone();
+    }
+    return;
+  }
+
+  var shareBtn = e.target.closest("#m262-ref-share");
+  if (shareBtn) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    var shareUrl = exactRefUrl265();
+    var text = "Заходи в Mishka Game 🐻 — Краш, Башня, Арена и Апгрейд! Лови +5 ⭐ по моей ссылке:";
+    if (typeof sfx === "function") sfx("click");
+    try {
+      tg.openTelegramLink(
+        "https://t.me" + encodeURIComponent(shareUrl) + "&text=" + encodeURIComponent(text)
+      );
+    } catch (err) {
+      copyFallback265(shareUrl);
+      if (typeof toast === "function") toast("📋 Ссылка скопирована!");
+    }
+  }
+}, true);
+
+syncRefMoreBtn();
+setInterval(syncRefMoreBtn, 700);
+})();
+</script>
+<!-- ===== /ПАКЕТ 265 ===== -->
+<!-- ===== ПАКЕТ 266 · ЗАРАБОТОК С ДРУГА В #ref-screen + ОБНОВЛЕНИЕ СПИСКА ДРУЗЕЙ ВО ВКЛАДКЕ БОНУСЫ ===== -->
+<style>
+/* 1. Бейдж заработка с каждого друга внутри #rf-friends в #ref-screen */
+#rf-friends .rf-item {
+  gap: 8px;
+}
+
+#rf-friends .rf266-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+#rf-friends .rf266-earn {
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #fde68a;
+  background: rgba(254, 240, 138, 0.14);
+  border: 1px solid rgba(254, 240, 138, 0.36);
+}
+
+/* 2. Кнопка быстрого обновления списка друзей рядом с заголовком карточки во вкладке «Бонусы» */
+#m266-ref-head-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+#m266-ref-refresh {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 99px;
+  border: 1px solid rgba(224, 242, 254, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #bae6fd;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+#m266-ref-refresh:active {
+  transform: scale(0.92);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+@keyframes m266RefSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+#m266-ref-refresh.spin {
+  animation: m266RefSpin 0.55s linear infinite;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p266) return;
+window.__p266 = 1;
+
+var lastRefPayload = null;
+var refreshBusy = false;
+
+function fmtStars266(val) {
+  var num = Math.round((Number(val) || 0) * 100) / 100;
+  return String(num).replace(".", ",") + " ⭐";
+}
+
+function friendEarnedValue(friend, joinBonus) {
+  if (!friend || typeof friend !== "object") return joinBonus;
+  var candidates = [friend.earned, friend.bonus, friend.refEarned, friend.profit];
+  for (var i = 0; i < candidates.length; i++) {
+    if (candidates[i] != null && candidates[i] !== "") {
+      return Math.max(0, Number(candidates[i]) || 0);
+    }
+  }
+  return joinBonus;
+}
+
+/* 1. Показ точного заработка с каждого приглашённого друга в #ref-screen */
+function decorateRefModalFriends(data) {
+  if (data && data.ok) {
+    lastRefPayload = data;
+  }
+  var box = document.getElementById("rf-friends");
+  if (!box || !lastRefPayload) return;
+
+  var list = Array.isArray(lastRefPayload.friends) ? lastRefPayload.friends.slice().reverse() : [];
+  var rows = box.querySelectorAll(".rf-item");
+  if (!rows.length || !list.length) return;
+
+  var joinBonus = Number(lastRefPayload.joinBonus);
+  if (!(joinBonus > 0)) joinBonus = 10;
+
+  for (var i = 0; i < rows.length && i < list.length; i++) {
+    var row = rows[i];
+    if (row.querySelector(".rf266-earn")) continue;
+    var earnVal = friendEarnedValue(list[i], joinBonus);
+    var lvEl = row.querySelector(".rf-item-lv");
+    var pill = document.createElement("span");
+    pill.className = "rf266-earn";
+    pill.textContent = "+" + fmtStars266(earnVal);
+
+    if (lvEl && lvEl.parentNode === row) {
+      var right = document.createElement("div");
+      right.className = "rf266-right";
+      row.insertBefore(right, lvEl);
+      right.appendChild(pill);
+      right.appendChild(lvEl);
+    } else {
+      row.appendChild(pill);
+    }
+  }
+}
+
+var origPost266 = window.apiPost;
+if (typeof origPost266 === "function") {
+  window.apiPost = async function(ep) {
+    var res = await origPost266.apply(this, arguments);
+    if (String(ep || "").indexOf("/api/ref/info") === 0 && res && res.ok) {
+      lastRefPayload = res;
+      setTimeout(function() { decorateRefModalFriends(res); }, 15);
+    }
+    return res;
+  };
+}
+
+var rfBoxNode = document.getElementById("rf-friends");
+if (rfBoxNode && typeof MutationObserver !== "undefined") {
+  new MutationObserver(function() {
+    decorateRefModalFriends(null);
+  }).observe(rfBoxNode, {childList: true});
+}
+
+/* 2. Кнопка быстрого обновления списка друзей рядом с заголовком карточки во вкладке «Бонусы» */
+function mountBonusRefRefreshBtn() {
+  var cntEl = document.getElementById("m260-rf-cnt");
+  var card = cntEl && cntEl.closest ? cntEl.closest(".m260-card") : null;
+  if (!card) return;
+
+  var headRow = card.firstElementChild;
+  var openBtn = headRow ? headRow.querySelector('[data-act="ref"]') : null;
+  if (!headRow || !openBtn || document.getElementById("m266-ref-refresh")) return;
+
+  var tools = document.createElement("div");
+  tools.id = "m266-ref-head-tools";
+
+  var refBtn = document.createElement("button");
+  refBtn.type = "button";
+  refBtn.id = "m266-ref-refresh";
+  refBtn.setAttribute("aria-label", "Обновить список друзей");
+  refBtn.textContent = "↻";
+
+  headRow.insertBefore(tools, openBtn);
+  tools.appendChild(refBtn);
+  tools.appendChild(openBtn);
+
+  refBtn.addEventListener("click", async function() {
+    if (refreshBusy) return;
+    refreshBusy = true;
+    refBtn.classList.add("spin");
+    if (typeof sfx === "function") sfx("click");
+
+    try {
+      if (typeof apiPost === "function" && typeof tg !== "undefined" && tg.initData) {
+        var r = await apiPost("/api/ref/info", {initData: tg.initData});
+        if (r && r.ok) {
+          var rc = document.getElementById("m260-rf-cnt");
+          var re = document.getElementById("m260-rf-earn");
+          var list = Array.isArray(r.friends) ? r.friends : [];
+          if (rc) rc.textContent = String(r.count || list.length || 0);
+          if (re) re.textContent = (r.earned || 0) + " ⭐";
+
+          var act = 0;
+          for (var i = 0; i < list.length; i++) {
+            if ((Number(list[i] && list[i].lvl) || 1) >= 2) act++;
+          }
+          var actEl = document.getElementById("m263-rf-act");
+          if (actEl) actEl.textContent = String(act);
+
+          var preview = document.getElementById("m264-ref-friends");
+          if (preview) {
+            var avMap = {
+              snow: "❄️", star: "⭐", bear: "🐻", gift: "🎁", rocket: "🚀",
+              crown: "👑", fire: "🔥", gem: "💎", santa: "🎅", tree: "🎄"
+            };
+            var recent = list.slice(-5).reverse();
+            if (!recent.length) {
+              preview.className = "empty";
+              preview.textContent = "Пока нет приглашённых друзей";
+            } else {
+              preview.className = "";
+              preview.innerHTML = recent.map(function(f) {
+                var ico = avMap[(f && f.avatar) || "snow"] || "❄️";
+                var nm = typeof escH === "function" ? escH((f && f.name) || "Игрок") : String((f && f.name) || "Игрок");
+                var lv = Number((f && f.lvl) || 1) || 1;
+                return (
+                  '<div class="m264-rf-row">' +
+                    '<div class="m264-rf-left">' +
+                      '<span style="font-size:16px">' + ico + '</span>' +
+                      '<span class="m264-rf-nm">' + nm + '</span>' +
+                    '</div>' +
+                    '<span class="m264-rf-lv">Ур. ' + lv + '</span>' +
+                  '</div>'
+                );
+              }).join("");
+            }
+          }
+          if (typeof toast === "function") toast("↻ Список друзей обновлён");
+        }
+      }
+    } catch (e) {}
+
+    setTimeout(function() {
+      refBtn.classList.remove("spin");
+      refreshBusy = false;
+    }, 350);
+  });
+}
+
+mountBonusRefRefreshBtn();
+setInterval(function() {
+  mountBonusRefRefreshBtn();
+  decorateRefModalFriends(null);
+}, 700);
+})();
+</script>
+<!-- ===== /ПАКЕТ 266 ===== -->
+<!-- ===== ПАКЕТ 267 · ЗАРАБОТОК В #m264-ref-friends + ВРЕМЯ ОБНОВЛЕНИЯ У #m266-ref-refresh ===== -->
+<style>
+/* 1. Бейдж заработка с каждого друга в компактном списке #m264-ref-friends */
+#m264-ref-friends .m267-rf-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+#m264-ref-friends .m267-rf-earn {
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #fde68a;
+  background: rgba(254, 240, 138, 0.14);
+  border: 1px solid rgba(254, 240, 138, 0.36);
+}
+
+/* 2. Отметка времени последнего обновления рядом с #m266-ref-refresh */
+#m267-ref-updated {
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: rgba(186, 230, 253, 0.78);
+  white-space: nowrap;
+}
+
+#m267-ref-updated.empty {
+  display: none !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p267) return;
+window.__p267 = 1;
+
+var lastPayload267 = null;
+var lastUpdatedStr = "";
+
+function pad267(n) {
+  return (n < 10 ? "0" : "") + n;
+}
+
+function nowTimeStr267() {
+  var d = new Date();
+  return pad267(d.getHours()) + ":" + pad267(d.getMinutes());
+}
+
+function fmtStars267(val) {
+  var num = Math.round((Number(val) || 0) * 100) / 100;
+  return String(num).replace(".", ",") + " ⭐";
+}
+
+function calcFriendEarn(friend, joinBonus) {
+  if (!friend || typeof friend !== "object") return joinBonus;
+  var fields = [friend.earned, friend.bonus, friend.refEarned, friend.profit];
+  for (var i = 0; i < fields.length; i++) {
+    if (fields[i] != null && fields[i] !== "") {
+      return Math.max(0, Number(fields[i]) || 0);
+    }
+  }
+  return joinBonus;
+}
+
+/* 1. Бейдж заработка с каждого друга внутри компактного списка #m264-ref-friends */
+function decorateCompactFriends() {
+  var box = document.getElementById("m264-ref-friends");
+  if (!box || !lastPayload267) return;
+
+  var list = Array.isArray(lastPayload267.friends)
+    ? lastPayload267.friends.slice(-5).reverse()
+    : [];
+  var rows = box.querySelectorAll(".m264-rf-row");
+  if (!rows.length || !list.length) return;
+
+  var joinBonus = Number(lastPayload267.joinBonus);
+  if (!(joinBonus > 0)) joinBonus = 10;
+
+  for (var i = 0; i < rows.length && i < list.length; i++) {
+    var row = rows[i];
+    if (row.querySelector(".m267-rf-earn")) continue;
+
+    var earn = calcFriendEarn(list[i], joinBonus);
+    var pill = document.createElement("span");
+    pill.className = "m267-rf-earn";
+    pill.textContent = "+" + fmtStars267(earn);
+
+    var lvEl = row.querySelector(".m264-rf-lv");
+    if (lvEl && lvEl.parentNode === row) {
+      var right = document.createElement("div");
+      right.className = "m267-rf-right";
+      row.insertBefore(right, lvEl);
+      right.appendChild(pill);
+      right.appendChild(lvEl);
+    } else {
+      row.appendChild(pill);
+    }
+  }
+}
+
+/* 2. Отметка времени последнего обновления рядом с кнопкой #m266-ref-refresh */
+function syncRefUpdatedLabel() {
+  var refBtn = document.getElementById("m266-ref-refresh");
+  if (!refBtn || !refBtn.parentNode) return;
+
+  var label = document.getElementById("m267-ref-updated");
+  if (!label) {
+    label = document.createElement("span");
+    label.id = "m267-ref-updated";
+    label.className = "empty";
+    refBtn.parentNode.insertBefore(label, refBtn);
+  } else if (label.nextElementSibling !== refBtn) {
+    refBtn.parentNode.insertBefore(label, refBtn);
+  }
+
+  if (!lastUpdatedStr) {
+    label.classList.add("empty");
+    return;
+  }
+
+  label.classList.remove("empty");
+  label.textContent = lastUpdatedStr;
+}
+
+var origPost267 = window.apiPost;
+if (typeof origPost267 === "function") {
+  window.apiPost = async function(ep) {
+    var res = await origPost267.apply(this, arguments);
+    if (String(ep || "").indexOf("/api/ref/info") === 0 && res && res.ok) {
+      lastPayload267 = res;
+      lastUpdatedStr = nowTimeStr267();
+      setTimeout(function() {
+        decorateCompactFriends();
+        syncRefUpdatedLabel();
+      }, 20);
+    }
+    return res;
+  };
+}
+
+var previewNode = document.getElementById("m264-ref-friends");
+if (previewNode && typeof MutationObserver !== "undefined") {
+  new MutationObserver(decorateCompactFriends).observe(previewNode, {childList: true});
+}
+
+syncRefUpdatedLabel();
+setInterval(function() {
+  decorateCompactFriends();
+  syncRefUpdatedLabel();
+}, 700);
+})();
+</script>
+<!-- ===== /ПАКЕТ 267 ===== -->
 </body>
 </html>
