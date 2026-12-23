@@ -663,11 +663,6 @@ def load_all():
 
 
 _PLAYERS_DIRTY = False
-
-def save_players(immediate=False):
-    global _PLAYERS_DIRTY
-    if immediate:
-_PLAYERS_DIRTY = False
 BACKUP_FILE = "/data/mishka_backup.json"
 _BACKUP_DIRTY = False
 _LAST_BACKUP_TS = 0.0
@@ -1544,11 +1539,11 @@ def got_payment(message):
         else:
             text = "✅ Оплата прошла!\nОткрой игру:"
         notify_admin(f"💰 ПОКУПКА! Игрок {esc(name)} купил {esc(item_id)}.")
-        markup = InlineKeyboardMarkup()
-        markup.add(InlineKeyboardButton(
-            "🎮 Открыть игру",
-             web_app=telebot.types.WebAppInfo(url=PUBLIC_URL)
-        ))
+    markup = InlineKeyboardMarkup()
+    markup.add(InlineKeyboardButton(
+        "🎮 Открыть игру",
+        web_app=telebot.types.WebAppInfo(url=PUBLIC_URL)
+    ))
         bot.send_message(message.chat.id, text, reply_markup=markup)
         return
 
