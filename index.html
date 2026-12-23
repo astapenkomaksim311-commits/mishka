@@ -25460,5 +25460,250 @@ document.addEventListener("click", function(e) {
 })();
 </script>
 <!-- ===== /ПАКЕТ 270 ===== -->
+<!-- ===== ПАКЕТ 271 · 60 FPS БЕЗ BLUR + НОРМАЛИЗАЦИЯ state.inv + ••• В LIVE + PULL-TO-REFRESH ===== -->
+<style>
+/* 1. Снимаем тяжёлый backdrop-filter с карточек, чипов и шторок для плавных 60 FPS */
+.m-hitem,
+.m-ach,
+.inv-card,
+.ps-card,
+.ps-tabs,
+.u2-g,
+.ar-chip,
+.tw-chip,
+.tw-door,
+.tw-ladder,
+.bet-chip,
+.cr-chip,
+.m-chip,
+.mn-mchip,
+.stat-row,
+#auto-stepper,
+#ar-players,
+#cr-bets,
+#fair-box,
+#wd-myhist,
+#av-container,
+#av-container button,
+#gifts-shop .card,
+#toast,
+#game-over,
+#bet-modal,
+#ar-res,
+#u2-win,
+#fair,
+#m-hist,
+#m-ach,
+#stats,
+#m-wheel,
+#m-quests,
+#m-cases,
+#m-dice,
+#inv-screen,
+#promo,
+#withdraw,
+#topup,
+#avatars,
+#leaderboard,
+#gifts-shop,
+#ref-screen,
+#admin,
+#pass-screen {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 2. Прячем фоновый холст снега, когда открыта любая игра или нижняя шторка */
+body.m268-overlay-open #m-snow18,
+body.runner-active #m-snow18,
+body.in-game #m-snow18 {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* 3. Компактная капсула статуса pull-to-refresh сверху внутри #m260-scroll */
+#m271-ptr {
+  align-self: center;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 14px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #bae6fd;
+  background: rgba(30, 41, 59, 0.92);
+  border: 1px solid rgba(147, 197, 253, 0.35);
+}
+
+#m271-ptr.show {
+  display: inline-flex;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p271) return;
+window.__p271 = 1;
+
+function cleanRefPrefix() {
+  return ["https:/", "t.me", ""].join("/");
+}
+
+function buildRefUrl271() {
+  var botName = (typeof BOT_USERNAME !== "undefined" && BOT_USERNAME)
+    ? String(BOT_USERNAME).replace(/^@/, "")
+    : "MishkaRunGame_bot";
+  var uid = (typeof myUid === "function") ? String(myUid() || "0") : "0";
+  return cleanRefPrefix() + botName + "?start=" + uid;
+}
+
+/* 1. Нормализуем массив gifts (строки и объекты {g}/{id}) и скрываем баланс null в /api/sync и /api/leaderboard */
+var origFetch271 = window.fetch;
+if (typeof origFetch271 === "function") {
+  window.fetch = function(url, opts) {
+    var u = String(url || "");
+    if (u.indexOf("/api/sync") >= 0 && opts && typeof opts.body === "string") {
+      try {
+        var payload = JSON.parse(opts.body);
+        if (typeof state !== "undefined" && state && Array.isArray(state.inv)) {
+          payload.gifts = state.inv.map(function(item) {
+            if (typeof item === "string" || typeof item === "number") return String(item);
+            if (item && typeof item === "object") return String(item.g || item.id || "");
+            return "";
+          }).filter(Boolean);
+        }
+        opts = Object.assign({}, opts, {body: JSON.stringify(payload)});
+      } catch (e) {}
+    }
+
+    var pr = origFetch271.call(this, url, opts);
+    if (u.indexOf("/api/leaderboard") >= 0) {
+      return pr.then(function(resp) {
+        if (!resp || typeof resp.clone !== "function") return resp;
+        return resp.clone().json().then(function(data) {
+          if (data && data.ok && Array.isArray(data.top)) {
+            for (var i = 0; i < data.top.length; i++) {
+              var row = data.top[i];
+              if (row && (row.wallet === null || row.hideBal)) {
+                row.wallet = "•••";
+              }
+            }
+            return new Response(JSON.stringify(data), {
+              status: resp.status,
+              statusText: resp.statusText,
+              headers: {"Content-Type": "application/json"}
+            });
+          }
+          return resp;
+        }).catch(function() {
+          return resp;
+        });
+      });
+    }
+    return pr;
+  };
+}
+
+/* 2. Заменяем «0 ⭐» на «••• ⭐» в ленте LIVE, если у лидера скрыт баланс */
+function maskZeroHiddenInLive() {
+  var track = document.getElementById("m260-live-track");
+  if (!track) return;
+  var spans = track.querySelectorAll(".m260-live-chip.m261-lb span");
+  for (var i = 0; i < spans.length; i++) {
+    if ((spans[i].textContent || "").trim() === "0 ⭐") {
+      spans[i].textContent = "••• ⭐";
+    }
+  }
+}
+
+/* 3. Точная проверка префикса со слэшем после t.me в обоих полях реф-ссылки */
+function enforceRefPrefix() {
+  var prefix = cleanRefPrefix();
+  var full = buildRefUrl271();
+  var a = document.getElementById("m262-ref-link");
+  if (a && a.value !== full) a.value = full;
+  var b = document.getElementById("rf-link-in");
+  if (b && (!b.value || b.value.indexOf(prefix) !== 0)) b.value = full;
+}
+
+/* 4. Pull-to-refresh свайпом вниз в верхней точке #m260-scroll */
+var ptrY0 = 0;
+var ptrPulling = false;
+var ptrBusy = false;
+
+function ensurePtrBadge() {
+  var sc = document.getElementById("m260-scroll");
+  if (!sc) return null;
+  var el = document.getElementById("m271-ptr");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "m271-ptr";
+    el.textContent = "↻ Обновляем…";
+    sc.insertBefore(el, sc.firstChild);
+  }
+  return el;
+}
+
+document.addEventListener("touchstart", function(e) {
+  var sc = document.getElementById("m260-scroll");
+  if (!sc || ptrBusy || sc.scrollTop > 0) return;
+  if (!e.target || !e.target.closest || !e.target.closest("#m260-scroll")) return;
+  var t = e.touches && e.touches[0];
+  if (!t) return;
+  ptrY0 = t.clientY;
+  ptrPulling = true;
+}, {passive: true});
+
+document.addEventListener("touchmove", function(e) {
+  if (!ptrPulling || ptrBusy) return;
+  var sc = document.getElementById("m260-scroll");
+  var t = e.touches && e.touches[0];
+  if (!sc || !t || sc.scrollTop > 0) {
+    ptrPulling = false;
+    return;
+  }
+  var dy = t.clientY - ptrY0;
+  var badge = ensurePtrBadge();
+  if (badge && dy > 42) {
+    badge.textContent = dy >= 76 ? "↑ Отпусти, чтобы обновить" : "↓ Потяни для обновления";
+    badge.classList.add("show");
+  }
+}, {passive: true});
+
+document.addEventListener("touchend", function(e) {
+  if (!ptrPulling) return;
+  ptrPulling = false;
+  var t = e.changedTouches && e.changedTouches[0];
+  var dy = t ? (t.clientY - ptrY0) : 0;
+  var badge = document.getElementById("m271-ptr");
+  if (dy < 76 || ptrBusy) {
+    if (badge) badge.classList.remove("show");
+    return;
+  }
+  ptrBusy = true;
+  if (badge) {
+    badge.textContent = "↻ Обновляем баланс…";
+    badge.classList.add("show");
+  }
+  Promise.resolve(typeof syncToServer === "function" ? syncToServer() : null)
+    .catch(function() {})
+    .then(function() {
+      setTimeout(function() {
+        ptrBusy = false;
+        if (badge) badge.classList.remove("show");
+      }, 450);
+    });
+}, {passive: true});
+
+setInterval(function() {
+  if (document.hidden) return;
+  enforceRefPrefix();
+  maskZeroHiddenInLive();
+}, 500);
+})();
+</script>
+<!-- ===== /ПАКЕТ 271 ===== -->
 </body>
 </html>
