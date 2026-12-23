@@ -25140,5 +25140,325 @@ setInterval(function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 268 ===== -->
+<!-- ===== ПАКЕТ 269 · ФИКС КРЕСТИКОВ ШТОРОК + MISHKA PASS + ВЁРСТКА «ДРУЗЬЯ» ===== -->
+<style>
+/* 1. Аккуратный заголовок карточки «Друзья» и читаемая реф-ссылка без обрезки */
+#m260-shell .m260-pane[data-pane="bonuses"] .m260-card:first-of-type > div:first-child {
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+}
+
+#m260-shell .m260-pane[data-pane="bonuses"] .m260-card:first-of-type > div:first-child > b {
+  font-size: 13.5px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+}
+
+#m262-ref-link {
+  font-size: 10.5px !important;
+  padding: 0 9px !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+
+/* 2. Фиксированная высота плашки #m257-pass-claimed без дёргания при открытии */
+#m257-pass-claimed {
+  min-height: 24px !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p269) return;
+window.__p269 = 1;
+
+/* 1. Чиним кнопку ✕ во всех модалках, обёрнутых в нижнюю шторку (#m-dice, #m-cases и др.) */
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var closeBtn = e.target.closest(".close-modal, .m-close");
+  if (!closeBtn) return;
+
+  var sheet = closeBtn.closest('[id$="-sheet"]');
+  if (!sheet || !sheet.parentElement) return;
+
+  var modal = sheet.parentElement;
+  e.stopImmediatePropagation();
+  e.preventDefault();
+
+  modal.style.display = "none";
+  sheet.style.display = "";
+  sheet.style.transform = "";
+  sheet.style.opacity = "";
+  document.body.classList.remove("m268-overlay-open");
+  if (typeof sfx === "function") sfx("click");
+}, true);
+
+/* Страховка: если какая-либо шторка осталась скрытой внутри открытой модалки — сбрасываем */
+setInterval(function() {
+  var sheets = document.querySelectorAll('[id$="-sheet"]');
+  for (var i = 0; i < sheets.length; i++) {
+    var sh = sheets[i];
+    var parent = sh.parentElement;
+    if (sh.style.display === "none") {
+      sh.style.display = "";
+      if (parent && parent.style.display !== "none") {
+        parent.style.display = "none";
+      }
+    }
+  }
+}, 250);
+
+/* 2. Единый стабильный текст плашки #m257-pass-claimed без скачка между Пакетами 257 и 258 */
+function stabilizePassPill() {
+  var pill = document.getElementById("m257-pass-claimed");
+  var cardsBox = document.getElementById("ps-cards");
+  if (!pill || !cardsBox) return;
+
+  var royalTab = document.getElementById("ps-tab-royal");
+  var isRoyal = !!(royalTab && royalTab.classList.contains("active"));
+  var total = cardsBox.querySelectorAll(".ps-card").length || 15;
+  var claimed = cardsBox.querySelectorAll(".ps-card.claimed").length;
+  var left = Math.max(0, total - claimed);
+  var readyCnt = cardsBox.querySelectorAll(".ps-card.ready").length;
+  var trackName = isRoyal ? "Royal Pass" : "Бесплатно";
+  var base = left > 0
+    ? (trackName + " · забрано " + claimed + "/" + total + " · осталось " + left)
+    : (trackName + " · все " + total + " уровней забраны");
+
+  if (pill.firstChild && pill.firstChild.nodeType === 3) {
+    if (pill.firstChild.nodeValue !== base) pill.firstChild.nodeValue = base;
+  } else {
+    pill.textContent = base;
+  }
+
+  var tag = pill.querySelector(".ps259-ready-tag");
+  if (readyCnt > 0) {
+    var wanted = "готово к сбору: " + readyCnt;
+    if (!tag) {
+      tag = document.createElement("span");
+      tag.className = "ps259-ready-tag";
+      tag.textContent = wanted;
+      pill.appendChild(tag);
+    } else if (tag.textContent !== wanted) {
+      tag.textContent = wanted;
+    }
+  } else if (tag) {
+    tag.remove();
+  }
+}
+
+setInterval(stabilizePassPill, 120);
+})();
+</script>
+<!-- ===== /ПАКЕТ 269 ===== -->
+<!-- ===== ПАКЕТ 270 · ЕДИНОЕ ОТКРЫТИЕ БЕЗ СКАЧКОВ + КЭШ /api/ref/info + ЧИСТЫЙ #menu И АПГРЕЙД ===== -->
+<style>
+/* 1. Убираем старую полоску #menu::before и ::after, проглядывающие под #m260-tabbar */
+body.m260-on #menu::before,
+body.m260-on #menu::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* 2. Прячем старые скрытые кнопки внутри #menu и не даём модалкам мигать при перестройке */
+body.m260-on #menu > :not(#m260-shell) {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 3. Убираем резкие анимации появления оверлеев, из-за которых кажется, что открылись два окна подряд */
+.modal,
+#m-hist,
+#m-wheel,
+#m-ach {
+  animation: none !important;
+}
+
+/* 4. Плитка ставки в Апгрейде (#m261-slot-stake) не провоцирует скачок экрана клавиатурой */
+#m261-slot-stake {
+  touch-action: manipulation !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p270) return;
+window.__p270 = 1;
+
+/* 1. Заранее один раз оборачиваем все модальные окна в их нижние шторки,
+      чтобы при первом нажатии содержимое не перепрыгивало из окна в шторку */
+var SHEET_PAIRS = [
+  ["fair",        "fair-sheet"],
+  ["m-hist",      "m-hist-sheet"],
+  ["m-ach",       "m-ach-sheet"],
+  ["stats",       "stats-sheet"],
+  ["m-wheel",     "m-wheel-sheet"],
+  ["m-quests",    "m-quests-sheet"],
+  ["m-cases",     "m-cases-sheet"],
+  ["m-dice",      "m-dice-sheet"],
+  ["inv-screen",  "inv-sheet"],
+  ["promo",       "promo-sheet"],
+  ["withdraw",    "withdraw-sheet"],
+  ["topup",       "topup-sheet"],
+  ["avatars",     "avatars-sheet"],
+  ["leaderboard", "leaderboard-sheet"],
+  ["gifts-shop",  "gifts-shop-sheet"],
+  ["ref-screen",  "ref-sheet"],
+  ["admin",       "admin-sheet"],
+  ["pass-screen", "pass-sheet"]
+];
+
+function prewrapAllSheets() {
+  for (var i = 0; i < SHEET_PAIRS.length; i++) {
+    var modalId = SHEET_PAIRS[i][0];
+    var sheetId = SHEET_PAIRS[i][1];
+    var modal = document.getElementById(modalId);
+    if (!modal || document.getElementById(sheetId)) continue;
+    var sheet = document.createElement("div");
+    sheet.id = sheetId;
+    while (modal.firstChild) {
+      sheet.appendChild(modal.firstChild);
+    }
+    modal.appendChild(sheet);
+  }
+}
+prewrapAllSheets();
+
+/* 2. Прямое открытие Кейсов, Костей и Заданий без синтетического .click() по скрытым кнопкам #menu */
+var openCooldown = {};
+function allowOpen(key, ms) {
+  var now = Date.now();
+  if (openCooldown[key] && now - openCooldown[key] < (ms || 320)) return false;
+  openCooldown[key] = now;
+  return true;
+}
+
+window.openCasesDirect = function() {
+  if (!allowOpen("cases", 320)) return;
+  prewrapAllSheets();
+  var m = document.getElementById("m-cases");
+  if (m) {
+    m.style.display = "flex";
+    document.body.classList.add("m268-overlay-open");
+    if (typeof sfx === "function") sfx("click");
+    return;
+  }
+  var b = document.getElementById("m-case-btn");
+  if (b) b.click();
+};
+
+window.openDiceDirect = function() {
+  if (!allowOpen("dice", 320)) return;
+  prewrapAllSheets();
+  var m = document.getElementById("m-dice");
+  if (m) {
+    m.style.display = "flex";
+    document.body.classList.add("m268-overlay-open");
+    if (typeof sfx === "function") sfx("click");
+    return;
+  }
+  var b = document.getElementById("m-dice-btn");
+  if (b) b.click();
+};
+
+window.openQuestsDirect = function() {
+  if (!allowOpen("quests", 320)) return;
+  prewrapAllSheets();
+  var m = document.getElementById("m-quests");
+  if (m) {
+    m.style.display = "flex";
+    document.body.classList.add("m268-overlay-open");
+    if (typeof sfx === "function") sfx("click");
+  }
+  var b = document.getElementById("m-q-btn");
+  if (b && (!m || !m.querySelector("#m-q-list .card"))) {
+    b.click();
+  }
+};
+
+/* 3. Дедупликация и короткий кэш (4 сек) для /api/ref/info, чтобы 4 интервала не дёргали сервер одновременно */
+var refCache = {ts: 0, data: null, inflight: null};
+var prevApiPost = window.apiPost;
+if (typeof prevApiPost === "function") {
+  window.apiPost = function(ep, body) {
+    var path = String(ep || "");
+    if (path.indexOf("/api/ref/info") === 0) {
+      var now = Date.now();
+      if (refCache.data && now - refCache.ts < 4000) {
+        return Promise.resolve(refCache.data);
+      }
+      if (refCache.inflight) {
+        return refCache.inflight;
+      }
+      refCache.inflight = Promise.resolve(prevApiPost.apply(this, arguments)).then(function(res) {
+        refCache.inflight = null;
+        if (res && res.ok) {
+          refCache.data = res;
+          refCache.ts = Date.now();
+        }
+        return res;
+      }).catch(function(err) {
+        refCache.inflight = null;
+        throw err;
+      });
+      return refCache.inflight;
+    }
+    return prevApiPost.apply(this, arguments);
+  };
+}
+
+document.addEventListener("click", function(e) {
+  if (e.target && e.target.closest && e.target.closest("#m266-ref-refresh")) {
+    refCache.ts = 0;
+  }
+}, true);
+
+/* 4. Гарантированно правильная реф-ссылка со слэшем сразу при отрисовке */
+function buildCleanRefUrl() {
+  var botName = (typeof BOT_USERNAME !== "undefined" && BOT_USERNAME)
+    ? String(BOT_USERNAME).replace(/^@/, "")
+    : "MishkaRunGame_bot";
+  var uid = (typeof myUid === "function") ? String(myUid() || "0") : "0";
+  return ["https:/", "t.me", botName].join("/") + "?start=" + uid;
+}
+
+function patchBrokenRefInputs() {
+  var good = buildCleanRefUrl();
+  var a = document.getElementById("m262-ref-link");
+  if (a && a.value !== good) a.value = good;
+  var b = document.getElementById("rf-link-in");
+  if (b && (!b.value || b.value.indexOf("https://t.me") !== 0)) b.value = good;
+}
+patchBrokenRefInputs();
+setInterval(patchBrokenRefInputs, 400);
+
+/* 5. В Апгрейде тап по плитке #m261-slot-stake плавно прокручивает к #u2-bet без резкого подъёма клавиатуры */
+document.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var slot = e.target.closest("#m261-slot-stake");
+  if (!slot) return;
+  e.stopImmediatePropagation();
+  e.preventDefault();
+  var inp = document.getElementById("u2-bet");
+  if (inp) {
+    try { inp.scrollIntoView({behavior: "smooth", block: "center"}); } catch (err) {}
+    inp.classList.remove("m261-flash");
+    void inp.offsetWidth;
+    inp.classList.add("m261-flash");
+  }
+  if (typeof sfx === "function") sfx("click");
+}, true);
+})();
+</script>
+<!-- ===== /ПАКЕТ 270 ===== -->
 </body>
 </html>
