@@ -623,12 +623,12 @@ def feed_win(mode, uid, name, bet, mult, win, extra="", img="", meta=None):
             "dice": ("Кости", "Победа в дуэли", "Выплата", "×1,90"),
         }
         m_title, sub_st, s3_lbl, s3_val = mode_map.get(img, ("Игра", "Победа", "Множитель", f"×{float(mult):.2f}"))
-        link = f'<a href="tg://user?id={int(uid)}">{esc(name)}</a>' if uid else esc(name)
+        link = f'<a href="tg://user?id={int(uid)}">{esc(name)}</a>' if uid else esc(shown_name)
         caption = f"<b>{link}</b> выигрывает <b>{feed_money(win)} ⭐</b> в режиме «{m_title}»"
         if extra:
             caption += f"\n{extra}"
         try:
-            card_buf = _render_live_card(img or "crash", m_title, name, sub_st, bet, mult, win, s3_lbl, s3_val, meta)
+            card_buf = _render_live_card(img or "crash", m_title, shown_name, sub_st, bet, mult, win, s3_lbl, s3_val, meta)
             _feed_send_card(card_buf, caption)
         except Exception as e:
             print("render card error:", e)
