@@ -623,7 +623,7 @@ def feed_win(mode, uid, name, bet, mult, win, extra="", img="", meta=None):
             "dice": ("Кости", "Победа в дуэли", "Выплата", "×1,90"),
         }
         m_title, sub_st, s3_lbl, s3_val = mode_map.get(img, ("Игра", "Победа", "Множитель", f"×{float(mult):.2f}"))
-        link = f'<a href="tg://user?id={int(uid)}">{esc(name)}</a>' if uid else esc(shown_name)
+        link = f'<a href="tg://user?id={int(uid)}">{esc(shown_name)}</a>' if uid else esc(shown_name)
         caption = f"<b>{link}</b> выигрывает <b>{feed_money(win)} ⭐</b> в режиме «{m_title}»"
         if extra:
             caption += f"\n{extra}"
@@ -1733,19 +1733,21 @@ def arena_draw(r):
             _pass_add_xp(pl["uid"], pl["stake"] * 0.2)
     r["phase"] = "finished"
     r["finished"] = time.time()
+    win_shown = "Стример" if (PLAYERS.get(winner["uid"]) or {}).get("hideNick") else winner["name"]
     ARENA["last"] = {
         "id": r["id"],
-        "name": winner["name"],
+        "name": win_shown,
         "avatar": winner["avatar"],
         "win": win,
         "mult": mx,
     }
-    r["result"] = {"uid": winner["uid"], "name": winner["name"],
+    r["result"] = {"uid": winner["uid"], "name": win_shown,
                    "avatar": winner["avatar"], "mult": mx, "win": win,
                    "chance": round(100.0 * winner["stake"] / total, 2),
                    "hash": r["hash"], "seed": r["seed"],
                    "total": total,
-                   "players": [{"name": pl["name"], "uid": pl["uid"],
+                   "players": [{"name": "Стример" if (PLAYERS.get(pl["uid"]) or {}).get("hideNick") else pl["name"],
+                                "uid": pl["uid"],
                                 "avatar": pl.get("avatar") or "snow",
                                 "stake": pl["stake"],
                                 "chance": round(100.0 * pl["stake"] / total, 2)}
