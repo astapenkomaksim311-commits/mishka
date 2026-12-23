@@ -473,7 +473,9 @@ if(tg.setHeaderColor)tg.setHeaderColor('#141a22');
 if(tg.onEvent)tg.onEvent('invoiceClosed',()=>{setTimeout(syncToServer,600);setTimeout(syncToServer,2500);setTimeout(syncToServer,6000)});
 }catch(e){}
 const BOT_USERNAME="MishkaRunGame_bot";
-const API="https://mishka-bosss-mishkaadmins.mia0.amvera.tech";
+const API = (location.protocol === "http:" || location.protocol === "https:")
+  ? location.origin
+  : "https://amvera.tech";
 const ADMIN_ID="8834515141";
 const WD_MIN=50,WD_MAX=1000;
 const AR_MIN=10,AR_MAX=500,AR_WAIT=20,AR_SHOW=7;
