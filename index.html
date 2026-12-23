@@ -24933,5 +24933,212 @@ setInterval(function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 267 ===== -->
+<!-- ===== ПАКЕТ 268 · ГЛОБАЛЬНЫЙ РЕЖИМ СТРИМЕРА + РАБОЧАЯ РЕФ-ССЫЛКА + БЕЗ МИГАНИЯ И ПЕРЕКРЫТИЙ ===== -->
+<style>
+#load104,
+#load104.on,
+#load104.show-136,
+#load104.active-128 {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+body.m268-overlay-open #m260-tabbar {
+  display: none !important;
+}
+
+#m260-scroll {
+  padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+}
+
+#m-cases-sheet,
+#m-cases .m-case {
+  animation: none !important;
+  transition: transform 0.14s ease !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p268) return;
+window.__p268 = 1;
+
+function getHideFlags() {
+  var hn = false;
+  var hb = false;
+  try {
+    hn = localStorage.getItem("m260HideNick") === "1";
+    hb = localStorage.getItem("m260HideBal") === "1";
+  } catch (e) {}
+  return {hideNick: hn, hideBal: hb};
+}
+
+function fixedRefUrl() {
+  var botName = (typeof BOT_USERNAME !== "undefined" && BOT_USERNAME)
+    ? String(BOT_USERNAME).replace(/^@/, "")
+    : "MishkaRunGame_bot";
+  var uid = (typeof myUid === "function") ? String(myUid() || "0") : "0";
+  return ["https:/", "t.me", botName].join("/") + "?start=" + uid;
+}
+
+function copyTextSafe(val) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(val).catch(function() {
+      var ta = document.createElement("textarea");
+      ta.value = val;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+    });
+  }
+  var ta = document.createElement("textarea");
+  ta.value = val;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  ta.remove();
+  return Promise.resolve();
+}
+
+var origFetch = window.fetch;
+if (typeof origFetch === "function") {
+  window.fetch = function(url, opts) {
+    try {
+      if (String(url || "").indexOf("/api/sync") >= 0 && opts && typeof opts.body === "string") {
+        var parsed = JSON.parse(opts.body);
+        var fl = getHideFlags();
+        parsed.hideNick = fl.hideNick;
+        parsed.hideBal = fl.hideBal;
+        opts = Object.assign({}, opts, {body: JSON.stringify(parsed)});
+      }
+    } catch (e) {}
+    return origFetch.call(this, url, opts);
+  };
+}
+
+function pushStreamerFlags() {
+  if (typeof tg === "undefined" || !tg.initData || typeof apiPost !== "function") return;
+  var fl = getHideFlags();
+  var st = (typeof state !== "undefined" && state) ? state : {};
+  apiPost("/api/sync", {
+    initData: tg.initData,
+    best: st.best || 0,
+    avatar: st.avatar || "snow",
+    hideNick: fl.hideNick,
+    hideBal: fl.hideBal
+  }).catch(function() {});
+}
+
+document.addEventListener("change", function(e) {
+  if (e.target && (e.target.id === "m260-sw-nick" || e.target.id === "m260-sw-bal")) {
+    setTimeout(function() {
+      applyStreamerMasks();
+      pushStreamerFlags();
+    }, 20);
+  }
+}, true);
+
+function applyStreamerMasks() {
+  var fl = getHideFlags();
+  if (fl.hideBal) {
+    ["stars", "cb-wallet", "ar-stars", "tw-stars", "u2-stars", "m260-bal-val"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && el.textContent !== "•••") el.textContent = "•••";
+    });
+    var pBal = document.getElementById("m260-prof-bal");
+    if (pBal && pBal.textContent !== "••• ⭐") pBal.textContent = "••• ⭐";
+  }
+
+  var lbBox = document.getElementById("lb-container");
+  if (lbBox) {
+    lbBox.querySelectorAll(".card").forEach(function(card) {
+      var isMe = card.classList.contains("me");
+      if (isMe && fl.hideNick) {
+        var sp = card.querySelector("span[style*='font-weight:900']");
+        if (sp && sp.textContent.indexOf("Стример") < 0) {
+          sp.textContent = "Стример (ты)";
+        }
+      }
+      card.querySelectorAll("div").forEach(function(d) {
+        var txt = d.textContent || "";
+        if (txt.indexOf("Рекорд:") >= 0 && (txt.indexOf("null") >= 0 || (isMe && fl.hideBal))) {
+          d.textContent = txt.replace(/⭐\s*(null|\d+)/, "⭐ •••");
+        }
+      });
+    });
+  }
+}
+
+function fixRefField() {
+  var url = fixedRefUrl();
+  var f1 = document.getElementById("m262-ref-link");
+  if (f1 && f1.value !== url) f1.value = url;
+  var f2 = document.getElementById("rf-link-in");
+  if (f2 && f2.value !== url) f2.value = url;
+}
+
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var copyBtn = e.target.closest("#m262-ref-copy, #rf-copy-btn");
+  if (copyBtn) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    var url = fixedRefUrl();
+    fixRefField();
+    copyTextSafe(url).then(function() {
+      if (typeof toast === "function") toast("📋 Ссылка скопирована: " + url);
+      if (typeof sfx === "function") sfx("click");
+    });
+    return;
+  }
+  var shareBtn = e.target.closest("#m262-ref-share, #rf-share-btn");
+  if (shareBtn) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    var sUrl = fixedRefUrl();
+    var msg = "Заходи в Mishka Game 🐻 — Краш, Башня, Арена и Апгрейд! Лови +5 ⭐ по моей ссылке:";
+    var shareLink = ["https:/", "t.me", "share", "url"].join("/") + "?url=" + encodeURIComponent(sUrl) + "&text=" + encodeURIComponent(msg);
+    try {
+      tg.openTelegramLink(shareLink);
+    } catch (err) {
+      copyTextSafe(sUrl);
+    }
+  }
+}, true);
+
+var OVERLAY_IDS = [
+  "crash-screen", "tower-screen", "arena-screen", "upg2-screen", "pass-screen",
+  "ref-screen", "gifts-shop", "topup", "withdraw", "leaderboard", "stats",
+  "avatars", "promo", "admin", "inv-screen", "m-cases", "m-quests",
+  "m-dice", "m-hist", "m-wheel", "m-ach", "runner-hud"
+];
+
+function syncOverlayState() {
+  var opened = false;
+  for (var i = 0; i < OVERLAY_IDS.length; i++) {
+    var el = document.getElementById(OVERLAY_IDS[i]);
+    if (el && el.style.display && el.style.display !== "none") {
+      opened = true;
+      break;
+    }
+  }
+  document.body.classList.toggle("m268-overlay-open", opened);
+}
+
+setInterval(function() {
+  fixRefField();
+  applyStreamerMasks();
+  syncOverlayState();
+}, 250);
+})();
+</script>
+<!-- ===== /ПАКЕТ 268 ===== -->
 </body>
 </html>
