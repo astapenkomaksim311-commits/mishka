@@ -25120,5 +25120,89 @@ setInterval(function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 272 ===== -->
+<!-- ===== ПАКЕТ 273 · УСТРАНЕНИЕ МИГАНИЯ БАЛАНСА (64309 -> •••), РЕФ-ПОЛЯ И АНИМАЦИЙ ===== -->
+<style>
+.card,
+.modal,
+#crash-screen,
+#tower-screen,
+#arena-screen,
+#upg2-screen,
+#pass-screen,
+#ref-screen,
+#m-cases,
+#m-dice,
+#m-quests,
+#m-hist,
+#m-wheel,
+#m-ach,
+.m260-slide.act {
+  animation: none !important;
+  transition: none !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p273) return;
+window.__p273 = 1;
+
+var TG_SLASH = ["https:/", "t.me"].join("/") + "/";
+
+function isBalHidden() {
+  try { return localStorage.getItem("m260HideBal") === "1"; } catch (e) { return false; }
+}
+
+function normalizeRefStr(val) {
+  var s = String(val || "");
+  var broken = ["https:/", "t.me"].join("/");
+  if (s.indexOf(broken) === 0 && s.charAt(broken.length) !== "/") {
+    return TG_SLASH + s.slice(broken.length);
+  }
+  return s;
+}
+
+/* 1. Блокируем запись битой строки без слэша (из Пакета 264) прямо на уровне свойства .value */
+var inpDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+if (inpDesc && inpDesc.set && inpDesc.get) {
+  Object.defineProperty(HTMLInputElement.prototype, "value", {
+    configurable: true,
+    get: function() {
+      return inpDesc.get.call(this);
+    },
+    set: function(v) {
+      if (this.id === "m262-ref-link" || this.id === "rf-link-in") {
+        v = normalizeRefStr(v);
+      }
+      return inpDesc.set.call(this, v);
+    }
+  });
+}
+
+/* 2. Синхронная маска баланса прямо внутри updateHUD — реальное число не успевает мигнуть до интервала */
+function maskAllBalancesNow() {
+  if (!isBalHidden()) return;
+  ["stars", "cb-wallet", "ar-stars", "tw-stars", "u2-stars", "m260-bal-val"].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el && el.textContent !== "•••") el.textContent = "•••";
+  });
+  var pb = document.getElementById("m260-prof-bal");
+  if (pb && pb.textContent !== "••• ⭐") pb.textContent = "••• ⭐";
+}
+
+var prevUpdateHUD = window.updateHUD;
+if (typeof prevUpdateHUD === "function") {
+  window.updateHUD = function() {
+    var out = prevUpdateHUD.apply(this, arguments);
+    maskAllBalancesNow();
+    return out;
+  };
+}
+
+maskAllBalancesNow();
+})();
+</script>
+<!-- ===== /ПАКЕТ 273 ===== -->
 </body>
 </html>
