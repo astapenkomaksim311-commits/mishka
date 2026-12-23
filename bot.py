@@ -610,6 +610,10 @@ def feed_win(mode, uid, name, bet, mult, win, extra="", img="", meta=None):
         meta["theme"] = saved_theme if saved_theme in VALID_THEMES else "cosmos"
 
     def _worker():
+        shown_name = name
+        if uid and (PLAYERS.get(str(uid)) or {}).get("hideNick"):
+            shown_name = "Стример"
+            uid = 0
         mode_map = {
             "crash": ("Краш", "Автовывод" if meta.get("auto") else "Ручной вывод", "Краш раунда", meta.get("crash_at", f"×{float(mult):.2f}")),
             "tower": ("Башня", meta.get("floor_txt", "Проход этажа"), "Макс. этаж", "9 этажей"),
@@ -1539,11 +1543,11 @@ def got_payment(message):
         else:
             text = "✅ Оплата прошла!\nОткрой игру:"
         notify_admin(f"💰 ПОКУПКА! Игрок {esc(name)} купил {esc(item_id)}.")
-    markup = InlineKeyboardMarkup()
-    markup.add(InlineKeyboardButton(
-        "🎮 Открыть игру",
-        web_app=telebot.types.WebAppInfo(url=PUBLIC_URL)
-    ))
+        markup = InlineKeyboardMarkup()
+        markup.add(InlineKeyboardButton(
+            "🎮 Открыть игру",
+            web_app=telebot.types.WebAppInfo(url=PUBLIC_URL)
+        ))
         bot.send_message(message.chat.id, text, reply_markup=markup)
         return
 
@@ -1553,7 +1557,7 @@ def got_payment(message):
     markup = InlineKeyboardMarkup()
     markup.add(InlineKeyboardButton(
         "🎮 Открыть игру",
-        url=PUBLIC_URL
+        web_app=telebot.types.WebAppInfo(url=PUBLIC_URL)
     ))
     bot.send_message(message.chat.id,
                      f"✅ Оплата прошла! {amount} ⭐ уже зачислены.\n"
