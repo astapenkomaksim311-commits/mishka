@@ -28231,5 +28231,117 @@ document.addEventListener("touchstart", startHolidayAudio, {passive: true});
 })();
 </script>
 <!-- ===== /ПАКЕТ 285 ===== -->
+<!-- ===== ПАКЕТ 286 · ТУМБЛЕР И ГРОМКОСТЬ НОВОГОДНЕЙ МУЗЫКИ (ПОВЕРХ ПАКЕТА 285) ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p286) return;
+window.__p286 = 1;
+
+var ON_KEY = "m286HolidayOn";
+var VOL_KEY = "m286HolidayVol";
+
+var isOn = true;
+var volPct = 100;
+try {
+  if (localStorage.getItem(ON_KEY) === "0") isOn = false;
+  var saved = parseInt(localStorage.getItem(VOL_KEY) || "100", 10);
+  if (!isNaN(saved) && saved >= 10 && saved <= 200) volPct = saved;
+} catch (e) {}
+
+var busMap = new WeakMap();
+var origConnect = AudioNode.prototype.connect;
+
+function currentGain() {
+  return isOn ? (volPct / 100) : 0;
+}
+
+function getBus(ctx) {
+  var bus = busMap.get(ctx);
+  if (!bus) {
+    bus = ctx.createGain();
+    bus.gain.value = currentGain();
+    origConnect.call(bus, ctx.destination);
+    busMap.set(ctx, bus);
+  }
+  return bus;
+}
+
+function syncAllGains() {
+  try {
+    var c = (typeof getAudio === "function") ? getAudio() : null;
+    if (c && busMap.has(c)) {
+      busMap.get(c).gain.setTargetAtTime(currentGain(), c.currentTime, 0.02);
+    }
+  } catch (e) {}
+}
+
+AudioNode.prototype.connect = function(target) {
+  try {
+    if (target && typeof AudioDestinationNode !== "undefined" && target instanceof AudioDestinationNode) {
+      var stack = String(new Error().stack || "");
+      if (
+        stack.indexOf("playTone") >= 0 ||
+        stack.indexOf("playBellSleigh") >= 0 ||
+        stack.indexOf("playHolidayStep") >= 0
+      ) {
+        return origConnect.call(this, getBus(this.context));
+      }
+    }
+  } catch (e) {}
+  return origConnect.apply(this, arguments);
+};
+
+function mountControls() {
+  var swBal = document.getElementById("m260-sw-bal");
+  var card = swBal && swBal.closest ? swBal.closest(".m260-card") : null;
+  if (!card || document.getElementById("m286-sw-music")) return;
+
+  var swRow = document.createElement("label");
+  swRow.className = "m260-switch";
+  swRow.innerHTML = '<span>🎄 Новогодняя музыка</span><input id="m286-sw-music" type="checkbox">';
+  card.appendChild(swRow);
+
+  var volRow = document.createElement("div");
+  volRow.className = "m260-switch";
+  volRow.style.flexDirection = "column";
+  volRow.style.alignItems = "stretch";
+  volRow.style.gap = "6px";
+  volRow.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<span>🔊 Громкость мелодий</span>' +
+      '<b id="m286-vol-lbl" style="color:#fde68a;font-size:12px">' + volPct + '%</b>' +
+    '</div>' +
+    '<input id="m286-vol-range" type="range" min="10" max="200" step="10" value="' + volPct + '" style="width:100%;accent-color:#fbbf24">';
+  card.appendChild(volRow);
+
+  var sw = document.getElementById("m286-sw-music");
+  var rng = document.getElementById("m286-vol-range");
+  var lbl = document.getElementById("m286-vol-lbl");
+
+  if (sw) {
+    sw.checked = isOn;
+    sw.addEventListener("change", function() {
+      isOn = !!sw.checked;
+      try { localStorage.setItem(ON_KEY, isOn ? "1" : "0"); } catch (e) {}
+      syncAllGains();
+    });
+  }
+
+  if (rng) {
+    rng.addEventListener("input", function() {
+      volPct = Math.max(10, Math.min(200, parseInt(rng.value, 10) || 100));
+      if (lbl) lbl.textContent = volPct + "%";
+      try { localStorage.setItem(VOL_KEY, String(volPct)); } catch (e) {}
+      syncAllGains();
+    });
+  }
+}
+
+mountControls();
+setInterval(mountControls, 700);
+})();
+</script>
+<!-- ===== /ПАКЕТ 286 ===== -->
 </body>
 </html>
