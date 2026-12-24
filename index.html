@@ -28011,70 +28011,112 @@ if (typeof prevMkTree284 === "function") {
 })();
 </script>
 <!-- ===== /ПАКЕТ 284 ===== -->
-<!-- ===== ПАКЕТ 285 · ПОЛНЫЕ НОВОГОДНИЕ МЕЛОДИИ ПО РЕЖИМАМ + ПРАЗДНИЧНЫЕ ЗВУКИ ВЕЗДЕ ===== -->
+<!-- ===== ПАКЕТ 285 · ЕДИНЫЙ ЧИСТЫЙ НОВОГОДНИЙ ЗВУК И МУЗЫКА 2027 ===== -->
 <script>
 (function(){
 "use strict";
-if (window.__p285) return;
-window.__p285 = 1;
+if (window.__p285Clean) return;
+window.__p285Clean = 1;
+
+var ON_KEY = "m286HolidayOn";
+var VOL_KEY = "m286HolidayVol";
+
+var isOn = true;
+var volPct = 70;
+try {
+  if (localStorage.getItem(ON_KEY) === "0") isOn = false;
+  var sv = parseInt(localStorage.getItem(VOL_KEY) || "70", 10);
+  if (!isNaN(sv) && sv >= 10 && sv <= 200) volPct = sv;
+} catch (e) {}
+
+/* Полностью останавливаем старый параллельный AudioContext из Пакета 67 */
+function killLegacyAudio() {
+  try {
+    window.__pumpM67 = function() {};
+    window.__detect67 = function() {};
+    if (window.__AC67 && typeof window.__AC67.close === "function") {
+      window.__AC67.close().catch(function() {});
+      window.__AC67 = null;
+    } else if (window.__AC67 && typeof window.__AC67.suspend === "function") {
+      window.__AC67.suspend().catch(function() {});
+    }
+  } catch (e) {}
+}
+killLegacyAudio();
+
+var ctx = null;
+var masterGain = null;
+
+function getCleanCtx() {
+  if (!ctx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      ctx = new AC();
+      masterGain = ctx.createGain();
+      masterGain.gain.value = isOn ? (volPct / 100) : 0;
+      masterGain.connect(ctx.destination);
+    } catch (e) {
+      return null;
+    }
+  }
+  if (ctx.state === "suspended") {
+    try { ctx.resume(); } catch (e) {}
+  }
+  return ctx;
+}
+
+function updateMasterGain() {
+  if (!ctx || !masterGain) return;
+  try {
+    masterGain.gain.setTargetAtTime(isOn ? (volPct / 100) : 0, ctx.currentTime, 0.025);
+  } catch (e) {}
+}
 
 var N = {
-  R: 0,
   G3: 196.00, A3: 220.00, B3: 246.94,
-  C4: 261.63, Cs4: 277.18, D4: 293.66, Ds4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, Gs4: 415.30, A4: 440.00, As4: 466.16, B4: 493.88,
-  C5: 523.25, Cs5: 554.37, D5: 587.33, Ds5: 622.25, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, Gs5: 830.61, A5: 880.00, As5: 932.33, B5: 987.77,
-  C6: 1046.50, D6: 1174.66, E6: 1318.51
+  C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, As4: 466.16, B4: 493.88,
+  C5: 523.25, Cs5: 554.37, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00,
+  C6: 1046.50, E6: 1318.51
 };
 
-/* Полные бесконечные темы [частота_мелодии, частота_баса, длительность_в_долях, удар_бубенцов] */
 var TRACKS = {
-  /* Меню: полная Jingle Bells (куплет + припев) */
   menu: {
-    stepMs: 215,
+    stepMs: 220,
     lead: "triangle",
-    vol: 0.042,
+    vol: 0.036,
     seq: [
-      [N.G4,N.C4,1,1],[N.E5,0,1,0],[N.D5,N.G3,1,1],[N.C5,0,1,0],[N.G4,N.C4,3,1],[N.G4,0,1,0],
-      [N.G4,N.C4,1,1],[N.E5,0,1,0],[N.D5,N.G3,1,1],[N.C5,0,1,0],[N.A4,N.F4,4,1],
-      [N.A4,N.F4,1,1],[N.F5,0,1,0],[N.E5,N.C4,1,1],[N.D5,0,1,0],[N.B4,N.G3,4,1],
-      [N.G5,N.G3,1,1],[N.G5,0,1,0],[N.F5,N.G3,1,1],[N.D5,0,1,0],[N.E5,N.C4,4,1],
-      [N.G4,N.C4,1,1],[N.E5,0,1,0],[N.D5,N.G3,1,1],[N.C5,0,1,0],[N.G4,N.C4,4,1],
-      [N.G4,N.C4,1,1],[N.E5,0,1,0],[N.D5,N.G3,1,1],[N.C5,0,1,0],[N.A4,N.F4,3,1],[N.A4,0,1,0],
-      [N.A4,N.F4,1,1],[N.F5,0,1,0],[N.E5,N.C4,1,1],[N.D5,0,1,0],[N.G5,N.G3,1,1],[N.G5,0,1,0],[N.G5,N.G3,1,1],[N.G5,0,1,0],
-      [N.A5,N.F4,1,1],[N.G5,0,1,0],[N.F5,N.G3,1,1],[N.D5,0,1,0],[N.C5,N.C4,4,1],
-      [N.E5,N.C4,1,1],[N.E5,0,1,0],[N.E5,N.C4,2,1],[N.E5,N.C4,1,1],[N.E5,0,1,0],[N.E5,N.C4,2,1],
+      [N.E5,N.C4,1,1],[N.E5,0,1,0],[N.E5,N.C4,2,1],
+      [N.E5,N.C4,1,1],[N.E5,0,1,0],[N.E5,N.C4,2,1],
       [N.E5,N.C4,1,1],[N.G5,0,1,0],[N.C5,N.G3,1.5,1],[N.D5,0,0.5,0],[N.E5,N.C4,4,1],
-      [N.F5,N.F4,1,1],[N.F5,0,1,0],[N.F5,N.F4,1.5,1],[N.F5,0,0.5,0],[N.F5,N.C4,1,1],[N.E5,0,1,0],[N.E5,N.C4,1,1],[N.E5,0,1,0],
+      [N.F5,N.F4,1,1],[N.F5,0,1,0],[N.F5,N.F4,1.5,1],[N.F5,0,0.5,0],
+      [N.F5,N.C4,1,1],[N.E5,0,1,0],[N.E5,N.C4,1,1],[N.E5,0,1,0],
       [N.E5,N.G3,1,1],[N.D5,0,1,0],[N.D5,N.G3,1,1],[N.E5,0,1,0],[N.D5,N.G3,2,1],[N.G5,N.G3,2,1],
-      [N.E5,N.C4,1,1],[N.E5,0,1,0],[N.E5,N.C4,2,1],[N.E5,N.C4,1,1],[N.E5,0,1,0],[N.E5,N.C4,2,1],
+      [N.E5,N.C4,1,1],[N.E5,0,1,0],[N.E5,N.C4,2,1],
+      [N.E5,N.C4,1,1],[N.E5,0,1,0],[N.E5,N.C4,2,1],
       [N.E5,N.C4,1,1],[N.G5,0,1,0],[N.C5,N.G3,1.5,1],[N.D5,0,0.5,0],[N.E5,N.C4,4,1],
-      [N.F5,N.F4,1,1],[N.F5,0,1,0],[N.F5,N.F4,1.5,1],[N.F5,0,0.5,0],[N.F5,N.C4,1,1],[N.E5,0,1,0],[N.E5,N.C4,1,1],[N.E5,0,1,0],
+      [N.F5,N.F4,1,1],[N.F5,0,1,0],[N.F5,N.F4,1.5,1],[N.F5,0,0.5,0],
+      [N.F5,N.C4,1,1],[N.E5,0,1,0],[N.E5,N.C4,1,1],[N.E5,0,1,0],
       [N.G5,N.G3,1,1],[N.G5,0,1,0],[N.F5,N.G3,1,1],[N.D5,0,1,0],[N.C5,N.C4,4,1]
     ]
   },
-  /* Краш и Апгрейд: Щедрик (Carol of the Bells) */
   crash: {
-    stepMs: 175,
+    stepMs: 185,
     lead: "triangle",
-    vol: 0.044,
+    vol: 0.036,
     seq: [
       [N.B4,N.E4,1,1],[N.As4,0,0.5,0],[N.B4,0,0.5,0],[N.G4,N.B3,1,1],
       [N.B4,N.E4,1,1],[N.As4,0,0.5,0],[N.B4,0,0.5,0],[N.G4,N.B3,1,1],
       [N.B4,N.D4,1,1],[N.As4,0,0.5,0],[N.B4,0,0.5,0],[N.G4,N.B3,1,1],
       [N.B4,N.C4,1,1],[N.As4,0,0.5,0],[N.B4,0,0.5,0],[N.G4,N.B3,1,1],
       [N.D5,N.E4,1,1],[N.Cs5,0,0.5,0],[N.D5,0,0.5,0],[N.B4,N.B3,1,1],
-      [N.D5,N.D4,1,1],[N.Cs5,0,0.5,0],[N.D5,0,0.5,0],[N.B4,N.B3,1,1],
-      [N.G5,N.C4,1,1],[N.G5,0,0.5,0],[N.G5,0,0.5,0],[N.F5,N.A3,0.5,1],[N.E5,0,0.5,0],
-      [N.D5,N.B3,1,1],[N.D5,0,0.5,0],[N.D5,0,0.5,0],[N.C5,N.B3,0.5,1],[N.B4,0,0.5,0],
-      [N.A4,N.E4,1,1],[N.A4,0,0.5,0],[N.A4,0,0.5,0],[N.B4,N.B3,0.5,1],[N.C5,0,0.5,0],
-      [N.B4,N.E4,1,1],[N.As4,0,0.5,0],[N.B4,0,0.5,0],[N.G4,N.B3,1,1]
+      [N.D5,N.D4,1,1],[N.Cs5,0,0.5,0],[N.D5,0,0.5,0],[N.B4,N.B3,1,1]
     ]
   },
-  /* Башня: В лесу родилась ёлочка */
   tower: {
-    stepMs: 250,
+    stepMs: 255,
     lead: "sine",
-    vol: 0.045,
+    vol: 0.038,
     seq: [
       [N.C4,N.C4,1,1],[N.A4,N.F4,1,0],[N.A4,0,1,1],[N.G4,N.C4,1,0],[N.A4,N.F4,1,1],[N.F4,0,1,0],[N.C4,N.C4,1,1],[N.C4,0,1,0],
       [N.C4,N.C4,1,1],[N.A4,N.F4,1,0],[N.A4,0,1,1],[N.As4,N.D4,1,0],[N.G4,N.C4,1,1],[N.C5,0,3,0],
@@ -28082,11 +28124,10 @@ var TRACKS = {
       [N.C4,N.C4,1,1],[N.A4,N.F4,1,0],[N.A4,0,1,1],[N.G4,N.C4,1,0],[N.A4,N.F4,1,1],[N.F4,0,3,0]
     ]
   },
-  /* Арена: We Wish You a Merry Christmas */
   arena: {
-    stepMs: 215,
+    stepMs: 220,
     lead: "triangle",
-    vol: 0.042,
+    vol: 0.036,
     seq: [
       [N.G4,N.C4,1,1],[N.C5,N.C4,1,1],[N.C5,0,0.5,0],[N.D5,0,0.5,0],[N.C5,N.G3,0.5,1],[N.B4,0,0.5,0],
       [N.A4,N.F4,1,1],[N.A4,0,1,0],[N.A4,N.F4,1,1],[N.D5,N.G3,1,1],[N.D5,0,0.5,0],[N.E5,0,0.5,0],[N.D5,N.G3,0.5,1],[N.C5,0,0.5,0],
@@ -28095,201 +28136,105 @@ var TRACKS = {
     ]
   }
 };
-TRACKS.runner = {stepMs: 155, lead: "triangle", vol: 0.04, seq: TRACKS.menu.seq};
+TRACKS.runner = {stepMs: 165, lead: "triangle", vol: 0.034, seq: TRACKS.menu.seq};
 TRACKS.upgrade = TRACKS.crash;
 
-var curTrackKey = "menu";
-var noteIdx = 0;
-var nextNoteAt = 0;
-var schedTimer = null;
-var unlocked = false;
-
-function audioCtxNow() {
-  var c = (typeof getAudio === "function") ? getAudio() : null;
-  if (c && c.state === "suspended") {
-    try { c.resume(); } catch (e) {}
-  }
-  return c;
-}
-
-function isVisibleId(id) {
+function isVis(id) {
   var el = document.getElementById(id);
-  if (!el) return false;
-  return el.style.display && el.style.display !== "none";
+  return !!(el && el.style.display && el.style.display !== "none");
 }
 
-function activeModeKey() {
+function getMode() {
   if (document.body.classList.contains("runner-active")) return "runner";
-  if (isVisibleId("crash-screen")) return "crash";
-  if (isVisibleId("tower-screen")) return "tower";
-  if (isVisibleId("arena-screen")) return "arena";
-  if (isVisibleId("upg2-screen")) return "upgrade";
+  if (isVis("crash-screen")) return "crash";
+  if (isVis("tower-screen")) return "tower";
+  if (isVis("arena-screen")) return "arena";
+  if (isVis("upg2-screen")) return "upgrade";
   return "menu";
 }
 
-function playBellSleigh(ctx, t, vol) {
-  var freqs = [2637.02, 3520.00, 4186.01];
-  for (var i = 0; i < freqs.length; i++) {
-    var o = ctx.createOscillator();
-    var g = ctx.createGain();
-    o.type = "sine";
-    o.frequency.setValueAtTime(freqs[i], t);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol / (i + 1.4), t + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
-    o.connect(g);
-    g.connect(ctx.destination);
-    o.start(t);
-    o.stop(t + 0.095);
-  }
-}
-
-function playTone(ctx, freq, type, vol, t, dur) {
+function noteOut(freq, type, peak, startAt, dur) {
+  if (!ctx || !masterGain || freq <= 0) return;
   var o = ctx.createOscillator();
   var g = ctx.createGain();
   o.type = type;
-  o.frequency.setValueAtTime(freq, t);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.05, dur * 0.92));
+  o.frequency.setValueAtTime(freq, startAt);
+  g.gain.setValueAtTime(0.0001, startAt);
+  g.gain.exponentialRampToValueAtTime(peak, startAt + 0.014);
+  g.gain.exponentialRampToValueAtTime(0.0001, startAt + Math.max(0.06, dur * 0.9));
   o.connect(g);
-  g.connect(ctx.destination);
-  o.start(t);
-  o.stop(t + dur + 0.02);
+  g.connect(masterGain);
+  o.start(startAt);
+  o.stop(startAt + dur + 0.02);
 }
 
-function pumpHolidayMusic() {
-  if (!unlocked || document.hidden) return;
-  if (typeof sound !== "undefined" && !sound.on) return;
-  var ctx = audioCtxNow();
-  if (!ctx || ctx.state !== "running") return;
+function softBell(startAt, peak) {
+  noteOut(2637.02, "sine", peak, startAt, 0.075);
+}
 
-  var want = activeModeKey();
-  if (want !== curTrackKey) {
-    curTrackKey = want;
-    noteIdx = 0;
-    nextNoteAt = ctx.currentTime + 0.04;
+var curMode = "menu";
+var stepIdx = 0;
+var nextAt = 0;
+var loopTimer = null;
+var unlocked = false;
+
+function tickScheduler() {
+  if (!unlocked || !isOn || document.hidden) return;
+  var c = getCleanCtx();
+  if (!c || c.state !== "running") return;
+
+  var m = getMode();
+  if (m !== curMode) {
+    curMode = m;
+    stepIdx = 0;
+    nextAt = c.currentTime + 0.05;
   }
 
-  var tr = TRACKS[curTrackKey] || TRACKS.menu;
-  if (nextNoteAt < ctx.currentTime) nextNoteAt = ctx.currentTime + 0.03;
+  var tr = TRACKS[curMode] || TRACKS.menu;
+  if (nextAt < c.currentTime) nextAt = c.currentTime + 0.04;
 
-  while (nextNoteAt < ctx.currentTime + 0.28) {
-    var item = tr.seq[noteIdx % tr.seq.length];
-    var dur = (item[2] * tr.stepMs) / 1000;
-    if (item[0] > 0) playTone(ctx, item[0], tr.lead, tr.vol, nextNoteAt, dur);
-    if (item[1] > 0) playTone(ctx, item[1], "sine", tr.vol * 0.58, nextNoteAt, dur * 1.45);
-    if (item[3]) playBellSleigh(ctx, nextNoteAt, 0.014);
-    nextNoteAt += dur;
-    noteIdx++;
+  while (nextAt < c.currentTime + 0.25) {
+    var s = tr.seq[stepIdx % tr.seq.length];
+    var d = (s[2] * tr.stepMs) / 1000;
+    if (s[0] > 0) noteOut(s[0], tr.lead, tr.vol, nextAt, d);
+    if (s[1] > 0) noteOut(s[1], "sine", tr.vol * 0.5, nextAt, d * 1.35);
+    if (s[3]) softBell(nextAt, 0.009);
+    nextAt += d;
+    stepIdx++;
   }
 }
 
-/* Новогодние звуковые эффекты для всех кликов, побед, кейсов, костей, башни, краша и колеса */
-function holidaySfxChime(notesArr, vol, stepSec) {
-  var ctx = audioCtxNow();
-  if (!ctx || ctx.state !== "running") return;
-  var t0 = ctx.currentTime + 0.005;
-  for (var i = 0; i < notesArr.length; i++) {
-    playTone(ctx, notesArr[i], "triangle", vol, t0 + i * stepSec, stepSec * 1.9);
-  }
-  playBellSleigh(ctx, t0, vol * 0.45);
-}
-
-var prevSfx285 = window.sfx;
+/* Единственный обработчик sfx без наложения старых звуков */
+var lastSfxAt = 0;
 window.sfx = function(kind) {
-  if (typeof prevSfx285 === "function") prevSfx285.apply(this, arguments);
-  if (kind === "cash" || kind === "win" || kind === "gift") {
-    holidaySfxChime([N.E5, N.G5, N.C6, N.E6], 0.055, 0.065);
-  } else if (kind === "jump" || kind === "cellok") {
-    holidaySfxChime([N.G5, N.C6], 0.038, 0.045);
-  } else if (kind === "launch") {
-    holidaySfxChime([N.C5, N.E5, N.G5, N.C6], 0.045, 0.055);
+  if (!isOn || document.hidden) return;
+  var nowMs = performance.now();
+  if (nowMs - lastSfxAt < 45) return;
+  lastSfxAt = nowMs;
+  var c = getCleanCtx();
+  if (!c || c.state !== "running") return;
+  var t = c.currentTime + 0.005;
+
+  if (kind === "click") {
+    softBell(t, 0.022);
   } else if (kind === "tick") {
-    var c = audioCtxNow();
-    if (c && c.state === "running") playBellSleigh(c, c.currentTime, 0.018);
+    noteOut(1318.51, "sine", 0.022, t, 0.055);
+  } else if (kind === "jump" || kind === "cellok") {
+    noteOut(N.G5, "triangle", 0.036, t, 0.11);
+    noteOut(N.C6, "triangle", 0.034, t + 0.055, 0.14);
+  } else if (kind === "launch") {
+    [N.C5, N.E5, N.G5, N.C6].forEach(function(f, i) {
+      noteOut(f, "triangle", 0.036, t + i * 0.055, 0.16);
+    });
+  } else if (kind === "cash" || kind === "win" || kind === "gift" || kind === "bell") {
+    [N.E5, N.G5, N.C6, N.E6].forEach(function(f, i) {
+      noteOut(f, "triangle", 0.045, t + i * 0.065, 0.22);
+    });
+    softBell(t + 0.06, 0.02);
+  } else if (kind === "boom" || kind === "cellboom") {
+    noteOut(146.83, "triangle", 0.06, t, 0.28);
+    noteOut(98.00, "sine", 0.065, t + 0.06, 0.36);
   }
-};
-
-document.addEventListener("click", function(e) {
-  if (!e.target || !e.target.closest) return;
-  if (e.target.closest("button, .m260-game-card, .m260-tab, .u2-g, .tw-door")) {
-    var c = audioCtxNow();
-    if (c && c.state === "running") playBellSleigh(c, c.currentTime + 0.004, 0.016);
-  }
-}, true);
-
-function startHolidayAudio() {
-  unlocked = true;
-  audioCtxNow();
-  if (!schedTimer) schedTimer = setInterval(pumpHolidayMusic, 80);
-  pumpHolidayMusic();
-}
-
-document.addEventListener("pointerdown", startHolidayAudio, {passive: true});
-document.addEventListener("touchstart", startHolidayAudio, {passive: true});
-})();
-</script>
-<!-- ===== /ПАКЕТ 285 ===== -->
-<!-- ===== ПАКЕТ 286 · ТУМБЛЕР И ГРОМКОСТЬ НОВОГОДНЕЙ МУЗЫКИ (ПОВЕРХ ПАКЕТА 285) ===== -->
-<script>
-(function(){
-"use strict";
-if (window.__p286) return;
-window.__p286 = 1;
-
-var ON_KEY = "m286HolidayOn";
-var VOL_KEY = "m286HolidayVol";
-
-var isOn = true;
-var volPct = 80;
-try {
-  if (localStorage.getItem(ON_KEY) === "0") isOn = false;
-  var saved = parseInt(localStorage.getItem(VOL_KEY) || "80", 10);
-  if (!isNaN(saved) && saved >= 10 && saved <= 200) volPct = saved;
-} catch (e) {}
-
-var busMap = new WeakMap();
-var origConnect = AudioNode.prototype.connect;
-
-function currentGain() {
-  return isOn ? (volPct / 100) : 0;
-}
-
-function getBus(ctx) {
-  var bus = busMap.get(ctx);
-  if (!bus) {
-    bus = ctx.createGain();
-    bus.gain.value = currentGain();
-    origConnect.call(bus, ctx.destination);
-    busMap.set(ctx, bus);
-  }
-  return bus;
-}
-
-function syncAllGains() {
-  try {
-    var c = (typeof getAudio === "function") ? getAudio() : null;
-    if (c && busMap.has(c)) {
-      busMap.get(c).gain.setTargetAtTime(currentGain(), c.currentTime, 0.02);
-    }
-  } catch (e) {}
-}
-
-AudioNode.prototype.connect = function(target) {
-  try {
-    if (target && typeof AudioDestinationNode !== "undefined" && target instanceof AudioDestinationNode) {
-      var stack = String(new Error().stack || "");
-      if (
-        stack.indexOf("playTone") >= 0 ||
-        stack.indexOf("playBellSleigh") >= 0 ||
-        stack.indexOf("playHolidayStep") >= 0
-      ) {
-        return origConnect.call(this, getBus(this.context));
-      }
-    }
-  } catch (e) {}
-  return origConnect.apply(this, arguments);
 };
 
 function mountControls() {
@@ -28299,7 +28244,7 @@ function mountControls() {
 
   var swRow = document.createElement("label");
   swRow.className = "m260-switch";
-  swRow.innerHTML = '<span>🎄 Новогодняя музыка</span><input id="m286-sw-music" type="checkbox">';
+  swRow.innerHTML = '<span>🎄 Новогодняя музыка и звуки</span><input id="m286-sw-music" type="checkbox">';
   card.appendChild(swRow);
 
   var volRow = document.createElement("div");
@@ -28309,7 +28254,7 @@ function mountControls() {
   volRow.style.gap = "6px";
   volRow.innerHTML =
     '<div style="display:flex;justify-content:space-between;align-items:center">' +
-      '<span>🔊 Громкость мелодий</span>' +
+      '<span>🔊 Громкость</span>' +
       '<b id="m286-vol-lbl" style="color:#fde68a;font-size:12px">' + volPct + '%</b>' +
     '</div>' +
     '<input id="m286-vol-range" type="range" min="10" max="200" step="10" value="' + volPct + '" style="width:100%;accent-color:#fbbf24">';
@@ -28324,24 +28269,34 @@ function mountControls() {
     sw.addEventListener("change", function() {
       isOn = !!sw.checked;
       try { localStorage.setItem(ON_KEY, isOn ? "1" : "0"); } catch (e) {}
-      syncAllGains();
+      updateMasterGain();
+      if (isOn && ctx) nextAt = ctx.currentTime + 0.04;
     });
   }
-
   if (rng) {
     rng.addEventListener("input", function() {
-      volPct = Math.max(10, Math.min(200, parseInt(rng.value, 10) || 100));
+      volPct = Math.max(10, Math.min(200, parseInt(rng.value, 10) || 70));
       if (lbl) lbl.textContent = volPct + "%";
       try { localStorage.setItem(VOL_KEY, String(volPct)); } catch (e) {}
-      syncAllGains();
+      updateMasterGain();
     });
   }
 }
 
+function unlock() {
+  unlocked = true;
+  killLegacyAudio();
+  getCleanCtx();
+  updateMasterGain();
+  if (!loopTimer) loopTimer = setInterval(tickScheduler, 90);
+}
+
 mountControls();
-setInterval(mountControls, 700);
+setInterval(mountControls, 800);
+document.addEventListener("pointerdown", unlock, {passive: true});
+document.addEventListener("touchstart", unlock, {passive: true});
 })();
 </script>
-<!-- ===== /ПАКЕТ 286 ===== -->
+<!-- ===== /ПАКЕТ 285 ===== -->
 </body>
 </html>
