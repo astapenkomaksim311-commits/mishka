@@ -26839,27 +26839,6 @@ function mskKey279() {
     : new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
 }
 
-/* ===== 1. Полоса LIVE: пустая при обновлении (спокойная заглушка), новые звёзды/подарки встают на место ===== */
-function ensureLivePlaceholder() {
-  var row = document.getElementById("m260-live-row");
-  var track = document.getElementById("m260-live-track");
-  if (!row || !track) return;
-  row.classList.remove("m276-empty");
-  var hasChip = !!track.querySelector(".m260-live-chip");
-  var wait = document.getElementById("m279-live-wait");
-  if (!hasChip) {
-    if (!wait) {
-      wait = document.createElement("div");
-      wait.id = "m279-live-wait";
-      wait.textContent = "Ожидаем новые звёзды и подарки…";
-      track.appendChild(wait);
-    }
-  } else if (wait) {
-    wait.remove();
-  }
-}
-ensureLivePlaceholder();
-setInterval(ensureLivePlaceholder, 350);
 
 /* ===== 2. Задания дня + «Финиш дня» (+3 ⭐): мгновенный зачёт x2.00+ в краше и авто-бонус за все 3 задания ===== */
 var QSTORE_PREFIX = "m279QDone_";
@@ -27306,17 +27285,31 @@ function mergeServerItems(rawList) {
     var it = rawList[i];
     if (!it || (it.kind !== "stars" && it.kind !== "gift")) continue;
     var k = itemKey(it);
-    if (!k || itemsMap[k]) continue;
+    if (!k) continue;
+    var tsVal = Number(it.ts || 0);
+    if (itemsMap[k]) {
+      if (tsVal > Number(itemsMap[k].ts || 0)) {
+        itemsMap[k].ts = tsVal;
+        changed = true;
+      }
+      continue;
+    }
     itemsMap[k] = {
       id: k,
       kind: it.kind,
       label: String(it.label || ""),
-      icon: String(it.icon || (it.kind === "gift" ? "🎁" : "⭐"))
+      icon: String(it.icon || (it.kind === "gift" ? "🎁" : "⭐")),
+      ts: tsVal
     };
     changed = true;
   }
   if (changed) {
-    orderedItems = Object.keys(itemsMap).map(function(k) { return itemsMap[k]; }).slice(-20).reverse();
+    orderedItems = Object.keys(itemsMap)
+      .map(function(k) { return itemsMap[k]; })
+      .sort(function(a, b) {
+        return Number(b.ts || 0) - Number(a.ts || 0);
+      })
+      .slice(0, 20);
     try { localStorage.setItem(STORE_KEY, JSON.stringify(orderedItems)); } catch (e) {}
   }
   return changed;
