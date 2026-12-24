@@ -767,6 +767,11 @@ def _apply_backup_dict(snap, overwrite=False):
                                 cur["username"] = rec["username"]
                             if rec.get("name"):
                                 cur["name"] = rec["name"]
+                            cur["achDone"] = list(rec.get("achDone", []) or [])
+                            cur["wheelDay"] = rec.get("wheelDay") or ""
+                            cur["dailyDay"] = rec.get("dailyDay") or ""
+                            cur["dailyStreak"] = int(rec.get("dailyStreak", 0) or 0)
+                            cur["passXp"] = round(float(rec.get("passXp", 0) or 0), 2)
         if isinstance(snap.get("requests"), list) and (overwrite or not REQUESTS):
             REQUESTS = list(snap["requests"])
         if isinstance(snap.get("season"), dict) and snap["season"].get("num"):
