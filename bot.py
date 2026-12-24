@@ -1608,7 +1608,7 @@ def _ref_reward_deposit(uid, stars_amount, friend_name):
         try:
             bot.send_message(
                 int(ref_id),
-                f"💎 Твой реферал {esc(friend_name)} совершил оплату! Тебе начислено <b>+{bonus} ⭐</b> (5%).",
+                f"🎄 Твой реферал {esc(friend_name)} совершил оплату! К Новому 2027 году тебе начислено <b>+{bonus} ⭐</b> (5%).",
                 parse_mode="HTML"
             )
         except Exception:
@@ -2185,7 +2185,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                     return
                 grant_to(uid, "stars", reward)
                 try:
-                    bot.send_message(int(uid), f"🎟 Промокод {code} активирован! +{reward} ⭐ уже в игре.")
+                    bot.send_message(int(uid), f"🎄 Новогодний промокод {code} активирован! +{reward} ⭐ уже на балансе — с наступающим 2027!")
                 except Exception:
                     pass
                 notify_admin(f"🎟 Промокод {code}: {esc(display_name(user))} (@{(user.get('username') or '').lstrip('@')}, ID {uid}) → +{reward} ⭐")
@@ -2936,7 +2936,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                     sent = send_real_gift(uid, gid)
                     if sent:
                         try:
-                            bot.send_message(int(uid), f"👑 Награда Mishka Pass: подарок {glabel} отправлен тебе!")
+                            bot.send_message(int(uid), f"🎄 Новогодняя награда Mishka Pass 2027: подарок {glabel} уже отправлен тебе!")
                         except Exception:
                             pass
                         notify_admin(f"👑 Mishka Pass подарок выдан авто: {esc(display_name(user))} — {glabel}")
@@ -2999,7 +2999,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                     sent = send_real_gift(uid, gid)
                     if sent:
                         try:
-                            bot.send_message(int(uid), f"👑 Награда Mishka Pass: подарок {glabel} отправлен тебе!")
+                            bot.send_message(int(uid), f"🎄 Новогодняя награда Mishka Pass 2027: подарок {glabel} уже отправлен тебе!")
                         except Exception:
                             pass
                         notify_admin(f"👑 Mishka Pass подарок выдан авто: {esc(display_name(user))} — {glabel}")
@@ -3381,7 +3381,7 @@ def cmd_start(message):
         try:
             bot.send_message(
                 int(ref),
-                f"🤝 Новый друг <b>{esc(display_name(message.from_user))}</b> зарегистрировался по твоей ссылке!\n"
+                f"🎄 Новый друг <b>{esc(display_name(message.from_user))}</b> зашёл в зимний Mishka Game 2027 по твоей ссылке!\n"
                 f"Начислено <b>+{REF_JOIN_BONUS} ⭐</b> + 5% со всех его пополнений.",
                 parse_mode="HTML"
             )
@@ -3390,7 +3390,7 @@ def cmd_start(message):
         try:
             bot.send_message(
                 int(uid),
-                f"🎁 Ты перешёл по приглашению друга и получил приветственный бонус <b>+{REF_NEWBIE_BONUS} ⭐</b>!",
+                f"🎁 С наступающим 2027 годом! По приглашению друга тебе начислен праздничный бонус <b>+{REF_NEWBIE_BONUS} ⭐</b>!",
                 parse_mode="HTML"
             )
         except Exception:
