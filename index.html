@@ -28288,5 +28288,459 @@ document.addEventListener("touchstart", startAudio, {passive: true});
 })();
 </script>
 <!-- ===== /ПАКЕТ 285 ===== -->
+<!-- ===== ПАКЕТ 286 · ЕДИНЫЙ «ОБЛАЧНЫЙ НЕОН» (ОБОЛОЧКА + ВСЕ РЕЖИМЫ + ВЫВОДЫ + 60–120 FPS) ===== -->
+<style id="m286-cloud-neon">
+:root {
+  --cn-sky-top: #090f24;
+  --cn-sky-mid: #121c3d;
+  --cn-sky-bot: #080d1e;
+  --cn-glass: rgba(255, 255, 255, 0.065);
+  --cn-glass-hi: rgba(255, 255, 255, 0.11);
+  --cn-edge: rgba(224, 242, 254, 0.22);
+  --cn-edge-hi: rgba(224, 242, 254, 0.42);
+  --cn-cyan: #7dd3fc;
+  --cn-mint: #6ee7b7;
+  --cn-cream: #fef08a;
+  --cn-lav: #c4b5fd;
+  --cn-rose: #fda4af;
+  --cn-ink: #0b1633;
+  --cn-text: #f1f5f9;
+  --cn-muted: #a5b8d8;
+  --cn-bg-cloud:
+    radial-gradient(circle at 16% 8%, rgba(125, 211, 252, 0.22) 0%, transparent 46%),
+    radial-gradient(circle at 86% 14%, rgba(196, 181, 253, 0.2) 0%, transparent 48%),
+    radial-gradient(circle at 50% 88%, rgba(110, 231, 183, 0.14) 0%, transparent 52%),
+    linear-gradient(180deg, var(--cn-sky-top) 0%, var(--cn-sky-mid) 54%, var(--cn-sky-bot) 100%);
+  --cn-sheet-bg:
+    radial-gradient(circle at 20% 0%, rgba(125, 211, 252, 0.22), transparent 54%),
+    radial-gradient(circle at 86% 10%, rgba(196, 181, 253, 0.2), transparent 54%),
+    linear-gradient(175deg, #16224a 0%, #0e1633 100%);
+  --cn-cta: linear-gradient(125deg, #6ee7b7 0%, #7dd3fc 52%, #c4b5fd 100%);
+  --cn-cta-warm: linear-gradient(125deg, #fef08a 0%, #bbf7d0 54%, #7dd3fc 100%);
+  --cn-in-glow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* 1. Отключаем тяжёлый blur и хвойную гирлянду Пакета 284 ради стабильных 60–120 FPS */
+#mishka-boot,
+#menu,
+#m260-shell,
+#m260-topbar,
+#m260-tabbar,
+.modal,
+[id$="-sheet"],
+.card,
+.stat-row,
+.m-hitem,
+.m-ach,
+.inv-card,
+.ps-card,
+.ps-tabs,
+.u2-g,
+.tw-door,
+#toast,
+#bet-modal,
+#ar-res,
+#u2-win,
+#m275-case-modal {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#m260-topbar::before {
+  content: "" !important;
+  height: 1.5px !important;
+  top: auto !important;
+  bottom: 0 !important;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(125, 211, 252, 0.55) 30%,
+    rgba(196, 181, 253, 0.62) 52%,
+    rgba(110, 231, 183, 0.55) 74%,
+    transparent 100%
+  ) !important;
+  animation: none !important;
+}
+
+/* 2. Общее сумеречно-облачное небо */
+#mishka-boot,
+body.m260-on #menu,
+#crash-screen,
+#tower-screen,
+#arena-screen,
+#upg2-screen,
+#m275-case-modal {
+  background: var(--cn-bg-cloud) !important;
+}
+
+#mishka-boot > div:first-child {
+  background: radial-gradient(circle at 35% 30%, rgba(125, 211, 252, 0.34), rgba(30, 41, 82, 0.96) 68%) !important;
+  border: 2px solid rgba(224, 242, 254, 0.68) !important;
+  box-shadow: 0 0 0 4px rgba(196, 181, 253, 0.2), 0 0 32px rgba(125, 211, 252, 0.38) !important;
+}
+
+/* 3. Оболочка #m260-shell: верхняя панель, слайдер, LIVE и нижний док */
+#m260-topbar {
+  background: rgba(9, 15, 36, 0.9) !important;
+  border-bottom: 1px solid rgba(224, 242, 254, 0.12) !important;
+}
+
+#m260-logo {
+  background: radial-gradient(circle at 32% 28%, rgba(125, 211, 252, 0.35), #131f44) !important;
+  border: 1px solid rgba(186, 230, 253, 0.45) !important;
+  box-shadow: 0 0 18px rgba(125, 211, 252, 0.24), var(--cn-in-glow) !important;
+}
+
+#m260-bal-pill {
+  background: var(--cn-glass) !important;
+  border: 1px solid rgba(254, 240, 138, 0.34) !important;
+  color: var(--cn-cream) !important;
+  box-shadow: 0 6px 18px rgba(6, 10, 26, 0.32), var(--cn-in-glow) !important;
+}
+
+#m260-top-plus {
+  background: var(--cn-cta) !important;
+  color: var(--cn-ink) !important;
+  font-weight: 900 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68) !important;
+}
+
+#m260-top-ava {
+  background: var(--cn-glass) !important;
+  border: 1.5px solid rgba(196, 181, 253, 0.56) !important;
+  box-shadow: 0 0 16px rgba(196, 181, 253, 0.26) !important;
+}
+
+#m260-hero {
+  border-radius: 22px !important;
+  border: 1px solid var(--cn-edge) !important;
+  box-shadow: 0 14px 30px rgba(6, 10, 26, 0.42), var(--cn-in-glow) !important;
+}
+
+#m260-hero .m260-slide-upg {
+  background:
+    radial-gradient(circle at 86% 24%, rgba(254, 240, 138, 0.34), transparent 50%),
+    linear-gradient(125deg, #2a245e 0%, #5b3b8c 54%, #9d5a7b 100%) !important;
+}
+
+#m260-hero .m260-slide-qst {
+  background:
+    radial-gradient(circle at 86% 24%, rgba(110, 231, 183, 0.34), transparent 50%),
+    linear-gradient(125deg, #10324d 0%, #1d5d6e 56%, #31827c 100%) !important;
+}
+
+#m260-hero .m260-slide-pass {
+  background:
+    radial-gradient(circle at 86% 24%, rgba(125, 211, 252, 0.36), transparent 52%),
+    linear-gradient(125deg, #172554 0%, #313e8a 56%, #584c9e 100%) !important;
+}
+
+#m260-hero .m260-slide-cta {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  color: #fff !important;
+  box-shadow: var(--cn-in-glow) !important;
+}
+
+#m260-live-pill,
+#m260-live-track .m260-live-chip,
+#m279-live-wait {
+  background: var(--cn-glass) !important;
+  border: 1px solid var(--cn-edge) !important;
+  box-shadow: 0 6px 16px rgba(6, 10, 26, 0.26), var(--cn-in-glow) !important;
+}
+
+#m260-live-pill i {
+  background: var(--cn-cyan) !important;
+  box-shadow: 0 0 12px var(--cn-cyan) !important;
+}
+
+#m260-live-track .m260-live-chip span {
+  color: var(--cn-mint) !important;
+}
+
+#m260-shell .m260-banner,
+#m260-shell .m260-card,
+#m260-shell .m260-link-row,
+#m260-shell .m260-game-card {
+  background: var(--cn-glass) !important;
+  border: 1px solid var(--cn-edge) !important;
+  box-shadow: 0 10px 24px rgba(6, 10, 26, 0.3), var(--cn-in-glow) !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+#m260-shell .m260-game-card:active,
+#m260-shell .m260-link-row:active,
+#m260-shell .m260-gold-btn:active,
+#m260-shell .m260-slide-cta:active,
+#m260-shell .m260-tab:active {
+  transform: scale(0.96) !important;
+}
+
+#m260-shell .m260-tag {
+  background: rgba(110, 231, 183, 0.14) !important;
+  border: 1px solid rgba(110, 231, 183, 0.42) !important;
+  color: #bbf7d0 !important;
+}
+
+#m260-shell .m260-xpill {
+  background: var(--cn-cta-warm) !important;
+  color: var(--cn-ink) !important;
+}
+
+#m260-shell .m260-gold-btn {
+  border-radius: 99px !important;
+  background: var(--cn-cta-warm) !important;
+  color: var(--cn-ink) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: 0 6px 18px rgba(125, 211, 252, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+#m260-tabbar {
+  border-radius: 24px !important;
+  background: rgba(11, 18, 42, 0.94) !important;
+  border: 1px solid var(--cn-edge) !important;
+  box-shadow: 0 14px 34px rgba(4, 8, 22, 0.56), var(--cn-in-glow) !important;
+}
+
+#m260-tabbar .m260-tab {
+  color: var(--cn-muted) !important;
+  position: relative;
+}
+
+#m260-tabbar .m260-tab.act {
+  color: #f8fafc !important;
+  text-shadow: 0 0 12px rgba(125, 211, 252, 0.45);
+}
+
+#m260-tabbar .m260-tab.act::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  width: 14px;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--cn-mint), var(--cn-cyan), var(--cn-lav));
+  box-shadow: 0 0 10px rgba(125, 211, 252, 0.65);
+}
+
+#m260-tabbar .m260-orb {
+  background: radial-gradient(circle at 32% 28%, #fef08a 0%, #7dd3fc 48%, #7c3aed 100%) !important;
+  border: 2px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: 0 0 0 4px rgba(125, 211, 252, 0.18), 0 8px 22px rgba(125, 211, 252, 0.42) !important;
+}
+
+/* 4. Башня, Арена, Апгрейд, Кейсы, Кости, Колесо и 3D Раннер */
+#tw-tower .tw-floor .tw-door:not(.tw-pass):not(.tw-boom):not(.tw-locked) {
+  background: linear-gradient(160deg, rgba(125, 211, 252, 0.15), rgba(196, 181, 253, 0.08)) !important;
+  border: 1px solid rgba(224, 242, 254, 0.28) !important;
+  box-shadow: 0 4px 14px rgba(6, 10, 26, 0.28), var(--cn-in-glow) !important;
+}
+
+#tw-tower .tw-floor.cur .tw-door:not(.tw-pass):not(.tw-boom) {
+  border-color: rgba(125, 211, 252, 0.68) !important;
+  box-shadow: 0 0 16px rgba(125, 211, 252, 0.34), var(--cn-in-glow) !important;
+}
+
+#tw-tower .tw-floor .tw-door.tw-pass {
+  background: linear-gradient(150deg, rgba(110, 231, 183, 0.32), rgba(16, 185, 129, 0.2)) !important;
+  border-color: rgba(110, 231, 183, 0.72) !important;
+}
+
+#tw-tower .tw-floor .tw-door.tw-boom {
+  background: linear-gradient(150deg, rgba(253, 164, 175, 0.32), rgba(159, 18, 57, 0.24)) !important;
+  border-color: rgba(253, 164, 175, 0.72) !important;
+}
+
+#tw-status {
+  background: rgba(13, 22, 51, 0.88) !important;
+  border: 1px solid var(--cn-edge) !important;
+  box-shadow: 0 10px 26px rgba(6, 10, 26, 0.38), var(--cn-in-glow) !important;
+}
+
+#ar-ball {
+  background: radial-gradient(circle at 34% 30%, #ffffff 0%, #fef9c3 48%, #fde68a 78%, #d8b4fe 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 0 20px rgba(254, 240, 138, 0.58), 0 4px 12px rgba(6, 10, 26, 0.45) !important;
+}
+
+#u2-ringwrap::after {
+  border: 1.5px dashed rgba(186, 230, 253, 0.44) !important;
+}
+
+#m275-case-box {
+  background: var(--cn-sheet-bg) !important;
+  border: 1px solid var(--cn-edge-hi) !important;
+  box-shadow: 0 18px 42px rgba(6, 10, 26, 0.55), var(--cn-in-glow) !important;
+}
+
+#m275-reel-wrap {
+  background: rgba(8, 13, 30, 0.92) !important;
+  border: 1px solid var(--cn-edge) !important;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+#m275-reel-pin {
+  background: linear-gradient(180deg, var(--cn-cream), var(--cn-cyan)) !important;
+  box-shadow: 0 0 14px rgba(254, 240, 138, 0.72) !important;
+}
+
+.m275-die {
+  border-radius: 12px !important;
+  background: linear-gradient(145deg, rgba(224, 242, 254, 0.24), rgba(196, 181, 253, 0.16)) !important;
+  border: 1px solid rgba(224, 242, 254, 0.48) !important;
+  color: #f8fafc !important;
+  text-shadow: 0 0 12px rgba(125, 211, 252, 0.45) !important;
+  box-shadow: 0 6px 16px rgba(6, 10, 26, 0.34), var(--cn-in-glow) !important;
+}
+
+#m279-wheel-cv {
+  filter: saturate(0.68) brightness(1.1) !important;
+  box-shadow:
+    0 0 0 4px rgba(186, 230, 253, 0.34),
+    0 0 34px rgba(125, 211, 252, 0.34),
+    0 0 54px rgba(196, 181, 253, 0.2) !important;
+}
+
+#runner-hud .rh-line,
+#runner-hud #m-charge {
+  background: rgba(11, 18, 42, 0.78) !important;
+  border: 1px solid rgba(224, 242, 254, 0.3) !important;
+  box-shadow: 0 6px 18px rgba(6, 10, 26, 0.3), var(--cn-in-glow) !important;
+}
+
+/* 5. Выводы, пополнение, инвентарь и админ-заявки */
+#withdraw-sheet,
+#topup-sheet,
+#inv-sheet,
+#admin-sheet,
+#promo-sheet,
+#pass-sheet,
+#ref-sheet,
+#gifts-shop-sheet,
+#leaderboard-sheet,
+#avatars-sheet,
+#stats-sheet,
+#fair-sheet,
+#m-cases-sheet,
+#m-dice-sheet,
+#m-quests-sheet,
+#m-hist-sheet,
+#m-wheel-sheet,
+#m-ach-sheet {
+  background: var(--cn-sheet-bg) !important;
+  border-top: 1px solid var(--cn-edge-hi) !important;
+  box-shadow: 0 -16px 38px rgba(6, 10, 26, 0.5), var(--cn-in-glow) !important;
+}
+
+#withdraw .btn-red,
+#topup .btn-stars {
+  background: var(--cn-cta) !important;
+  color: var(--cn-ink) !important;
+  border: 1px solid rgba(255, 255, 255, 0.68) !important;
+  border-radius: 99px !important;
+  box-shadow: 0 10px 24px rgba(125, 211, 252, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+}
+
+#withdraw .btn-red.cn286-low {
+  opacity: 0.48 !important;
+  box-shadow: none !important;
+}
+
+#inv-sheet .inv-card,
+#admin-sheet .card,
+#withdraw-sheet #wd-myhist {
+  background: var(--cn-glass) !important;
+  border: 1px solid var(--cn-edge) !important;
+  box-shadow: 0 8px 20px rgba(6, 10, 26, 0.28), var(--cn-in-glow) !important;
+}
+
+#inv-sheet .inv-card.cn286-leaving {
+  opacity: 0.32 !important;
+  transform: scale(0.96) !important;
+  transition: opacity 0.22s ease, transform 0.22s ease !important;
+}
+
+#toast {
+  background: rgba(13, 22, 51, 0.92) !important;
+  border: 1.5px solid rgba(110, 231, 183, 0.72) !important;
+  color: var(--cn-text) !important;
+  border-radius: 99px !important;
+  box-shadow: 0 10px 28px rgba(6, 10, 26, 0.46), var(--cn-in-glow) !important;
+}
+
+#toast.err {
+  border-color: rgba(253, 164, 175, 0.78) !important;
+}
+</style>
+<script>
+(function(){
+"use strict";
+if (window.__p286CloudNeon) return;
+window.__p286CloudNeon = 1;
+
+var CLOUD_ARENA_SEGS = ["#38bdf8", "#34d399", "#a78bfa", "#f9a8d4"];
+var prevRenderArena286 = window.renderArena;
+if (typeof prevRenderArena286 === "function") {
+  window.renderArena = function() {
+    var out = prevRenderArena286.apply(this, arguments);
+    var segs = document.querySelectorAll("#ar-panel .ar-seg");
+    for (var i = 0; i < segs.length; i++) {
+      segs[i].style.background = CLOUD_ARENA_SEGS[i % CLOUD_ARENA_SEGS.length];
+    }
+    return out;
+  };
+}
+
+function syncWithdrawSubmitState() {
+  var inp = document.getElementById("wd-input");
+  var btn = document.querySelector("#withdraw .btn-red");
+  if (!inp || !btn) return;
+  var amt = Math.max(0, parseInt(inp.value, 10) || 0);
+  var bal = Math.max(0, Math.floor((typeof state !== "undefined" && state && Number(state.stars)) || 0));
+  var short = amt > bal && amt > 0;
+  var label = short ? ("Не хватает " + (amt - bal) + " ⭐") : "Отправить заявку";
+  if (btn.classList.contains("cn286-low") !== short) {
+    btn.classList.toggle("cn286-low", short);
+  }
+  if (btn.textContent !== label) {
+    btn.textContent = label;
+  }
+}
+
+document.addEventListener("input", function(e) {
+  if (e.target && e.target.id === "wd-input") {
+    syncWithdrawSubmitState();
+  }
+}, true);
+
+document.addEventListener("click", function(e) {
+  if (e.target && e.target.closest && e.target.closest("#withdraw .bet-chip, #m249-wd-clear")) {
+    setTimeout(syncWithdrawSubmitState, 20);
+  }
+}, {passive: true});
+
+document.addEventListener("click", function(e) {
+  var wdBtn = e.target && e.target.closest ? e.target.closest("#inv-sheet .inv-btn-wd") : null;
+  if (!wdBtn) return;
+  var card = wdBtn.closest(".inv-card");
+  if (!card) return;
+  card.classList.add("cn286-leaving");
+  setTimeout(function() {
+    if (card.isConnected) card.classList.remove("cn286-leaving");
+  }, 2500);
+}, {passive: true});
+
+var bootSub = document.getElementById("mb-txt");
+if (bootSub) {
+  bootSub.textContent = "☁️ Загружаем Mishka Game…";
+}
+
+syncWithdrawSubmitState();
+setInterval(syncWithdrawSubmitState, 500);
+})();
+</script>
+<!-- ===== /ПАКЕТ 286 ===== -->
 </body>
 </html>
