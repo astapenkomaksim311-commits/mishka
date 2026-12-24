@@ -28242,10 +28242,10 @@ var ON_KEY = "m286HolidayOn";
 var VOL_KEY = "m286HolidayVol";
 
 var isOn = true;
-var volPct = 100;
+var volPct = 80;
 try {
   if (localStorage.getItem(ON_KEY) === "0") isOn = false;
-  var saved = parseInt(localStorage.getItem(VOL_KEY) || "100", 10);
+  var saved = parseInt(localStorage.getItem(VOL_KEY) || "80", 10);
   if (!isNaN(saved) && saved >= 10 && saved <= 200) volPct = saved;
 } catch (e) {}
 
