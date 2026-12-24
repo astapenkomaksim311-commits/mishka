@@ -28742,5 +28742,2509 @@ setInterval(syncWithdrawSubmitState, 500);
 })();
 </script>
 <!-- ===== /ПАКЕТ 286 ===== -->
+<!-- ===== ПАКЕТ 287 · ЕДИНЫЙ ИНТЕРФЕЙС В ДУХЕ MOONUP (ДЛЯ MISHKA GAME · 60–120 FPS) ===== -->
+<style id="m287-moon-ui">
+:root {
+  --mu-bg: #0a0c14;
+  --mu-bg-elev: #121523;
+  --mu-card: #161a2b;
+  --mu-card-hi: #1d2238;
+  --mu-line: rgba(167, 178, 224, 0.14);
+  --mu-line-hi: rgba(167, 178, 224, 0.28);
+  --mu-indigo: #6366f1;
+  --mu-violet: #8b5cf6;
+  --mu-gold: #fbbf24;
+  --mu-amber: #f59e0b;
+  --mu-mint: #34d399;
+  --mu-rose: #fb7185;
+  --mu-text: #f8fafc;
+  --mu-sub: #94a3b8;
+  --mu-cta: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  --mu-cta-indigo: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --mu-cta-ink: #161002;
+}
+
+/* 1. Общий фон всех экранов — спокойный ночной графит с мягким лунным светом сверху */
+#mishka-boot,
+body.m260-on #menu,
+#crash-screen,
+#tower-screen,
+#arena-screen,
+#upg2-screen,
+#m275-case-modal {
+  background:
+    radial-gradient(circle at 50% -6%, rgba(99, 102, 241, 0.22) 0%, transparent 46%),
+    radial-gradient(circle at 86% 12%, rgba(251, 191, 36, 0.1) 0%, transparent 40%),
+    var(--mu-bg) !important;
+}
+
+/* 2. Фиксированная верхняя панель #m260-topbar */
+#m260-topbar {
+  background: rgba(10, 12, 20, 0.94) !important;
+  border-bottom: 1px solid var(--mu-line) !important;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 10px !important;
+}
+
+#m260-topbar::before {
+  display: none !important;
+  content: none !important;
+}
+
+#m260-logo {
+  width: 36px !important;
+  height: 36px !important;
+  background: radial-gradient(circle at 32% 28%, #6366f1 0%, #312e81 68%, #1e1b4b 100%) !important;
+  border: 1.5px solid rgba(251, 191, 36, 0.65) !important;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35) !important;
+}
+
+#m260-bal-pill {
+  height: 36px !important;
+  padding: 0 4px 0 12px !important;
+  border-radius: 99px !important;
+  background: var(--mu-card) !important;
+  border: 1px solid var(--mu-line-hi) !important;
+  color: var(--mu-text) !important;
+  box-shadow: none !important;
+}
+
+#m260-top-plus {
+  height: 28px !important;
+  padding: 0 12px !important;
+  border-radius: 99px !important;
+  background: var(--mu-cta) !important;
+  color: var(--mu-cta-ink) !important;
+  font-weight: 900 !important;
+  box-shadow: none !important;
+}
+
+#m260-top-ava {
+  width: 36px !important;
+  height: 36px !important;
+  background: var(--mu-card) !important;
+  border: 1.5px solid var(--mu-line-hi) !important;
+  box-shadow: none !important;
+}
+
+/* 3. Слайдер, LIVE-лента и единая сетка карточек */
+#m260-scroll {
+  padding: 12px 14px calc(104px + env(safe-area-inset-bottom)) !important;
+}
+
+#m260-hero {
+  border-radius: 20px !important;
+  border: 1px solid var(--mu-line-hi) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38) !important;
+}
+
+#m260-hero .m260-slide-upg {
+  background: linear-gradient(125deg, #2e1a66 0%, #5b21b6 56%, #d97706 100%) !important;
+}
+
+#m260-hero .m260-slide-qst {
+  background: linear-gradient(125deg, #172554 0%, #3730a3 56%, #6366f1 100%) !important;
+}
+
+#m260-hero .m260-slide-pass {
+  background: linear-gradient(125deg, #1e1b4b 0%, #4c1d95 56%, #b45309 100%) !important;
+}
+
+#m260-hero .m260-slide-cta {
+  height: 32px !important;
+  padding: 0 15px !important;
+  background: var(--mu-cta) !important;
+  color: var(--mu-cta-ink) !important;
+  border: none !important;
+  font-weight: 900 !important;
+  box-shadow: none !important;
+}
+
+#m260-live-pill,
+#m260-live-track .m260-live-chip,
+#m279-live-wait {
+  background: var(--mu-card) !important;
+  border: 1px solid var(--mu-line) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+#m260-live-pill i {
+  background: var(--mu-gold) !important;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.75) !important;
+}
+
+#m260-live-track .m260-live-chip span {
+  color: var(--mu-mint) !important;
+}
+
+#m260-shell .m260-banner,
+#m260-shell .m260-card,
+#m260-shell .m260-link-row,
+#m260-shell .m260-game-card {
+  background: var(--mu-card) !important;
+  border: 1px solid var(--mu-line) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+  transition: transform 0.12s ease, background 0.12s ease !important;
+}
+
+#m260-shell .m260-game-card {
+  min-height: 84px !important;
+  padding: 14px 16px !important;
+}
+
+#m260-shell .m260-game-card:active,
+#m260-shell .m260-link-row:active,
+#m260-shell .m260-gold-btn:active,
+#m260-shell .m260-slide-cta:active {
+  transform: scale(0.975) !important;
+  background: var(--mu-card-hi) !important;
+}
+
+#m260-shell .m260-tag {
+  background: rgba(99, 102, 241, 0.2) !important;
+  border: 1px solid rgba(129, 140, 248, 0.42) !important;
+  color: #c7d2fe !important;
+}
+
+#m260-shell .m260-xpill {
+  background: var(--mu-cta) !important;
+  color: var(--mu-cta-ink) !important;
+}
+
+#m260-shell .m260-gold-btn {
+  min-height: 36px !important;
+  border-radius: 12px !important;
+  background: var(--mu-cta) !important;
+  color: var(--mu-cta-ink) !important;
+  border: none !important;
+  font-weight: 900 !important;
+  box-shadow: none !important;
+}
+
+/* 4. Нижний бар на 5 вкладок с приподнятой лунно-золотой кнопкой «Апгрейд» */
+#m260-tabbar {
+  left: 10px !important;
+  right: 10px !important;
+  bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+  height: 62px !important;
+  border-radius: 20px !important;
+  background: rgba(18, 21, 35, 0.97) !important;
+  border: 1px solid var(--mu-line-hi) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
+}
+
+#m260-tabbar .m260-tab {
+  color: var(--mu-sub) !important;
+}
+
+#m260-tabbar .m260-tab.act {
+  color: var(--mu-text) !important;
+  text-shadow: none !important;
+}
+
+#m260-tabbar .m260-tab.act::after {
+  width: 18px !important;
+  height: 3px !important;
+  background: var(--mu-cta) !important;
+  box-shadow: none !important;
+}
+
+#m260-tabbar .m260-orb {
+  background: radial-gradient(circle at 32% 28%, #fde68a 0%, #f59e0b 46%, #4f46e5 100%) !important;
+  border: 2px solid rgba(254, 240, 138, 0.85) !important;
+  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.45) !important;
+}
+
+/* 5. Единые карточки, поля ввода и кнопки во всех играх и шторках */
+#cr-bets,
+#ar-players,
+#tw-hist,
+#tw-ladder,
+#tw-status,
+#inv-sheet .inv-card,
+#admin-sheet .card,
+#withdraw-sheet #wd-myhist,
+#m275-dice-arena,
+#m275-case-box,
+.stat-row,
+.m-hitem,
+.m-ach,
+.ps-card,
+.u2-g {
+  background: var(--mu-card) !important;
+  border: 1px solid var(--mu-line) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+#u2-gifts .u2-g.sel {
+  background: var(--mu-card-hi) !important;
+  border: 1.5px solid var(--mu-gold) !important;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.16) !important;
+}
+
+#tw-tower .tw-floor .tw-door:not(.tw-pass):not(.tw-boom):not(.tw-locked) {
+  background: var(--mu-card) !important;
+  border: 1px solid var(--mu-line-hi) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+#tw-tower .tw-floor.cur .tw-door:not(.tw-pass):not(.tw-boom) {
+  border-color: var(--mu-gold) !important;
+  background: var(--mu-card-hi) !important;
+}
+
+#tw-tower .tw-floor .tw-door.tw-pass {
+  background: rgba(52, 211, 153, 0.18) !important;
+  border-color: var(--mu-mint) !important;
+}
+
+#tw-tower .tw-floor .tw-door.tw-boom {
+  background: rgba(251, 113, 133, 0.18) !important;
+  border-color: var(--mu-rose) !important;
+}
+
+#bet-input,
+#wd-input,
+#tu-input,
+#promo-input,
+#tw-bet,
+#ar-stake,
+#u2-bet,
+#m-dice-in {
+  min-height: 44px !important;
+  background: var(--mu-bg) !important;
+  border: 1px solid var(--mu-line-hi) !important;
+  border-radius: 14px !important;
+  color: var(--mu-text) !important;
+  box-shadow: none !important;
+}
+
+#bet-input:focus,
+#wd-input:focus,
+#tu-input:focus,
+#promo-input:focus,
+#tw-bet:focus,
+#ar-stake:focus,
+#u2-bet:focus,
+#m-dice-in:focus {
+  border-color: var(--mu-gold) !important;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2) !important;
+}
+
+/* 6. Все 18 нижних шторок + единые главные кнопки (высота >= 44px) */
+#withdraw-sheet,
+#topup-sheet,
+#inv-sheet,
+#admin-sheet,
+#promo-sheet,
+#pass-sheet,
+#ref-sheet,
+#gifts-shop-sheet,
+#leaderboard-sheet,
+#avatars-sheet,
+#stats-sheet,
+#fair-sheet,
+#m-cases-sheet,
+#m-dice-sheet,
+#m-quests-sheet,
+#m-hist-sheet,
+#m-wheel-sheet,
+#m-ach-sheet,
+#bet-card,
+#ar-res-card {
+  background: var(--mu-bg-elev) !important;
+  border-top: 1px solid var(--mu-line-hi) !important;
+  border-radius: 24px 24px 0 0 !important;
+  box-shadow: 0 -14px 32px rgba(0, 0, 0, 0.55) !important;
+}
+
+#cr-action,
+#bet-submit,
+#tw-start,
+#tw-cash,
+#ar-action,
+#ar-res-close,
+#u2-go,
+#u2-wbtn,
+#withdraw .btn-red,
+#topup .btn-stars,
+#m-wspin,
+#m-dice-go,
+#rf-share-btn,
+#ps-buy-btn {
+  min-height: 46px !important;
+  border-radius: 14px !important;
+  background: var(--mu-cta) !important;
+  color: var(--mu-cta-ink) !important;
+  border: none !important;
+  font-weight: 900 !important;
+  box-shadow: none !important;
+}
+
+#cr-action.cool,
+#ar-action.cool {
+  background: var(--mu-card-hi) !important;
+  color: var(--mu-sub) !important;
+  border: 1px solid var(--mu-line) !important;
+}
+
+#ar-action.cancel {
+  background: rgba(251, 113, 133, 0.2) !important;
+  color: #fecdd3 !important;
+  border: 1px solid rgba(251, 113, 133, 0.5) !important;
+}
+
+#toast {
+  background: var(--mu-card-hi) !important;
+  border: 1px solid var(--mu-mint) !important;
+  color: var(--mu-text) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48) !important;
+}
+
+#toast.err {
+  border-color: var(--mu-rose) !important;
+}
+</style>
+<script>
+(function(){
+"use strict";
+if (window.__p287MoonUi) return;
+window.__p287MoonUi = 1;
+
+var MOON_SEGS = ["#6366f1", "#8b5cf6", "#f59e0b", "#10b981"];
+var prevArena287 = window.renderArena;
+if (typeof prevArena287 === "function") {
+  window.renderArena = function() {
+    var out = prevArena287.apply(this, arguments);
+    var segs = document.querySelectorAll("#ar-panel .ar-seg");
+    for (var i = 0; i < segs.length; i++) {
+      segs[i].style.background = MOON_SEGS[i % MOON_SEGS.length];
+    }
+    return out;
+  };
+}
+
+var bootTxt = document.getElementById("mb-txt");
+if (bootTxt) {
+  bootTxt.textContent = "🌙 Загружаем Mishka Game…";
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 287 ===== -->
+<!-- ===== ПАКЕТ 288 · ПОЛЯРНЫЙ СТИЛЬ MISHKA: БЫСТРЫЙ ВХОД, ИНВЕНТАРЬ, ТРЕКЕР ВЫВОДОВ И ПАРТНЁРКА ===== -->
+<style id="m288-polar-style">
+:root {
+  --pl-bg: #070d19;
+  --pl-card: #10192b;
+  --pl-card-hi: #16233b;
+  --pl-line: rgba(125, 211, 252, 0.16);
+  --pl-line-hi: rgba(110, 231, 183, 0.34);
+  --pl-aurora: linear-gradient(125deg, #34d399 0%, #38bdf8 52%, #a78bfa 100%);
+  --pl-star: #fef08a;
+  --pl-mint: #6ee7b7;
+  --pl-rose: #fda4af;
+  --pl-ink: #06131f;
+  --pl-text: #f1f5f9;
+  --pl-sub: #94a3b8;
+}
+
+/* 1. Северное сияние и созвездия вместо лунной темы */
+#mishka-boot,
+body.m260-on #menu,
+#crash-screen,
+#tower-screen,
+#arena-screen,
+#upg2-screen,
+#m275-case-modal {
+  background:
+    radial-gradient(ellipse at 22% -4%, rgba(52, 211, 153, 0.2) 0%, transparent 44%),
+    radial-gradient(ellipse at 78% 6%, rgba(56, 189, 248, 0.2) 0%, transparent 46%),
+    radial-gradient(ellipse at 52% 24%, rgba(167, 139, 250, 0.12) 0%, transparent 48%),
+    var(--pl-bg) !important;
+}
+
+#m260-logo {
+  border-color: rgba(110, 231, 183, 0.65) !important;
+  background: radial-gradient(circle at 30% 28%, #0f766e 0%, #1e3a8a 68%, #0b1120 100%) !important;
+}
+
+#m260-top-plus,
+#m260-shell .m260-gold-btn,
+#m260-hero .m260-slide-cta {
+  background: var(--pl-aurora) !important;
+  color: var(--pl-ink) !important;
+  font-weight: 900 !important;
+  border: none !important;
+}
+
+/* 2. Карточка «Что доступно сегодня» под #m260-live-row */
+#m288-today {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--pl-card);
+  border: 1px solid var(--pl-line);
+}
+
+.m288-today-btn {
+  position: relative;
+  min-height: 54px;
+  padding: 7px 6px;
+  border-radius: 13px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: var(--pl-card-hi);
+  color: var(--pl-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+
+.m288-today-btn:active {
+  transform: scale(0.96);
+}
+
+.m288-today-dot {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pl-mint);
+  box-shadow: 0 0 8px rgba(110, 231, 183, 0.85);
+}
+
+.m288-today-btn.done .m288-today-dot {
+  display: none;
+}
+
+.m288-today-btn.done {
+  opacity: 0.62;
+}
+
+/* 3. Капсулы фильтра каталога игр */
+#m288-game-filter {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.m288-gf-btn {
+  height: 32px;
+  padding: 0 4px;
+  border-radius: 99px;
+  border: 1px solid var(--pl-line);
+  background: var(--pl-card);
+  color: var(--pl-sub);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.m288-gf-btn.act {
+  background: var(--pl-aurora);
+  color: var(--pl-ink);
+  border-color: transparent;
+}
+
+#m260-shell .m260-game-card.m288-hidden {
+  display: none !important;
+}
+
+/* 4. Трекер статуса заявок на вывод в #withdraw-sheet */
+#m288-wd-tracker {
+  width: 100%;
+  max-width: 350px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--pl-card);
+  border: 1px solid var(--pl-line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.m288-wd-head {
+  font-size: 12px;
+  font-weight: 900;
+  color: #bae6fd;
+  text-align: center;
+}
+
+.m288-wd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 12px;
+  background: var(--pl-card-hi);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--pl-text);
+}
+
+.m288-wd-st {
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.m288-wd-st.queue {
+  color: #fef08a;
+  background: rgba(254, 240, 138, 0.14);
+  border: 1px solid rgba(254, 240, 138, 0.36);
+}
+
+.m288-wd-st.sent {
+  color: #bbf7d0;
+  background: rgba(52, 211, 153, 0.16);
+  border: 1px solid rgba(110, 231, 183, 0.42);
+}
+
+.m288-wd-st.refund {
+  color: #fecdd3;
+  background: rgba(251, 113, 133, 0.16);
+  border: 1px solid rgba(251, 113, 133, 0.42);
+}
+
+/* 5. Массовая продажа мелочи и кнопка «В апгрейд» в #inv-sheet */
+#m288-bulk-sell {
+  width: 100%;
+  max-width: 390px;
+  min-height: 38px;
+  margin: 0 0 8px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(254, 240, 138, 0.45);
+  background: rgba(254, 240, 138, 0.12);
+  color: #fef08a;
+  font-size: 12px;
+  font-weight: 900;
+  touch-action: manipulation;
+}
+
+#m288-bulk-sell.armed {
+  background: var(--pl-aurora);
+  color: var(--pl-ink);
+  border-color: transparent;
+}
+
+#m288-bulk-sell.empty {
+  display: none !important;
+}
+
+.m288-inv-upg {
+  width: 100%;
+  padding: 7px 6px;
+  border-radius: 99px;
+  border: 1px solid rgba(110, 231, 183, 0.4);
+  background: rgba(52, 211, 153, 0.12);
+  color: #bbf7d0;
+  font-size: 11.5px;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+
+/* 6. Шкала уровней партнёрки, рамки аватара и лента начислений от друзей */
+#m288-ref-tier {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  background: rgba(7, 13, 25, 0.65);
+  border: 1px solid var(--pl-line);
+}
+
+.m288-rt-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.m288-rt-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.m288-rt-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--pl-aurora);
+}
+
+#m288-ref-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.m288-rf-log {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: var(--pl-card-hi);
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.m288-rf-log b {
+  color: var(--pl-star);
+}
+
+#m288-prof-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--pl-ink);
+  background: var(--pl-aurora);
+  vertical-align: middle;
+}
+
+.m288-frame-1 { box-shadow: 0 0 0 2px #38bdf8 !important; }
+.m288-frame-2 { box-shadow: 0 0 0 2px #34d399, 0 0 12px rgba(52, 211, 153, 0.45) !important; }
+.m288-frame-3 { box-shadow: 0 0 0 2px #fef08a, 0 0 14px rgba(167, 139, 250, 0.55) !important; }
+
+/* 7. Карточка «Поделиться заносом» */
+#m288-share-win {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(4, 8, 18, 0.8);
+}
+
+#m288-share-win.show {
+  display: flex;
+}
+
+#m288-sw-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 18px 16px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(52, 211, 153, 0.25), transparent 55%),
+    radial-gradient(circle at 86% 10%, rgba(167, 139, 250, 0.24), transparent 55%),
+    #0e172a;
+  border: 1px solid var(--pl-line-hi);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+#m288-sw-mult {
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--pl-star);
+}
+
+#m288-sw-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+#m288-sw-send,
+#m288-sw-close {
+  min-height: 40px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 900;
+  touch-action: manipulation;
+}
+
+#m288-sw-send {
+  border: none;
+  background: var(--pl-aurora);
+  color: var(--pl-ink);
+}
+
+#m288-sw-close {
+  border: 1px solid var(--pl-line);
+  background: var(--pl-card-hi);
+  color: var(--pl-text);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p288Polar) return;
+window.__p288Polar = 1;
+
+var WD_LOG_KEY = "m288WdTracker";
+var REF_LOG_KEY = "m288RefBonusLog";
+var BOT_HANDLE = (typeof BOT_USERNAME !== "undefined" && BOT_USERNAME)
+  ? String(BOT_USERNAME).replace(/^@+/, "")
+  : "MishkaRunGame_bot";
+
+function todayMsk() {
+  return (typeof mskDay === "function")
+    ? mskDay()
+    : new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+}
+
+function nowDateShort() {
+  var d = new Date(Date.now() + 3 * 3600000);
+  var dd = ("0" + d.getUTCDate()).slice(-2);
+  var mm = ("0" + (d.getUTCMonth() + 1)).slice(-2);
+  var hh = ("0" + d.getUTCHours()).slice(-2);
+  var mi = ("0" + d.getUTCMinutes()).slice(-2);
+  return dd + "." + mm + " " + hh + ":" + mi;
+}
+
+function refUrl288() {
+  var uid = (typeof myUid === "function") ? String(myUid() || "0") : "0";
+  return ["https:/", "t.me", BOT_HANDLE].join("/") + "?start=" + uid;
+}
+
+/* 1. Полярные названия режимов и формулировки (без лунной метафоры) */
+function applyPolarCopy() {
+  var boot = document.getElementById("mb-txt");
+  if (boot) boot.textContent = "🌌 Зажигаем северное сияние…";
+
+  var titles = {
+    upgrade: ["Северная кузня", "Собери созвездие и улучши подарок до 95%"],
+    crash:   ["Полярный старт", "Полёт полярной ракеты до ×25.00"],
+    cases:   ["Ледяные сундуки", "Сундуки со звёздами: базовый, редкий, сияющий"],
+    tower:   ["Ледяной маяк", "9 ярусов над льдами · джекпот ×16730"],
+    arena:   ["Круг созвездий", "Общий банк звёзд между участниками"],
+    runner:  ["Тропа полярника", "3D-забег сквозь сияние и личный рекорд"],
+    dice:    ["Две грани льда", "Дуэль кубиков · честный множитель ×2.0"]
+  };
+  Object.keys(titles).forEach(function(act) {
+    var card = document.querySelector('#m260-shell .m260-game-card[data-act="' + act + '"]');
+    if (!card) return;
+    var h5 = card.querySelector("h5");
+    var sm = card.querySelector("small");
+    if (h5 && h5.textContent !== titles[act][0]) h5.textContent = titles[act][0];
+    if (sm && sm.textContent !== titles[act][1]) sm.textContent = titles[act][1];
+  });
+}
+
+/* 2. Закреплённая карточка «Что доступно сегодня» прямо под #m260-live-row */
+function mountTodayCard() {
+  var liveRow = document.getElementById("m260-live-row");
+  if (!liveRow || !liveRow.parentNode) return;
+  var box = document.getElementById("m288-today");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "m288-today";
+    box.innerHTML =
+      '<button type="button" class="m288-today-btn" id="m288-t-daily"><span class="m288-today-dot"></span><span style="font-size:17px">🎁</span><span>Бонус дня</span></button>' +
+      '<button type="button" class="m288-today-btn" id="m288-t-wheel"><span class="m288-today-dot"></span><span style="font-size:17px">🎡</span><span>Колесо</span></button>' +
+      '<button type="button" class="m288-today-btn" id="m288-t-quest"><span class="m288-today-dot"></span><span style="font-size:17px">🧭</span><span>Задания</span></button>';
+    liveRow.insertAdjacentElement("afterend", box);
+    box.addEventListener("click", function(e) {
+      var btn = e.target && e.target.closest ? e.target.closest(".m288-today-btn") : null;
+      if (!btn) return;
+      if (btn.id === "m288-t-daily" && typeof window.dailyBonus === "function") window.dailyBonus();
+      else if (btn.id === "m288-t-wheel" && typeof window.openWheel === "function") window.openWheel();
+      else if (btn.id === "m288-t-quest" && typeof window.openQuestsDirect === "function") window.openQuestsDirect();
+    });
+  }
+
+  var today = todayMsk();
+  var dailyDone = !!(typeof state !== "undefined" && state && state.dailyClaimed === today);
+  var wheelObj = null;
+  try { wheelObj = JSON.parse(localStorage.getItem("mWheel") || "{}"); } catch (e) {}
+  var wheelDone = !!(wheelObj && wheelObj.day === today);
+  var qDone = false;
+  try {
+    var qs = JSON.parse(localStorage.getItem("m279QDone_" + today) || "{}");
+    qDone = !!qs.__finish;
+  } catch (e) {}
+
+  var bDaily = document.getElementById("m288-t-daily");
+  var bWheel = document.getElementById("m288-t-wheel");
+  var bQuest = document.getElementById("m288-t-quest");
+  if (bDaily) bDaily.classList.toggle("done", dailyDone);
+  if (bWheel) bWheel.classList.toggle("done", wheelDone);
+  if (bQuest) bQuest.classList.toggle("done", qDone);
+}
+
+/* 3. Фильтр каталога игр в 1 тап (Все / Быстрые / С подарками / Соло) */
+var GAME_TAGS = {
+  upgrade: ["all", "gifts", "solo"],
+  crash:   ["all", "fast"],
+  cases:   ["all", "gifts", "solo"],
+  tower:   ["all", "fast", "solo"],
+  arena:   ["all", "fast"],
+  runner:  ["all", "solo"],
+  dice:    ["all", "fast", "solo"]
+};
+var curGameFilter = "all";
+
+function mountGameFilter() {
+  var pane = document.querySelector('#m260-shell .m260-pane[data-pane="games"]');
+  if (!pane) return;
+  var ttl = pane.querySelector(".m260-sec-ttl");
+  if (!ttl) return;
+
+  var bar = document.getElementById("m288-game-filter");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "m288-game-filter";
+    var defs = [
+      ["all",   "Все"],
+      ["fast",  "Быстрые"],
+      ["gifts", "С подарками"],
+      ["solo",  "Соло"]
+    ];
+    defs.forEach(function(pair) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "m288-gf-btn" + (pair[0] === curGameFilter ? " act" : "");
+      btn.setAttribute("data-gf", pair[0]);
+      btn.textContent = pair[1];
+      btn.addEventListener("click", function() {
+        curGameFilter = pair[0];
+        bar.querySelectorAll(".m288-gf-btn").forEach(function(x) {
+          x.classList.toggle("act", x.getAttribute("data-gf") === curGameFilter);
+        });
+        applyGameFilter();
+      });
+      bar.appendChild(btn);
+    });
+    ttl.insertAdjacentElement("afterend", bar);
+  }
+  applyGameFilter();
+}
+
+function applyGameFilter() {
+  var cards = document.querySelectorAll('#m260-shell .m260-pane[data-pane="games"] .m260-game-card');
+  for (var i = 0; i < cards.length; i++) {
+    var act = cards[i].getAttribute("data-act") || "";
+    var tags = GAME_TAGS[act] || ["all"];
+    cards[i].classList.toggle("m288-hidden", tags.indexOf(curGameFilter) < 0);
+  }
+}
+
+/* 4. Трекер статуса заявок на вывод (В очереди / Отправлено / Возвращено на баланс) */
+function readWdLog() {
+  try {
+    var arr = JSON.parse(localStorage.getItem(WD_LOG_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveWdLog(arr) {
+  try { localStorage.setItem(WD_LOG_KEY, JSON.stringify(arr.slice(0, 12))); } catch (e) {}
+}
+
+function recordWdEvent(label, status) {
+  var log = readWdLog();
+  log.unshift({label: label, status: status, at: nowDateShort()});
+  saveWdLog(log);
+  renderWdTracker();
+}
+
+function renderWdTracker() {
+  var host = document.getElementById("withdraw-sheet") || document.getElementById("withdraw");
+  var hist = document.getElementById("wd-myhist");
+  if (!host || !hist) return;
+  var box = document.getElementById("m288-wd-tracker");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "m288-wd-tracker";
+    hist.insertAdjacentElement("beforebegin", box);
+  }
+  var list = readWdLog();
+  if (!list.length) {
+    box.innerHTML =
+      '<div class="m288-wd-head">Статусы заявок</div>' +
+      '<div style="font-size:11px;color:#94a3b8;text-align:center">Новые заявки появятся здесь сразу после отправки</div>';
+    return;
+  }
+  var statusMeta = {
+    queue:  ["В очереди", "queue"],
+    sent:   ["Отправлено", "sent"],
+    refund: ["Возвращено на баланс", "refund"]
+  };
+  box.innerHTML =
+    '<div class="m288-wd-head">Статусы заявок</div>' +
+    list.slice(0, 5).map(function(item) {
+      var st = statusMeta[item.status] || statusMeta.queue;
+      return (
+        '<div class="m288-wd-row">' +
+          '<span>' + item.label + ' <small style="color:#94a3b8">' + item.at + '</small></span>' +
+          '<span class="m288-wd-st ' + st[1] + '">' + st[0] + '</span>' +
+        '</div>'
+      );
+    }).join("");
+}
+
+/* 5–6. Массовая продажа мелочи до 30 ⭐ + кнопка «В апгрейд» на карточках инвентаря */
+var bulkArmedUntil = 0;
+
+function readGiftPrice(card) {
+  var pr = card.querySelector(".inv-pr");
+  var m = pr ? (pr.textContent || "").match(/(\d+)/) : null;
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+function readGiftId(card) {
+  var sell = card.querySelector(".inv-btn-sell");
+  var oc = sell ? (sell.getAttribute("onclick") || "") : "";
+  var m = oc.match(/sellInventoryGift\('([^']+)'/);
+  return m ? m[1] : "";
+}
+
+function decorateInventory288() {
+  var host = document.getElementById("inv-sheet") || document.getElementById("inv-screen");
+  var list = document.getElementById("inv-list");
+  if (!host || !list) return;
+
+  var cards = list.querySelectorAll(".inv-card");
+  var cheapIds = [];
+  for (var i = 0; i < cards.length; i++) {
+    var card = cards[i];
+    var price = readGiftPrice(card);
+    var gid = readGiftId(card);
+    if (price > 0 && price <= 30 && gid) cheapIds.push(gid);
+
+    var btns = card.querySelector(".inv-btns");
+    if (btns && !btns.querySelector(".m288-inv-upg") && price > 0) {
+      var uBtn = document.createElement("button");
+      uBtn.type = "button";
+      uBtn.className = "m288-inv-upg";
+      uBtn.textContent = "⬆️ В апгрейд (" + Math.min(100, price) + " ⭐)";
+      (function(pVal) {
+        uBtn.addEventListener("click", function() {
+          var invModal = document.getElementById("inv-screen");
+          if (invModal) invModal.style.display = "none";
+          if (typeof window.openUpgrade === "function") window.openUpgrade();
+          setTimeout(function() {
+            var inp = document.getElementById("u2-bet");
+            if (inp) {
+              inp.value = String(Math.max(1, Math.min(100, pVal)));
+              if (typeof window.u2Clamp === "function") window.u2Clamp();
+            }
+          }, 40);
+        });
+      })(price);
+      btns.appendChild(uBtn);
+    }
+  }
+
+  var bulkBtn = document.getElementById("m288-bulk-sell");
+  if (!bulkBtn) {
+    bulkBtn = document.createElement("button");
+    bulkBtn.type = "button";
+    bulkBtn.id = "m288-bulk-sell";
+    list.parentNode.insertBefore(bulkBtn, list);
+  }
+
+  if (!cheapIds.length) {
+    bulkBtn.classList.add("empty");
+    bulkBtn.classList.remove("armed");
+    return;
+  }
+
+  bulkBtn.classList.remove("empty");
+  var armed = Date.now() < bulkArmedUntil;
+  bulkBtn.classList.toggle("armed", armed);
+  bulkBtn.textContent = armed
+    ? ("Подтвердить продажу (" + cheapIds.length + " шт. до 30 ⭐)")
+    : ("Продать всё до 30 ⭐ (" + cheapIds.length + " шт.)");
+
+  bulkBtn.onclick = async function() {
+    if (Date.now() >= bulkArmedUntil) {
+      bulkArmedUntil = Date.now() + 4500;
+      decorateInventory288();
+      return;
+    }
+    bulkArmedUntil = 0;
+    bulkBtn.disabled = true;
+    for (var k = 0; k < cheapIds.length; k++) {
+      if (typeof window.sellInventoryGift === "function") {
+        await window.sellInventoryGift(cheapIds[k], true);
+      }
+    }
+    bulkBtn.disabled = false;
+    if (typeof window.openInventory === "function") window.openInventory();
+  };
+}
+
+/* 7–8. Шкала уровней партнёрки, памятная рамка аватара и лента начислений от друзей */
+var REF_TIERS = [
+  {min: 0,  name: "Следопыт", pct: "5%",  frame: ""},
+  {min: 3,  name: "Полярник", pct: "7%",  frame: "m288-frame-1"},
+  {min: 10, name: "Штурман",  pct: "10%", frame: "m288-frame-2"},
+  {min: 25, name: "Сияние",   pct: "12%", frame: "m288-frame-3"}
+];
+
+function getRefTier(cnt) {
+  var cur = REF_TIERS[0];
+  var next = null;
+  for (var i = 0; i < REF_TIERS.length; i++) {
+    if (cnt >= REF_TIERS[i].min) {
+      cur = REF_TIERS[i];
+      next = REF_TIERS[i + 1] || null;
+    }
+  }
+  return {cur: cur, next: next};
+}
+
+function readRefLog() {
+  try {
+    var arr = JSON.parse(localStorage.getItem(REF_LOG_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function pushRefLog(text) {
+  var arr = readRefLog();
+  arr.unshift({txt: text, at: nowDateShort()});
+  try { localStorage.setItem(REF_LOG_KEY, JSON.stringify(arr.slice(0, 8))); } catch (e) {}
+}
+
+function syncRefTierAndFeed() {
+  var cntNode = document.getElementById("m260-rf-cnt");
+  var cnt = cntNode ? (parseInt(cntNode.textContent, 10) || 0) : 0;
+  var info = getRefTier(cnt);
+
+  var profName = document.getElementById("m260-prof-name");
+  if (profName) {
+    var badge = document.getElementById("m288-prof-badge");
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.id = "m288-prof-badge";
+      profName.appendChild(badge);
+    }
+    badge.textContent = info.cur.name;
+  }
+
+  ["m260-top-ava", "m260-prof-ava"].forEach(function(id) {
+    var av = document.getElementById(id);
+    if (!av) return;
+    av.classList.remove("m288-frame-1", "m288-frame-2", "m288-frame-3");
+    if (info.cur.frame) av.classList.add(info.cur.frame);
+  });
+
+  var card = cntNode && cntNode.closest ? cntNode.closest(".m260-card") : null;
+  if (!card) return;
+
+  var tierBox = document.getElementById("m288-ref-tier");
+  if (!tierBox) {
+    tierBox = document.createElement("div");
+    tierBox.id = "m288-ref-tier";
+    card.appendChild(tierBox);
+  }
+  var pctFill = info.next
+    ? Math.min(100, Math.round(((cnt - info.cur.min) / Math.max(1, info.next.min - info.cur.min)) * 100))
+    : 100;
+  tierBox.innerHTML =
+    '<div class="m288-rt-top">' +
+      '<span>Ступень: ' + info.cur.name + ' (' + info.cur.pct + ')</span>' +
+      '<span>' + (info.next ? ("До «" + info.next.name + "»: " + (info.next.min - cnt)) : "Максимум") + '</span>' +
+    '</div>' +
+    '<div class="m288-rt-bar"><div class="m288-rt-fill" style="width:' + pctFill + '%"></div></div>';
+
+  var feed = document.getElementById("m288-ref-feed");
+  if (!feed) {
+    feed = document.createElement("div");
+    feed.id = "m288-ref-feed";
+    card.appendChild(feed);
+  }
+  var logs = readRefLog();
+  feed.innerHTML = logs.length
+    ? logs.slice(0, 4).map(function(row) {
+        return '<div class="m288-rf-log"><b>' + row.txt + '</b><span>' + row.at + '</span></div>';
+      }).join("")
+    : '<div class="m288-rf-log"><span>Здесь появятся начисления от друзей</span><b>+5 ⭐</b></div>';
+}
+
+/* 9. Карточка «Поделиться заносом» после крупного выигрыша в Краше, Башне или Кейсах */
+function openShareWinCard(modeLabel, multText, starsWon) {
+  var overlay = document.getElementById("m288-share-win");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "m288-share-win";
+    overlay.innerHTML =
+      '<div id="m288-sw-card">' +
+        '<div style="font-size:12px;font-weight:800;color:#6ee7b7">MISHKA GAME · СЕВЕРНОЕ СИЯНИЕ</div>' +
+        '<div id="m288-sw-mode" style="font-size:15px;font-weight:900;color:#f8fafc"></div>' +
+        '<div id="m288-sw-mult"></div>' +
+        '<div id="m288-sw-meta" style="font-size:11.5px;color:#94a3b8;word-break:break-all"></div>' +
+        '<div id="m288-sw-btns">' +
+          '<button type="button" id="m288-sw-send">Поделиться</button>' +
+          '<button type="button" id="m288-sw-close">Закрыть</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+    document.getElementById("m288-sw-close").addEventListener("click", function() {
+      overlay.classList.remove("show");
+    });
+  }
+  var stamp = nowDateShort();
+  document.getElementById("m288-sw-mode").textContent = modeLabel;
+  document.getElementById("m288-sw-mult").textContent = multText + " · +" + starsWon + " ⭐";
+  document.getElementById("m288-sw-meta").textContent = stamp + " · " + refUrl288();
+  document.getElementById("m288-sw-send").onclick = function() {
+    var msg = "Занос в Mishka Game (" + modeLabel + "): " + multText + " → +" + starsWon + " ⭐ (" + stamp + ")";
+    var share = ["https:/", "t.me", "share", "url"].join("/") +
+      "?url=" + encodeURIComponent(refUrl288()) +
+      "&text=" + encodeURIComponent(msg);
+    try { tg.openTelegramLink(share); } catch (e) {}
+    overlay.classList.remove("show");
+  };
+  overlay.classList.add("show");
+}
+
+var prevPost288 = window.apiPost;
+if (typeof prevPost288 === "function") {
+  window.apiPost = async function(ep, body) {
+    var path = String(ep || "");
+    var res = await prevPost288.apply(this, arguments);
+    if (res && res.ok) {
+      if (path === "/api/request" && body && body.req) {
+        var rq = body.req;
+        var label = rq.type === "stars" ? ("💸 " + rq.n + " ⭐") : ("🎁 " + (rq.gift || "Подарок"));
+        recordWdEvent(label, "queue");
+      } else if (path === "/api/requests/done" && body) {
+        recordWdEvent("Заявка #" + String(body.id || "").slice(-4), body.cancel ? "refund" : "sent");
+      } else if (path.indexOf("/api/wd_history") === 0 && Array.isArray(res.mine) && res.mine.length) {
+        var existing = readWdLog();
+        if (!existing.length) {
+          saveWdLog(res.mine.slice(0, 5).map(function(x) {
+            return {label: "💸 " + x.n + " ⭐", status: "sent", at: String(x.d || "")};
+          }));
+          renderWdTracker();
+        }
+      } else if (path.indexOf("/api/ref/info") === 0 && Array.isArray(res.friends)) {
+        var prevLogs = readRefLog();
+        if (!prevLogs.length && res.friends.length) {
+          pushRefLog("+5 ⭐ · бонус за вход друга");
+        }
+      } else if (path.indexOf("/api/crash/cashout") === 0 && Number(res.mult) >= 5) {
+        openShareWinCard("Полярный старт", "×" + Number(res.mult).toFixed(2), res.win || 0);
+      } else if (path.indexOf("/api/tower/cashout") === 0 && Number(res.mult) >= 7) {
+        openShareWinCard("Ледяной маяк", "×" + Number(res.mult).toFixed(2), res.win || 0);
+      } else if (path.indexOf("/api/case/open") === 0 && Number(res.win) >= 250) {
+        openShareWinCard("Ледяные сундуки", "Дроп", res.win);
+      }
+    }
+    return res;
+  };
+}
+
+applyPolarCopy();
+mountTodayCard();
+mountGameFilter();
+renderWdTracker();
+decorateInventory288();
+syncRefTierAndFeed();
+setInterval(function() {
+  if (document.hidden) return;
+  mountTodayCard();
+  mountGameFilter();
+  renderWdTracker();
+  decorateInventory288();
+  syncRefTierAndFeed();
+}, 700);
+})();
+</script>
+<!-- ===== /ПАКЕТ 288 ===== -->
+<!-- ===== ПАКЕТ 289 · БЫСТРЫЕ СТАВКИ, ТУМБЛЕР АНИМАЦИЙ, СТЕКИ ИНВЕНТАРЯ, ОСТАТОК ПОДАРКОВ, ЕДИНАЯ ИСТОРИЯ И ПРАВИЛА ===== -->
+<style id="m289-ux-style">
+.m289-qbar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 340px;
+  margin: 6px 0;
+}
+
+.m289-qbtn {
+  min-height: 34px;
+  padding: 0 4px;
+  border-radius: 99px;
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  background: #16233b;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.m289-qbtn:active {
+  transform: scale(0.95);
+}
+
+.m289-risk-note {
+  width: 100%;
+  max-width: 430px;
+  margin: 4px 0 6px;
+  padding: 6px 11px;
+  border-radius: 12px;
+  background: rgba(254, 240, 138, 0.12);
+  border: 1px solid rgba(254, 240, 138, 0.36);
+  color: #fef08a;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.m289-risk-note.hide {
+  display: none !important;
+}
+
+body.m289-fast-ui #u2-needle,
+body.m289-fast-ui #m275-reel-track,
+body.m289-fast-ui .m275-die.rolling {
+  transition-duration: 0.08s !important;
+  animation-duration: 0.08s !important;
+}
+
+#m289-inv-tools {
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 2px 0 8px;
+}
+
+#m289-inv-search {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 99px;
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  background: #070d19;
+  color: #f1f5f9;
+  font-size: 12px;
+  font-weight: 700;
+  outline: none;
+}
+
+#m289-inv-sorts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.m289-sort-btn {
+  height: 30px;
+  padding: 0 4px;
+  border-radius: 99px;
+  border: 1px solid rgba(125, 211, 252, 0.2);
+  background: #10192b;
+  color: #94a3b8;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.m289-sort-btn.act {
+  background: linear-gradient(125deg, #34d399, #38bdf8 55%, #a78bfa);
+  color: #06131f;
+  border-color: transparent;
+}
+
+#inv-list .inv-card.m289-inv-hide {
+  display: none !important;
+}
+
+.m289-stack-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: linear-gradient(125deg, #fde68a, #5eead4);
+  color: #06131f;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+
+#inv-list .inv-card {
+  position: relative;
+}
+
+#gifts-container .card.gs252-short .card-btn {
+  opacity: 0.65 !important;
+  font-size: 11px !important;
+}
+
+#wd-myhist .stat-row {
+  cursor: pointer;
+}
+
+#wd-myhist .stat-row:active {
+  transform: scale(0.98);
+}
+
+#m289-hist-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 350px;
+  margin: 4px 0 8px;
+}
+
+.m289-htab {
+  height: 32px;
+  border-radius: 99px;
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  background: #10192b;
+  color: #94a3b8;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.m289-htab.act {
+  background: linear-gradient(125deg, #34d399, #38bdf8 55%, #a78bfa);
+  color: #06131f;
+  border-color: transparent;
+}
+
+#m289-hist-extra {
+  width: 100%;
+  max-width: 350px;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#m289-hist-extra.show {
+  display: flex;
+}
+
+#m289-rules-card .m289-rl {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+#m289-rules-card .m289-rl b {
+  color: #fef08a;
+}
+
+#m289-rules-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+#m289-rules-btns button {
+  min-height: 36px;
+  border-radius: 12px;
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  background: #16233b;
+  color: #bae6fd;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p289Ux) return;
+window.__p289Ux = 1;
+
+var FAST_KEY = "m289FastUi";
+var fastUi = false;
+try { fastUi = localStorage.getItem(FAST_KEY) === "1"; } catch (e) {}
+
+function applyFastClass() {
+  document.body.classList.toggle("m289-fast-ui", fastUi);
+}
+applyFastClass();
+
+/* 1. Единая память последней ставки + чипы ½ / ×2 / MAX в Костях (#m-dice-in) и Апгрейде (#u2-bet) */
+function userBal() {
+  return Math.max(0, Math.floor((typeof state !== "undefined" && state && Number(state.stars)) || 0));
+}
+
+function saveRep(key, val) {
+  var num = parseInt(val, 10) || 0;
+  if (num > 0) {
+    try { localStorage.setItem(key, String(num)); } catch (e) {}
+  }
+}
+
+function setBoundedInput(inp, nextVal, maxLim, onAfter) {
+  var clamped = Math.max(1, Math.min(maxLim, Math.round(nextVal) || 1));
+  inp.value = String(clamped);
+  inp.dispatchEvent(new Event("input", {bubbles: true}));
+  if (typeof onAfter === "function") onAfter(clamped);
+}
+
+function mountQuickStakeRow(inputId, repKey, maxLim, onAfter) {
+  var inp = document.getElementById(inputId);
+  if (!inp || !inp.parentNode) return;
+  var barId = "m289-q-" + inputId;
+  if (document.getElementById(barId)) return;
+
+  var bar = document.createElement("div");
+  bar.id = barId;
+  bar.className = "m289-qbar";
+  bar.innerHTML =
+    '<button type="button" class="m289-qbtn" data-op="rep">↺ Повтор</button>' +
+    '<button type="button" class="m289-qbtn" data-op="half">½</button>' +
+    '<button type="button" class="m289-qbtn" data-op="dbl">×2</button>' +
+    '<button type="button" class="m289-qbtn" data-op="max">MAX</button>';
+
+  var host = inputId === "m-dice-in" ? inp.parentNode : inp;
+  host.insertAdjacentElement("afterend", bar);
+
+  bar.addEventListener("click", function(e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-op]") : null;
+    if (!b) return;
+    var op = b.getAttribute("data-op");
+    var cur = Math.max(1, parseInt(inp.value, 10) || 10);
+    var bal = Math.max(1, userBal() || maxLim);
+    if (op === "rep") {
+      var prev = 0;
+      try { prev = parseInt(localStorage.getItem(repKey) || "0", 10) || 0; } catch (err) {}
+      if (prev > 0) setBoundedInput(inp, prev, maxLim, onAfter);
+      else if (typeof toast === "function") toast("Прошлой ставки ещё нет", true);
+    } else if (op === "half") {
+      setBoundedInput(inp, Math.max(1, Math.floor(cur / 2)), maxLim, onAfter);
+    } else if (op === "dbl") {
+      setBoundedInput(inp, Math.min(Math.min(maxLim, bal), cur * 2), maxLim, onAfter);
+    } else if (op === "max") {
+      setBoundedInput(inp, Math.min(maxLim, bal), maxLim, onAfter);
+    }
+  });
+}
+
+document.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  if (e.target.closest("#m-dice-go")) {
+    var di = document.getElementById("m-dice-in");
+    if (di) saveRep("mRepDice", di.value);
+  } else if (e.target.closest("#u2-go")) {
+    var ui = document.getElementById("u2-bet");
+    if (ui) saveRep("mRepUpg", ui.value);
+  }
+}, true);
+
+/* 2. Тумблер «Без лишних анимаций» во вкладке Профиль + ускорение рулетки кейсов и стрелки апгрейда */
+function mountFastUiToggle() {
+  var swMusic = document.getElementById("m286-sw-music");
+  var card = swMusic && swMusic.closest ? swMusic.closest(".m260-card") : null;
+  if (!card || document.getElementById("m289-sw-fast")) return;
+
+  var row = document.createElement("label");
+  row.className = "m260-switch";
+  row.innerHTML = '<span>⚡ Без лишних анимаций</span><input id="m289-sw-fast" type="checkbox">';
+  card.appendChild(row);
+
+  var sw = document.getElementById("m289-sw-fast");
+  if (sw) {
+    sw.checked = fastUi;
+    sw.addEventListener("change", function() {
+      fastUi = !!sw.checked;
+      try { localStorage.setItem(FAST_KEY, fastUi ? "1" : "0"); } catch (e) {}
+      applyFastClass();
+    });
+  }
+}
+
+var nativePerfNow = performance.now.bind(performance);
+var fastEpochOffset = 0;
+var lastRealNow = nativePerfNow();
+performance.now = function() {
+  var now = nativePerfNow();
+  var dt = Math.max(0, now - lastRealNow);
+  lastRealNow = now;
+  if (fastUi) {
+    var caseOpen = document.getElementById("m275-case-modal");
+    var upgScr = document.getElementById("upg2-screen");
+    var activeFast =
+      (caseOpen && caseOpen.style.display === "flex") ||
+      (upgScr && upgScr.classList.contains("rolling"));
+    if (activeFast) fastEpochOffset += dt * 7;
+  }
+  return now + fastEpochOffset;
+};
+
+/* 3. Тихая строка-предупреждение при ставке > 50% баланса (#bet-modal, #tw-start, #ar-action) */
+function syncRiskLine(btnSel, inputId, noteId) {
+  var btn = document.querySelector(btnSel);
+  var inp = document.getElementById(inputId);
+  if (!btn || !inp || !btn.parentNode) return;
+  var note = document.getElementById(noteId);
+  if (!note) {
+    note = document.createElement("div");
+    note.id = noteId;
+    note.className = "m289-risk-note hide";
+    btn.parentNode.insertBefore(note, btn);
+  }
+  var bal = userBal();
+  var amt = Math.max(0, parseInt(inp.value, 10) || 0);
+  var risky = bal > 0 && amt > bal * 0.5 && amt <= bal;
+  note.classList.toggle("hide", !risky);
+  if (risky) {
+    var pct = Math.round((amt / bal) * 100);
+    note.textContent = "Крупная ставка: " + amt + " ⭐ (" + pct + "% от баланса)";
+  }
+}
+
+/* 4. Сортировка, поиск и стеки одинаковых предметов (×N) внутри #inv-sheet */
+var invSortMode = "price_desc";
+var invSearchQuery = "";
+
+function mountInventoryControls() {
+  var list = document.getElementById("inv-list");
+  if (!list || !list.parentNode) return;
+
+  if (!document.getElementById("m289-inv-tools")) {
+    var tools = document.createElement("div");
+    tools.id = "m289-inv-tools";
+    tools.innerHTML =
+      '<input id="m289-inv-search" type="search" placeholder="Поиск подарка в инвентаре">' +
+      '<div id="m289-inv-sorts">' +
+        '<button type="button" class="m289-sort-btn act" data-s="price_desc">Сначала дорогие</button>' +
+        '<button type="button" class="m289-sort-btn" data-s="price_asc">Сначала дешёвые</button>' +
+        '<button type="button" class="m289-sort-btn" data-s="name">По имени</button>' +
+      '</div>';
+    list.parentNode.insertBefore(tools, list);
+
+    var sInp = document.getElementById("m289-inv-search");
+    if (sInp) {
+      sInp.addEventListener("input", function() {
+        invSearchQuery = (sInp.value || "").trim().toLowerCase();
+        applyInventoryStacksAndSort();
+      });
+    }
+    tools.addEventListener("click", function(e) {
+      var sb = e.target && e.target.closest ? e.target.closest("[data-s]") : null;
+      if (!sb) return;
+      invSortMode = sb.getAttribute("data-s");
+      tools.querySelectorAll(".m289-sort-btn").forEach(function(x) {
+        x.classList.toggle("act", x.getAttribute("data-s") === invSortMode);
+      });
+      applyInventoryStacksAndSort();
+    });
+  }
+  applyInventoryStacksAndSort();
+}
+
+function applyInventoryStacksAndSort() {
+  var list = document.getElementById("inv-list");
+  if (!list) return;
+  var cards = Array.prototype.slice.call(list.querySelectorAll(".inv-card"));
+  if (!cards.length) return;
+
+  var groups = {};
+  var ordered = [];
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i];
+    var nm = ((c.querySelector(".inv-nm") || {}).textContent || "").trim();
+    var prMatch = ((c.querySelector(".inv-pr") || {}).textContent || "").match(/(\d+)/);
+    var pr = prMatch ? parseInt(prMatch[1], 10) : 0;
+    var key = nm + "|" + pr;
+    var oldBadge = c.querySelector(".m289-stack-badge");
+    if (oldBadge) oldBadge.remove();
+    c.classList.remove("m289-inv-hide");
+
+    if (!groups[key]) {
+      groups[key] = {card: c, name: nm, price: pr, count: 1};
+      ordered.push(groups[key]);
+    } else {
+      groups[key].count++;
+      c.classList.add("m289-inv-hide");
+    }
+  }
+
+  ordered.sort(function(a, b) {
+    if (invSortMode === "price_asc") return a.price - b.price;
+    if (invSortMode === "name") return a.name.localeCompare(b.name, "ru");
+    return b.price - a.price;
+  });
+
+  ordered.forEach(function(g) {
+    var match = !invSearchQuery || g.name.toLowerCase().indexOf(invSearchQuery) >= 0;
+    g.card.classList.toggle("m289-inv-hide", !match);
+    if (match && g.count > 1) {
+      var b = document.createElement("span");
+      b.className = "m289-stack-badge";
+      b.textContent = "×" + g.count;
+      g.card.appendChild(b);
+    }
+    list.appendChild(g.card);
+  });
+}
+
+/* 5. Калькулятор остатка до цели на кнопках в #gifts-shop-sheet */
+function syncGiftShortfallButtons() {
+  var cards = document.querySelectorAll("#gifts-container .card");
+  var bal = userBal();
+  for (var i = 0; i < cards.length; i++) {
+    var btn = cards[i].querySelector(".card-btn");
+    if (!btn) continue;
+    var divs = cards[i].querySelectorAll("div");
+    var price = 0;
+    for (var j = 0; j < divs.length; j++) {
+      var m = ((divs[j].textContent || "").trim()).match(/^⭐\s*(\d+)$/);
+      if (m) {
+        price = parseInt(m[1], 10);
+        break;
+      }
+    }
+    if (price <= 0) continue;
+    var want = bal < price ? ("Не хватает " + (price - bal) + " ⭐") : "Купить";
+    if (btn.textContent !== want) btn.textContent = want;
+  }
+}
+
+/* 6. Тап по строке в #wd-myhist подставляет сумму обратно в #wd-input */
+document.addEventListener("click", function(e) {
+  var row = e.target && e.target.closest ? e.target.closest("#wd-myhist .stat-row") : null;
+  if (!row) return;
+  var m = (row.textContent || "").match(/(\d+)\s*⭐/);
+  var inp = document.getElementById("wd-input");
+  if (!m || !inp) return;
+  var minV = (typeof WD_MIN !== "undefined") ? WD_MIN : 50;
+  var maxV = (typeof WD_MAX !== "undefined") ? WD_MAX : 1000;
+  var next = Math.max(minV, Math.min(maxV, parseInt(m[1], 10)));
+  inp.value = String(next);
+  inp.dispatchEvent(new Event("input", {bubbles: true}));
+  if (typeof toast === "function") toast("Подставлена сумма вывода: " + next + " ⭐");
+});
+
+/* 7. Единый экран «История операций» (вкладки: Игры / Выводы / Бонусы) внутри #m-hist-sheet */
+var curHistTab = "games";
+var lastHistExtraSig = "";
+
+function renderUnifiedHistoryTab() {
+  var sheet = document.getElementById("m-hist-sheet") || document.getElementById("m-hist");
+  var hList = document.getElementById("m-hlist");
+  if (!sheet || !hList) return;
+
+  if (!document.getElementById("m289-hist-tabs")) {
+    var tabs = document.createElement("div");
+    tabs.id = "m289-hist-tabs";
+    tabs.innerHTML =
+      '<button type="button" class="m289-htab act" data-ht="games">Игры</button>' +
+      '<button type="button" class="m289-htab" data-ht="wd">Выводы</button>' +
+      '<button type="button" class="m289-htab" data-ht="bonus">Бонусы</button>';
+    hList.parentNode.insertBefore(tabs, hList);
+
+    var extra = document.createElement("div");
+    extra.id = "m289-hist-extra";
+    hList.insertAdjacentElement("afterend", extra);
+
+    tabs.addEventListener("click", function(e) {
+      var tb = e.target && e.target.closest ? e.target.closest("[data-ht]") : null;
+      if (!tb) return;
+      curHistTab = tb.getAttribute("data-ht");
+      lastHistExtraSig = "";
+      tabs.querySelectorAll(".m289-htab").forEach(function(x) {
+        x.classList.toggle("act", x.getAttribute("data-ht") === curHistTab);
+      });
+      renderUnifiedHistoryTab();
+    });
+  }
+
+  var extraBox = document.getElementById("m289-hist-extra");
+  var gameFilter = document.getElementById("m240-hist-filter");
+  var gameSum = document.getElementById("m242-hist-summary");
+  var clearBtn = document.getElementById("m-hclear");
+  var isGames = curHistTab === "games";
+
+  hList.style.display = isGames ? "" : "none";
+  if (gameFilter) gameFilter.style.display = isGames ? "" : "none";
+  if (gameSum) gameSum.style.display = isGames ? "" : "none";
+  if (clearBtn) clearBtn.style.display = isGames ? "" : "none";
+  if (!extraBox) return;
+
+  if (isGames) {
+    extraBox.classList.remove("show");
+    lastHistExtraSig = "";
+    return;
+  }
+
+  extraBox.classList.add("show");
+  var nextHtml = "";
+
+  if (curHistTab === "wd") {
+    var wdArr = [];
+    try { wdArr = JSON.parse(localStorage.getItem("m288WdTracker") || "[]"); } catch (e) {}
+    if (!Array.isArray(wdArr) || !wdArr.length) {
+      nextHtml = '<p class="m-note">Заявок на вывод пока нет.</p>';
+    } else {
+      var stText = {queue: "В очереди", sent: "Отправлено", refund: "Возвращено"};
+      nextHtml = wdArr.map(function(x) {
+        return (
+          '<div class="m-hitem">' +
+            '<span>' + x.label + ' <span class="t">' + (x.at || "") + '</span></span>' +
+            '<span class="m-info">' + (stText[x.status] || "В очереди") + '</span>' +
+          '</div>'
+        );
+      }).join("");
+    }
+  } else {
+    var bonusRows = [];
+    try {
+      var refLogs = JSON.parse(localStorage.getItem("m288RefBonusLog") || "[]");
+      if (Array.isArray(refLogs)) {
+        refLogs.forEach(function(r) {
+          bonusRows.push({lbl: r.txt || "+5 ⭐ · бонус друга", at: r.at || ""});
+        });
+      }
+      var allH = JSON.parse(localStorage.getItem("mHistV2") || "[]");
+      if (Array.isArray(allH)) {
+        allH.forEach(function(h) {
+          var m = String(h.m || "");
+          if (m.indexOf("Бонус") >= 0 || m.indexOf("Промокод") >= 0 || m.indexOf("Колесо") >= 0) {
+            var d = new Date(h.t || Date.now());
+            var hh = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+            bonusRows.push({lbl: m + " (+" + h.d + " ⭐)", at: hh});
+          }
+        });
+      }
+    } catch (e) {}
+    nextHtml = bonusRows.length
+      ? bonusRows.slice(0, 20).map(function(row) {
+          return (
+            '<div class="m-hitem">' +
+              '<span>' + row.lbl + '</span>' +
+              '<span class="t">' + row.at + '</span>' +
+            '</div>'
+          );
+        }).join("")
+      : '<p class="m-note">Бонусных начислений пока нет.</p>';
+  }
+
+  var sig = curHistTab + "::" + nextHtml;
+  if (sig !== lastHistExtraSig) {
+    lastHistExtraSig = sig;
+    extraBox.innerHTML = nextHtml;
+  }
+}
+
+/* 8. Карточка «О боте и правила» во вкладке Профиль */
+function mountRulesCard() {
+  var pane = document.querySelector('#m260-shell .m260-pane[data-pane="profile"]');
+  if (!pane || document.getElementById("m289-rules-card")) return;
+
+  var card = document.createElement("div");
+  card.id = "m289-rules-card";
+  card.className = "m260-card";
+  card.innerHTML =
+    '<b style="font-size:14px;color:#f8fafc">ℹ️ О боте и правила</b>' +
+    '<div class="m289-rl"><span>Вывод звёзд</span><b>50–1000 ⭐</b></div>' +
+    '<div class="m289-rl"><span>Пополнение и Краш / Башня / Арена</span><b>1–500 ⭐</b></div>' +
+    '<div class="m289-rl"><span>Кости и Апгрейд</span><b>1–100 ⭐</b></div>' +
+    '<div id="m289-rules-btns">' +
+      '<button type="button" id="m289-btn-support">Поддержка</button>' +
+      '<button type="button" id="m289-btn-fair">Честность SHA-256</button>' +
+    '</div>';
+  pane.appendChild(card);
+
+  var supBtn = document.getElementById("m289-btn-support");
+  if (supBtn) {
+    supBtn.addEventListener("click", function() {
+      var bot = (typeof BOT_USERNAME !== "undefined" && BOT_USERNAME)
+        ? String(BOT_USERNAME).replace(/^@+/, "")
+        : "MishkaRunGame_bot";
+      try {
+        tg.openTelegramLink(["https:/", "t.me", bot].join("/"));
+      } catch (e) {}
+    });
+  }
+  var fairBtn = document.getElementById("m289-btn-fair");
+  if (fairBtn) {
+    fairBtn.addEventListener("click", function() {
+      if (typeof window.openFair === "function") window.openFair();
+    });
+  }
+}
+
+function tick289() {
+  mountQuickStakeRow("m-dice-in", "mRepDice", 100);
+  mountQuickStakeRow("u2-bet", "mRepUpg", 100, function() {
+    if (typeof window.u2Clamp === "function") window.u2Clamp();
+  });
+  mountFastUiToggle();
+  syncRiskLine("#bet-submit", "bet-input", "m289-risk-crash");
+  syncRiskLine("#tw-start", "tw-bet", "m289-risk-tower");
+  syncRiskLine("#ar-action", "ar-stake", "m289-risk-arena");
+  mountInventoryControls();
+  syncGiftShortfallButtons();
+  renderUnifiedHistoryTab();
+  mountRulesCard();
+}
+
+tick289();
+setInterval(function() {
+  if (document.hidden) return;
+  tick289();
+}, 650);
+})();
+</script>
+<!-- ===== /ПАКЕТ 289 ===== -->
+<!-- ===== ПАКЕТ 290 · ИТОГ ДНЯ, СТОП-ЛИМИТ, КОПИРОВАНИЕ ID, ЦЕЛЬ-ПОДАРОК, ВЫРУЧКА И «ОСТАЛСЯ 1 ШАГ» ===== -->
+<style id="m290-polish-style">
+#m290-day-summary {
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(7, 13, 25, 0.65);
+  border: 1px solid rgba(125, 211, 252, 0.18);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #bae6fd;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+#m260-prof-id {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#m260-prof-id:active {
+  color: #5eead4 !important;
+}
+
+.m290-limit-note {
+  width: 100%;
+  max-width: 430px;
+  margin: 4px 0 6px;
+  padding: 6px 11px;
+  border-radius: 12px;
+  background: rgba(165, 180, 252, 0.13);
+  border: 1px solid rgba(165, 180, 252, 0.38);
+  color: #e0e7ff;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.m290-limit-note.hide {
+  display: none !important;
+}
+
+#m290-goal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #10192b;
+  border: 1px solid rgba(254, 240, 138, 0.34);
+}
+
+#m290-goal-card.hide {
+  display: none !important;
+}
+
+#m290-goal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fef08a;
+  font-variant-numeric: tabular-nums;
+}
+
+#m290-goal-clear {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 99px;
+  border: 1px solid rgba(224, 242, 254, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+#m290-goal-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+#m290-goal-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(125deg, #fde68a 0%, #5eead4 55%, #38bdf8 100%);
+}
+
+#gifts-container .card,
+#u2-gifts .u2-g {
+  position: relative;
+}
+
+.m290-star-pin {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 99px;
+  border: 1px solid rgba(224, 242, 254, 0.24);
+  background: rgba(7, 13, 25, 0.72);
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  touch-action: manipulation;
+}
+
+.m290-star-pin.act {
+  color: #fde047;
+  border-color: rgba(254, 240, 138, 0.72);
+  background: rgba(254, 240, 138, 0.16);
+}
+
+.m290-to-forge {
+  width: 100%;
+  min-height: 30px;
+  margin-top: 2px;
+  padding: 0 6px;
+  border-radius: 99px;
+  border: 1px solid rgba(110, 231, 183, 0.36);
+  background: rgba(52, 211, 153, 0.1);
+  color: #bbf7d0;
+  font-size: 10.5px;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+
+.m290-to-forge.hide {
+  display: none !important;
+}
+
+#m290-sold-total {
+  display: inline-flex;
+  align-items: center;
+  margin: -2px 0 8px;
+  padding: 3px 11px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #fef08a;
+  background: rgba(254, 240, 138, 0.1);
+  border: 1px solid rgba(254, 240, 138, 0.3);
+}
+
+#m290-sold-total.hide {
+  display: none !important;
+}
+
+#m290-one-step {
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: linear-gradient(125deg, rgba(52, 211, 153, 0.16), rgba(56, 189, 248, 0.14));
+  border: 1px solid rgba(110, 231, 183, 0.42);
+  color: #d1fae5;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+
+#m290-one-step.hide {
+  display: none !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p290Polish) return;
+window.__p290Polish = 1;
+
+var LIMIT_KEY = "m290SoftLossLimit";
+var GOAL_KEY = "m290FavGiftGoal";
+var SOLD_KEY = "m290TotalSoldStars";
+var LIMIT_STEPS =;
+
+function mskDateOf(ts) {
+  return new Date((Number(ts) || Date.now()) + 3 * 3600000).toISOString().slice(0, 10);
+}
+
+function todayMsk() {
+  return (typeof mskDay === "function") ? mskDay() : mskDateOf(Date.now());
+}
+
+function getBal() {
+  return Math.max(0, Math.floor((typeof state !== "undefined" && state && Number(state.stars)) || 0));
+}
+
+function readTodayStats() {
+  var arr = [];
+  try { arr = JSON.parse(localStorage.getItem("mHistV2") || "[]"); } catch (e) {}
+  if (!Array.isArray(arr)) return {net: 0, rounds: 0};
+  var today = todayMsk();
+  var net = 0;
+  var rounds = 0;
+  for (var i = 0; i < arr.length; i++) {
+    var row = arr[i];
+    if (!row || mskDateOf(row.t) !== today) continue;
+    var delta = Number(row.d) || 0;
+    net += delta;
+    var mode = String(row.m || "");
+    if (
+      mode.indexOf("Краш") >= 0 ||
+      mode.indexOf("Башня") >= 0 ||
+      mode.indexOf("Арена") >= 0 ||
+      mode.indexOf("Забег") >= 0
+    ) {
+      rounds++;
+    }
+  }
+  return {net: Math.round(net), rounds: rounds};
+}
+
+function copyText290(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(function() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+    });
+  }
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  ta.remove();
+  return Promise.resolve();
+}
+
+/* 1. Личный итог за сегодня в шапке Профиль */
+function syncProfileTodaySummary() {
+  var nameEl = document.getElementById("m260-prof-name");
+  var card = nameEl && nameEl.closest ? nameEl.closest(".m260-card") : null;
+  if (!card) return;
+  var el = document.getElementById("m290-day-summary");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "m290-day-summary";
+    var head = card.firstElementChild;
+    if (head) head.insertAdjacentElement("afterend", el);
+    else card.prepend(el);
+  }
+  var st = readTodayStats();
+  var sign = st.net > 0 ? "+" : "";
+  var txt = "Сегодня: " + sign + st.net + " ⭐ · " + st.rounds + " раундов";
+  if (el.textContent !== txt) el.textContent = txt;
+}
+
+/* 2. Мягкий стоп-лимит на день рядом с #m289-sw-fast (не блокирует кнопки) */
+var softLimit = 0;
+try {
+  var savedLim = parseInt(localStorage.getItem(LIMIT_KEY) || "0", 10);
+  if (LIMIT_STEPS.indexOf(savedLim) >= 0) softLimit = savedLim;
+} catch (e) {}
+
+function mountSoftLimitSlider() {
+  var fastSw = document.getElementById("m289-sw-fast");
+  var card = fastSw && fastSw.closest ? fastSw.closest(".m260-card") : null;
+  if (!card || document.getElementById("m290-limit-range")) return;
+
+  var idx = Math.max(0, LIMIT_STEPS.indexOf(softLimit));
+  var wrap = document.createElement("div");
+  wrap.className = "m260-switch";
+  wrap.style.flexDirection = "column";
+  wrap.style.alignItems = "stretch";
+  wrap.style.gap = "6px";
+  wrap.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<span>🧭 Напомнить при минусе за день</span>' +
+      '<b id="m290-limit-lbl" style="color:#fef08a;font-size:12px">' + (softLimit > 0 ? (softLimit + " ⭐") : "Выкл") + '</b>' +
+    '</div>' +
+    '<input id="m290-limit-range" type="range" min="0" max="3" step="1" value="' + idx + '" style="width:100%;accent-color:#5eead4">';
+  card.appendChild(wrap);
+
+  var rng = document.getElementById("m290-limit-range");
+  var lbl = document.getElementById("m290-limit-lbl");
+  if (rng) {
+    rng.addEventListener("input", function() {
+      var step = Math.max(0, Math.min(3, parseInt(rng.value, 10) || 0));
+      softLimit = LIMIT_STEPS[step];
+      if (lbl) lbl.textContent = softLimit > 0 ? (softLimit + " ⭐") : "Выкл";
+      try { localStorage.setItem(LIMIT_KEY, String(softLimit)); } catch (e) {}
+      syncSoftLimitNotes();
+    });
+  }
+}
+
+function syncSoftLimitNotes() {
+  var st = readTodayStats();
+  var lossToday = st.net < 0 ? Math.abs(st.net) : 0;
+  var triggered = softLimit > 0 && lossToday >= softLimit;
+
+  [
+    ["#bet-submit", "m290-lim-crash"],
+    ["#tw-start",   "m290-lim-tower"],
+    ["#ar-action",  "m290-lim-arena"]
+  ].forEach(function(pair) {
+    var btn = document.querySelector(pair[0]);
+    if (!btn || !btn.parentNode) return;
+    var note = document.getElementById(pair[1]);
+    if (!note) {
+      note = document.createElement("div");
+      note.id = pair[1];
+      note.className = "m290-limit-note hide";
+      btn.parentNode.insertBefore(note, btn);
+    }
+    note.classList.toggle("hide", !triggered);
+    if (triggered) {
+      var msg = "Напоминание: минус за сегодня −" + lossToday + " ⭐ (лимит " + softLimit + " ⭐)";
+      if (note.textContent !== msg) note.textContent = msg;
+    }
+  });
+}
+
+/* 3. Копирование своего числового ID по тапу на #m260-prof-id */
+document.addEventListener("click", function(e) {
+  var idEl = e.target && e.target.closest ? e.target.closest("#m260-prof-id") : null;
+  if (!idEl) return;
+  var uid = (typeof myUid === "function") ? String(myUid() || "") : "";
+  if (!uid || uid === "0") {
+    var m = (idEl.textContent || "").match(/(\d{4,})/);
+    uid = m ? m[1] : "";
+  }
+  if (!uid) return;
+  copyText290(uid).then(function() {
+    if (typeof toast === "function") toast("📋 ID скопирован: " + uid);
+    if (typeof sfx === "function") sfx("click");
+  });
+});
+
+/* 4. Закладка «Избранная цель» (★) в #gifts-container и #u2-gifts + полоска сверху вкладки Игры */
+function loadGoal() {
+  try {
+    var obj = JSON.parse(localStorage.getItem(GOAL_KEY) || "null");
+    return (obj && obj.name && Number(obj.price) > 0) ? obj : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveGoal(goal) {
+  try {
+    if (goal) localStorage.setItem(GOAL_KEY, JSON.stringify(goal));
+    else localStorage.removeItem(GOAL_KEY);
+  } catch (e) {}
+  renderGoalBanner();
+  syncGoalPins();
+}
+
+function renderGoalBanner() {
+  var pane = document.querySelector('#m260-shell .m260-pane[data-pane="games"]');
+  if (!pane) return;
+  var box = document.getElementById("m290-goal-card");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "m290-goal-card";
+    box.className = "hide";
+    box.innerHTML =
+      '<div id="m290-goal-top">' +
+        '<span id="m290-goal-txt"></span>' +
+        '<button type="button" id="m290-goal-clear" aria-label="Снять цель">✕</button>' +
+      '</div>' +
+      '<div id="m290-goal-track"><div id="m290-goal-fill"></div></div>';
+    pane.insertBefore(box, pane.firstChild);
+    var clr = document.getElementById("m290-goal-clear");
+    if (clr) clr.addEventListener("click", function() { saveGoal(null); });
+  }
+  var goal = loadGoal();
+  if (!goal) {
+    box.classList.add("hide");
+    return;
+  }
+  box.classList.remove("hide");
+  var bal = getBal();
+  var price = Math.max(1, Math.floor(Number(goal.price)));
+  var shownBal = Math.min(bal, price);
+  var left = Math.max(0, price - bal);
+  var pct = Math.min(100, Math.round((shownBal / price) * 100));
+  var line = "★ " + goal.name + ": " + shownBal + " / " + price + " ⭐ · " +
+    (left > 0 ? ("ещё " + left + " ⭐ до подарка") : "можно забирать");
+  var txtEl = document.getElementById("m290-goal-txt");
+  var fillEl = document.getElementById("m290-goal-fill");
+  if (txtEl && txtEl.textContent !== line) txtEl.textContent = line;
+  if (fillEl) fillEl.style.width = pct + "%";
+}
+
+function syncGoalPins() {
+  var cur = loadGoal();
+
+  document.querySelectorAll("#u2-gifts .u2-g").forEach(function(card) {
+    var gid = card.getAttribute("data-gid") || "";
+    var nm = ((card.querySelector(".nm") || {}).textContent || "Подарок").trim();
+    var prMatch = ((card.querySelector(".pr") || {}).textContent || "").match(/(\d+)/);
+    var pr = prMatch ? parseInt(prMatch[1], 10) : 0;
+    if (!pr) return;
+    var pin = card.querySelector(".m290-star-pin");
+    if (!pin) {
+      pin = document.createElement("button");
+      pin.type = "button";
+      pin.className = "m290-star-pin";
+      pin.textContent = "★";
+      pin.addEventListener("click", function(e) {
+        e.stopPropagation();
+        e.preventDefault();
+        var active = loadGoal();
+        if (active && active.id === gid) saveGoal(null);
+        else saveGoal({id: gid, name: nm, price: pr});
+      });
+      card.appendChild(pin);
+    }
+    pin.classList.toggle("act", !!(cur && cur.id === gid));
+  });
+
+  document.querySelectorAll("#gifts-container .card").forEach(function(card) {
+    var price = 0;
+    var divs = card.querySelectorAll("div");
+    for (var i = 0; i < divs.length; i++) {
+      var m = ((divs[i].textContent || "").trim()).match(/^⭐\s*(\d+)$/);
+      if (m) {
+        price = parseInt(m[1], 10);
+        break;
+      }
+    }
+    if (!price) return;
+    var nameNode = card.querySelector('[id^="gn_"]');
+    var nm = (nameNode && nameNode.textContent ? nameNode.textContent : "Подарок").trim();
+    var gid = nameNode ? String(nameNode.id).replace(/^gn_/, "") : nm;
+    var pin = card.querySelector(".m290-star-pin");
+    if (!pin) {
+      pin = document.createElement("button");
+      pin.type = "button";
+      pin.className = "m290-star-pin";
+      pin.textContent = "★";
+      pin.addEventListener("click", function(e) {
+        e.stopPropagation();
+        e.preventDefault();
+        var active = loadGoal();
+        if (active && active.id === gid) saveGoal(null);
+        else saveGoal({id: gid, name: nm, price: price});
+      });
+      card.appendChild(pin);
+    }
+    pin.classList.toggle("act", !!(cur && cur.id === gid));
+  });
+}
+
+/* 5. Кнопка «Попробовать в кузне» под карточками #gifts-shop-sheet при нехватке звёзд */
+function findClosestUpgradeGiftId(targetPrice) {
+  var cards = document.querySelectorAll("#u2-gifts .u2-g");
+  var bestId = "5170233102089322756";
+  var bestDiff = Infinity;
+  for (var i = 0; i < cards.length; i++) {
+    var gid = cards[i].getAttribute("data-gid");
+    var prMatch = ((cards[i].querySelector(".pr") || {}).textContent || "").match(/(\d+)/);
+    var pr = prMatch ? parseInt(prMatch[1], 10) : 0;
+    if (!gid || !pr) continue;
+    var diff = Math.abs(pr - targetPrice);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestId = gid;
+    }
+  }
+  return bestId;
+}
+
+function syncShopForgeButtons() {
+  var bal = getBal();
+  document.querySelectorAll("#gifts-container .card").forEach(function(card) {
+    var price = 0;
+    var divs = card.querySelectorAll("div");
+    for (var i = 0; i < divs.length; i++) {
+      var m = ((divs[i].textContent || "").trim()).match(/^⭐\s*(\d+)$/);
+      if (m) {
+        price = parseInt(m[1], 10);
+        break;
+      }
+    }
+    if (!price) return;
+    var btn = card.querySelector(".m290-to-forge");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "m290-to-forge hide";
+      btn.textContent = "Попробовать в кузне";
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        var nameNode = card.querySelector('[id^="gn_"]');
+        var rawId = nameNode ? String(nameNode.id).replace(/^gn_/, "") : "";
+        var existsInUpg = rawId && !!document.querySelector('#u2-gifts .u2-g[data-gid="' + rawId + '"]');
+        var goalGid = existsInUpg ? rawId : findClosestUpgradeGiftId(price);
+        var shop = document.getElementById("gifts-shop");
+        if (shop) shop.style.display = "none";
+        if (typeof window.openUpgrade === "function") window.openUpgrade();
+        setTimeout(function() {
+          if (typeof window.u2SelGift === "function") window.u2SelGift(goalGid);
+        }, 40);
+      });
+      card.appendChild(btn);
+    }
+    btn.classList.toggle("hide", bal >= price);
+  });
+}
+
+/* 6. Счётчик выручки с продаж подарков под #m246-inv-total */
+var totalSoldStars = 0;
+try { totalSoldStars = Math.max(0, parseInt(localStorage.getItem(SOLD_KEY) || "0", 10) || 0); } catch (e) {}
+
+var prevSell290 = window.sellInventoryGift;
+if (typeof prevSell290 === "function" && !prevSell290.__p290) {
+  var wrappedSell = async function() {
+    var before = getBal();
+    var ok = await prevSell290.apply(this, arguments);
+    if (ok) {
+      var gained = Math.max(0, getBal() - before);
+      if (gained > 0) {
+        totalSoldStars += gained;
+        try { localStorage.setItem(SOLD_KEY, String(totalSoldStars)); } catch (e) {}
+        syncSoldTotalLine();
+      }
+    }
+    return ok;
+  };
+  wrappedSell.__p290 = 1;
+  window.sellInventoryGift = wrappedSell;
+}
+
+function syncSoldTotalLine() {
+  var anchor = document.getElementById("m246-inv-total");
+  if (!anchor || !anchor.parentNode) return;
+  var line = document.getElementById("m290-sold-total");
+  if (!line) {
+    line = document.createElement("div");
+    line.id = "m290-sold-total";
+    anchor.insertAdjacentElement("afterend", line);
+  } else if (line.previousElementSibling !== anchor) {
+    anchor.insertAdjacentElement("afterend", line);
+  }
+  line.classList.toggle("hide", totalSoldStars <= 0);
+  var txt = "Выручено с продаж: +" + totalSoldStars + " ⭐";
+  if (line.textContent !== txt) line.textContent = txt;
+}
+
+/* 7. Плашка «Остался 1 шаг» над #m288-today, когда выполнены 2 из 3 заданий дня */
+var doneQuestsCount = 0;
+var finishBonusDone = false;
+
+var prevPost290 = window.apiPost;
+if (typeof prevPost290 === "function") {
+  window.apiPost = async function(ep) {
+    var res = await prevPost290.apply(this, arguments);
+    if (String(ep || "").indexOf("/api/quests") === 0 && res && res.ok && Array.isArray(res.qs)) {
+      doneQuestsCount = res.qs.filter(function(q) { return q && q.done; }).length;
+      finishBonusDone = !!res.bonus;
+      syncOneStepBanner();
+    }
+    return res;
+  };
+}
+
+function syncOneStepBanner() {
+  var todayBox = document.getElementById("m288-today");
+  if (!todayBox || !todayBox.parentNode) return;
+  var banner = document.getElementById("m290-one-step");
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.id = "m290-one-step";
+    banner.className = "hide";
+    banner.textContent = "Остался 1 шаг до бонуса Финиш дня (+3 ⭐)";
+    banner.addEventListener("click", function() {
+      if (typeof window.openQuestsDirect === "function") window.openQuestsDirect();
+    });
+    todayBox.parentNode.insertBefore(banner, todayBox);
+  }
+  var show = doneQuestsCount === 2 && !finishBonusDone;
+  banner.classList.toggle("hide", !show);
+}
+
+function tick290() {
+  syncProfileTodaySummary();
+  mountSoftLimitSlider();
+  syncSoftLimitNotes();
+  renderGoalBanner();
+  syncGoalPins();
+  syncShopForgeButtons();
+  syncSoldTotalLine();
+  syncOneStepBanner();
+}
+
+tick290();
+setInterval(function() {
+  if (document.hidden) return;
+  tick290();
+}, 750);
+})();
+</script>
+<!-- ===== /ПАКЕТ 290 ===== -->
 </body>
 </html>
