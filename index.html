@@ -39068,5 +39068,26 @@ window.drawCrash = function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 320 ===== -->
+<script>
+(function () {
+  function fixImgs() {
+    var imgs = document.querySelectorAll("#gifts-container img");
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      if (img.__fixed) continue;
+      img.__fixed = 1;
+      img.removeAttribute("onerror");
+      img.addEventListener("error", function () {
+        this.style.display = "none";
+        var fb = this.parentElement && this.parentElement.querySelector("div");
+        if (fb) fb.style.display = "";
+      });
+    }
+  }
+  var box = document.getElementById("gifts-container");
+  if (box) new MutationObserver(fixImgs).observe(box, { childList: true, subtree: true });
+  fixImgs();
+})();
+</script>
 </body>
 </html>
