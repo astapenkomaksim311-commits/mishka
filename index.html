@@ -38621,5 +38621,452 @@ window.drawCrash = function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 319 ===== -->
+<!-- ===== ПАКЕТ 320 · ТОЧНАЯ СЦЕНА КРАША 1-В-1 ПО ВИДЕО (ОТСЧЁТ + GO, СЕВЕРНОЕ СИЯНИЕ, ЦЕНТРАЛЬНЫЙ ПОЛЁТ, ДУГА В СОПЛО И ЗВЕЗДА-ВЗРЫВ) ===== -->
+<style id="m320-video-exact-style">
+#m316-clock-btn {
+  display: inline-flex !important;
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+#m316-chips-bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  width: 100% !important;
+  padding: 2px !important;
+}
+
+#m314-gift-layer {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 152px !important;
+  height: 152px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+  z-index: 4 !important;
+  transform-origin: 50% 50% !important;
+  will-change: transform !important;
+  overflow: visible !important;
+}
+
+#m314-gift-layer svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p320VideoExact) return;
+window.__p320VideoExact = 1;
+
+var GIFT_IDS = new Array(
+  "stellarrocket-10726",
+  "stellarrocket-117000",
+  "stellarrocket-68951"
+);
+var BASE_SIZE = 152;
+var TILT = 0.02;
+
+var STARS = new Array();
+for (var si = 0; si < 38; si++) {
+  STARS.push({
+    x: ((si * 73 + 17) % 100) / 100,
+    y: ((si * 41 + 9) % 62) / 100,
+    r: si % 5 === 0 ? 2.1 : 1.05,
+    cross: si % 6 === 0,
+    ph: si * 0.85
+  });
+}
+
+var TREES_BACK = new Array();
+for (var tb = 0; tb < 18; tb++) {
+  TREES_BACK.push({u: tb / 17, h: 56 + ((tb * 29) % 34), w: 22 + ((tb * 13) % 10)});
+}
+
+var TREES_FRONT = new Array();
+for (var tf = 0; tf < 15; tf++) {
+  TREES_FRONT.push({u: tf / 14, h: 72 + ((tf * 37) % 44), w: 26 + ((tf * 17) % 12)});
+}
+
+function tierColor(m, boomed) {
+  if (boomed) return {fg: "#ef4444", bg: "rgba(127, 29, 29, 0.58)", bd: "rgba(239, 68, 68, 0.48)", solid: "#dc2626"};
+  var v = Number(m) || 1.0;
+  if (v < 2.0) return {fg: "#22d3ee", bg: "rgba(12, 46, 66, 0.85)", bd: "rgba(34, 211, 238, 0.28)", solid: "#0284c7"};
+  if (v < 5.0) return {fg: "#22c55e", bg: "rgba(13, 52, 34, 0.85)", bd: "rgba(34, 197, 94, 0.28)", solid: "#15803d"};
+  if (v < 10.0) return {fg: "#f97316", bg: "rgba(66, 34, 14, 0.88)", bd: "rgba(249, 115, 22, 0.3)", solid: "#c2410c"};
+  return {fg: "#eab308", bg: "rgba(62, 48, 12, 0.88)", bd: "rgba(234, 179, 8, 0.32)", solid: "#a16207"};
+}
+
+window.crColor = function(m) {
+  return tierColor(m, false).fg;
+};
+
+var savedHist = new Array();
+
+function renderChips320(arr) {
+  var chips = document.getElementById("cr-chips");
+  if (!chips) return;
+  if (Array.isArray(arr)) savedHist = arr.slice(0, 18);
+
+  var boomed = (typeof crBoomAnim !== "undefined" && crBoomAnim > 0);
+  var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && !boomed);
+  var out = "";
+
+  if (flying || boomed) {
+    var liveVal = Math.max(1.01, Number(boomed ? crBoomX : crMult) || 1.01);
+    var lp = tierColor(liveVal, boomed);
+    out +=
+      '<span class="cr-chip live-pill' + (boomed ? " boom-pill" : "") + '" style="--chip-live-bg:' + lp.solid + '">' +
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none">' +
+          '<circle cx="12" cy="12" r="9" stroke="#fff" stroke-width="2"/>' +
+          '<path d="M12 7v5l3.2 2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' +
+        '</svg>' +
+        liveVal.toFixed(2) + 'x' +
+      '</span>';
+  }
+
+  for (var i = 0; i < savedHist.length; i++) {
+    var v = Math.max(1.01, Number(savedHist[i]) || 1.01);
+    var p = tierColor(v, false);
+    out +=
+      '<span class="cr-chip" style="--chip-fg:' + p.fg + ';--chip-bg:' + p.bg + ';--chip-bd:' + p.bd + '">' +
+        v.toFixed(2) + 'x' +
+      '</span>';
+  }
+  chips.innerHTML = out;
+}
+
+window.renderChips = function(arr) {
+  renderChips320(arr);
+};
+
+function drawPine(c, cx, baseY, w, h, col) {
+  c.fillStyle = col;
+  for (var i = 0; i < 4; i++) {
+    var topY = baseY - h + i * (h * 0.21);
+    var botY = topY + h * 0.36;
+    var halfW = w * (0.34 + i * 0.22);
+    c.beginPath();
+    c.moveTo(cx, topY);
+    c.lineTo(cx - halfW, botY);
+    c.lineTo(cx + halfW, botY);
+    c.closePath();
+    c.fill();
+  }
+}
+
+function drawCabin(c, x, baseY) {
+  c.save();
+  c.fillStyle = "#161d1c";
+  c.fillRect(x - 16, baseY - 18, 32, 18);
+  c.fillStyle = "#0e1413";
+  c.beginPath();
+  c.moveTo(x - 21, baseY - 17);
+  c.lineTo(x, baseY - 31);
+  c.lineTo(x + 21, baseY - 17);
+  c.closePath();
+  c.fill();
+  var wg = c.createRadialGradient(x - 4, baseY - 9, 1, x - 4, baseY - 9, 12);
+  wg.addColorStop(0, "rgba(254, 240, 138, 0.95)");
+  wg.addColorStop(0.5, "rgba(251, 191, 36, 0.35)");
+  wg.addColorStop(1, "rgba(251, 191, 36, 0)");
+  c.fillStyle = wg;
+  c.beginPath();
+  c.arc(x - 4, baseY - 9, 12, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = "#fef08a";
+  c.fillRect(x - 7, baseY - 12, 6, 5);
+  c.restore();
+}
+
+function drawAurora(c, w, h, tSec, liftPx) {
+  c.save();
+  c.globalCompositeOperation = "screen";
+  for (var b = 0; b < 3; b++) {
+    var baseY = h * (0.14 + b * 0.08) + liftPx * 0.08;
+    var wave = Math.sin(tSec * (0.55 + b * 0.14) + b * 1.9) * 14;
+    var grad = c.createLinearGradient(0, baseY - 46, 0, baseY + 54);
+    grad.addColorStop(0, "rgba(16, 185, 129, 0)");
+    grad.addColorStop(0.45, b === 1 ? "rgba(45, 212, 191, 0.24)" : "rgba(52, 211, 153, 0.22)");
+    grad.addColorStop(0.75, "rgba(16, 185, 129, 0.08)");
+    grad.addColorStop(1, "rgba(16, 185, 129, 0)");
+    c.fillStyle = grad;
+    c.beginPath();
+    c.moveTo(-20, baseY + 46);
+    c.bezierCurveTo(
+      w * 0.25, baseY - 38 + wave,
+      w * 0.62, baseY + 26 - wave,
+      w + 20, baseY - 26 + wave * 0.6
+    );
+    c.lineTo(w + 20, baseY + 56);
+    c.lineTo(-20, baseY + 56);
+    c.closePath();
+    c.fill();
+  }
+  c.restore();
+}
+
+function drawStarBurst(c, x, y, prog) {
+  var p = Math.max(0, Math.min(1, prog));
+  var alpha = p < 0.78 ? 1 : (1 - (p - 0.78) / 0.22);
+  var outerR = 36 + Math.sin(Math.min(1, p * 1.45) * Math.PI * 0.5) * 46;
+  var innerR = outerR * 0.27;
+  var rays = 12;
+
+  c.save();
+  c.translate(x, y);
+  c.rotate(p * 0.3);
+  c.globalAlpha = Math.max(0, alpha);
+  c.fillStyle = "#fbbf24";
+  c.strokeStyle = "#92400e";
+  c.lineWidth = 2;
+  c.beginPath();
+  for (var i = 0; i < rays * 2; i++) {
+    var r = (i % 2 === 0) ? outerR : innerR;
+    var a = (i * Math.PI) / rays;
+    if (i === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  c.closePath();
+  c.fill();
+  c.stroke();
+
+  c.strokeStyle = "#fde68a";
+  c.lineWidth = 2.4;
+  for (var k = 0; k < 4; k++) {
+    var ang = k * 1.45 + 0.3;
+    var d1 = outerR * 0.85;
+    var d2 = outerR * (1.28 + p * 0.2);
+    c.beginPath();
+    c.moveTo(Math.cos(ang) * d1, Math.sin(ang) * d1);
+    c.lineTo(Math.cos(ang) * d2, Math.sin(ang) * d2);
+    c.stroke();
+  }
+  c.restore();
+}
+
+function readBetLeftMs() {
+  try {
+    if (typeof crSched !== "undefined" && Array.isArray(crSched) && typeof serverMs === "function") {
+      var ms = serverMs();
+      var dur = (typeof BET_MS !== "undefined" && Number(BET_MS) > 0) ? Number(BET_MS) : 10000;
+      for (var i = 0; i < crSched.length; i++) {
+        var s = crSched[i];
+        if (ms >= s.start && ms < s.start + dur) {
+          return Math.max(0, dur - (ms - s.start));
+        }
+      }
+    }
+  } catch (e) {}
+  var node = document.getElementById("cr-timer");
+  var match = node ? (node.textContent || "").match(/(\d+)\s*с/) : null;
+  return match ? parseInt(match[1], 10) * 1000 : 0;
+}
+
+var wasBoomed = false;
+var boomAt = 0;
+var prevLabel = "";
+var swapAt = 0;
+var lastChipPaint = 0;
+
+window.drawCrash = function() {
+  var c = (typeof cctx !== "undefined") ? cctx : null;
+  if (!c) return;
+  var wrap = document.getElementById("cr-cvwrap");
+  var w = (wrap && wrap.clientWidth) || (typeof cW !== "undefined" && cW) || 340;
+  var h = (wrap && wrap.clientHeight) || (typeof cH !== "undefined" && cH) || 260;
+  var now = Date.now();
+  var tSec = performance.now() / 1000;
+
+  var active = (typeof isCrash !== "undefined" && isCrash);
+  var isBet = (typeof crPhase !== "undefined" && crPhase === "bet");
+  var boomed = (typeof crBoomAnim !== "undefined" && crBoomAnim > 0);
+  var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && !boomed);
+  var mVal = Math.max(1.01, Number(boomed ? crBoomX : (flying ? crMult : 1.01)) || 1.01);
+
+  /* Точная центральная позиция и угол ракеты из видео */
+  var rx = w * 0.5 + (flying ? Math.sin(tSec * 2.2) * 3.5 : 0);
+  var ry = h * 0.58 + (flying ? Math.cos(tSec * 2.6) * 3.0 : 0);
+  var angle = flying ? (-0.06 + Math.sin(tSec * 3.1) * 0.02) : -0.06;
+
+  window.crRocketX = rx;
+  window.crRocketY = ry;
+
+  if (boomed && !wasBoomed) {
+    boomAt = now;
+  }
+  wasBoomed = boomed;
+
+  var lift = flying
+    ? Math.min(130, (typeof crFlyT !== "undefined" ? crFlyT : 0) * 62)
+    : (boomed ? 130 : 0);
+
+  c.save();
+  if (typeof crShake !== "undefined" && crShake > 0.4) {
+    c.translate((Math.random() - 0.5) * crShake, (Math.random() - 0.5) * crShake);
+  }
+
+  /* 1. Фон ночного неба */
+  var sky = c.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#050b12");
+  sky.addColorStop(0.55, "#091716");
+  sky.addColorStop(1, "#070c0d");
+  c.fillStyle = sky;
+  c.fillRect(-10, -10, w + 20, h + 20);
+
+  /* 2. Северное сияние */
+  drawAurora(c, w, h, tSec, lift);
+
+  /* 3. Звёзды */
+  for (var si = 0; si < STARS.length; si++) {
+    var st = STARS[si];
+    var sx = st.x * w;
+    var sy = st.y * h + ((lift * 0.14) % (h * 0.5));
+    var al = 0.25 + 0.65 * Math.abs(Math.sin(tSec * 1.8 + st.ph));
+    c.fillStyle = "rgba(226, 252, 240, " + al.toFixed(2) + ")";
+    if (st.cross) {
+      c.fillRect(sx - 3, sy - 0.6, 6, 1.2);
+      c.fillRect(sx - 0.6, sy - 3, 1.2, 6);
+    } else {
+      c.beginPath();
+      c.arc(sx, sy, st.r, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+
+  /* 4. Ёлки и домик с тёплым окном */
+  var horizonY = h - 4 + lift;
+  if (horizonY < h + 115) {
+    for (var b = 0; b < TREES_BACK.length; b++) {
+      var bt = TREES_BACK[b];
+      drawPine(c, bt.u * w, horizonY - 4, bt.w, bt.h, "#0c1714");
+    }
+    for (var f = 0; f < TREES_FRONT.length; f++) {
+      var ft = TREES_FRONT[f];
+      drawPine(c, ft.u * w, horizonY + 4, ft.w, ft.h, "#070d0c");
+    }
+    drawCabin(c, w * 0.72, horizonY - 2);
+  }
+
+  /* 5. Тонкая цветная дуга из левого нижнего угла строго в сопло ракеты */
+  var pal = tierColor(mVal, boomed);
+  var pxSize = Math.round(BASE_SIZE * Math.max(0.86, Math.min(1.18, w / 350)));
+  var nozzleX = rx - Math.cos(angle) * (pxSize * 0.24);
+  var nozzleY = ry - Math.sin(angle) * (pxSize * 0.24) + pxSize * 0.17;
+  var ctrlX = nozzleX * 0.56;
+  var ctrlY = nozzleY + (h - nozzleY) * 0.28;
+
+  if (flying || (boomed && now - (boomAt || now) < 420)) {
+    c.save();
+    c.lineCap = "round";
+    c.strokeStyle = pal.fg;
+    c.lineWidth = 2.6;
+    c.beginPath();
+    c.moveTo(-10, h + 8);
+    c.quadraticCurveTo(ctrlX, ctrlY, nozzleX, nozzleY);
+    c.stroke();
+    c.restore();
+  }
+
+  /* 6. NFT-ракета в центре полёта (скрывается на отсчёте и в момент взрыва) */
+  var giftLayer = document.getElementById("m314-gift-layer");
+  if (giftLayer) {
+    if (active && flying) {
+      giftLayer.style.width = pxSize + "px";
+      giftLayer.style.height = pxSize + "px";
+      giftLayer.style.visibility = "visible";
+      giftLayer.style.opacity = "1";
+      giftLayer.style.transform =
+        "translate3d(" + (rx - pxSize / 2).toFixed(1) + "px," +
+        (ry - pxSize / 2).toFixed(1) + "px,0) rotate(" +
+        (angle + TILT).toFixed(4) + "rad)";
+    } else {
+      giftLayer.style.opacity = "0";
+      giftLayer.style.visibility = "hidden";
+    }
+  }
+
+  /* 7. Отсчёт 10..1 и GO, множитель над ракетой, 12-лучевая звезда и красный финал */
+  if (isBet && !boomed) {
+    var leftMs = readBetLeftMs();
+    var secLeft = leftMs > 0 ? Math.min(10, Math.ceil(leftMs / 1000)) : 0;
+    if (secLeft >= 1) {
+      var label = leftMs <= 850 ? "GO" : String(secLeft);
+      if (label !== prevLabel) {
+        prevLabel = label;
+        swapAt = now;
+      }
+      var swapP = Math.min(1, (now - swapAt) / 220);
+      c.save();
+      c.font = "900 " + Math.round(h * 0.34) + "px Segoe UI, sans-serif";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.shadowColor = "rgba(255, 255, 255, 0.82)";
+      c.shadowBlur = 24;
+      c.globalAlpha = 0.4 + 0.6 * swapP;
+      c.fillStyle = "#ffffff";
+      c.fillText(label, w * 0.5, h * 0.44);
+      c.restore();
+    }
+  } else if (flying) {
+    var numStr = mVal.toFixed(2);
+    c.save();
+    c.font = "800 34px Segoe UI, sans-serif";
+    c.textBaseline = "middle";
+    var numW = c.measureText(numStr).width;
+    var xW = c.measureText("x").width;
+    var bx = w * 0.5 - (numW + xW) / 2;
+    var by = h * 0.21;
+    c.textAlign = "left";
+    c.shadowColor = "rgba(0, 0, 0, 0.55)";
+    c.shadowBlur = 12;
+    c.fillStyle = "#ffffff";
+    c.fillText(numStr, bx, by);
+    c.fillStyle = pal.fg;
+    c.fillText("x", bx + numW + 1, by);
+    c.restore();
+  } else if (boomed) {
+    var elapsedBoom = Math.max(0, now - (boomAt || now));
+    if (elapsedBoom < 420) {
+      drawStarBurst(c, rx, ry, elapsedBoom / 420);
+    } else {
+      c.save();
+      c.font = "900 42px Segoe UI, sans-serif";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillStyle = "#ef4444";
+      c.shadowColor = "rgba(239, 68, 68, 0.45)";
+      c.shadowBlur = 16;
+      c.fillText(mVal.toFixed(2) + "x", w * 0.5, h * 0.48);
+      c.restore();
+    }
+  }
+
+  c.restore();
+
+  if (now - lastChipPaint >= 90) {
+    lastChipPaint = now;
+    renderChips320(null);
+  }
+};
+})();
+</script>
+<!-- ===== /ПАКЕТ 320 ===== -->
 </body>
 </html>
