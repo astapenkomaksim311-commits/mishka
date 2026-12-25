@@ -33628,8 +33628,8 @@ ensureRotor();
 })();
 </script>
 <!-- ===== /ПАКЕТ 309 ===== -->
-<!-- ===== ПАКЕТ 310 · ПОЛНАЯ ПЕРЕДЕЛКА РЕЖИМА КРАШ (СЕВЕРНОЕ СИЯНИЕ, ОТСЧЁТ 4-3-2-1-GO, КРАСНАЯ РАКЕТА, ЛУЧ И ВСПЫШКА) ===== -->
-<style id="m310-crash-video-style">
+<!-- ===== ПАКЕТ 312 · ЕДИНЫЙ КРАШ (ОТСЧЁТ 10..1 ПО ЦЕНТРУ, БЕЗ НИЖНЕЙ СТРОКИ, ТИКАНЬЕ, РАКЕТА 1-В-1, ЯРКИЙ ЛУЧ, ВЗРЫВ И ЗВУК) ===== -->
+<style id="m312-crash-style">
 #crash-screen {
   background: #070d14 !important;
   animation: none !important;
@@ -33654,7 +33654,8 @@ ensureRotor();
   overflow: hidden !important;
 }
 
-/* Старые текстовые оверлеи и дымку отключаем — цифры, GO и икс рисуются прямо на канвасе как на видео */
+/* Убираем нижнюю строку отсчёта и старые текстовые оверлеи — всё рисуется прямо по центру канваса */
+#cr-timerline,
 #cr-mult,
 #cr-mult::before,
 #cr179-mood,
@@ -33676,8 +33677,7 @@ ensureRotor();
   z-index: 5 !important;
 }
 
-/* Нижняя дорожка капсул с круглой иконкой часов слева */
-#m310-chips-bar {
+#m312-chips-bar {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -33685,7 +33685,7 @@ ensureRotor();
   padding: 2px 2px;
 }
 
-#m310-clock-btn {
+#m312-clock-btn {
   flex: 0 0 32px;
   width: 32px;
   height: 32px;
@@ -33748,10 +33748,221 @@ ensureRotor();
 <script>
 (function(){
 "use strict";
-if (window.__p310CrashVideo) return;
-window.__p310CrashVideo = 1;
+if (window.__p312CrashAll) return;
+window.__p312CrashAll = 1;
 
-/* Цветовая схема точно по кадрам видео: голубой -> зелёный -> оранжевый -> жёлтый -> красный при взрыве */
+/* ===== 1. НЕЗАВИСИМЫЙ АУДИО-ДВИЖОК (ТИКИ 10..1, ВЗЛЁТ, ПОЛЁТ, ВЗРЫВ) ===== */
+var crAudio = null;
+var crMaster = null;
+var flightNodes = null;
+
+function ensureCrashAudio() {
+  if (!crAudio) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      crAudio = new AC();
+      crMaster = crAudio.createGain();
+      crMaster.gain.value = 0.72;
+      crMaster.connect(crAudio.destination);
+    } catch (e) {
+      return null;
+    }
+  }
+  if (crAudio.state === "suspended") {
+    try { crAudio.resume(); } catch (e) {}
+  }
+  return crAudio;
+}
+
+["pointerdown", "touchstart", "click"].forEach(function(ev) {
+  document.addEventListener(ev, ensureCrashAudio, {passive: true, capture: true});
+});
+
+function makeNoiseBuffer(c, sec) {
+  var len = Math.max(1, Math.floor(c.sampleRate * sec));
+  var buf = c.createBuffer(1, len, c.sampleRate);
+  var ch = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) {
+    ch[i] = Math.random() * 2 - 1;
+  }
+  return buf;
+}
+
+/* Чёткое тиканье на каждую секунду от 10 до 1 (на 3..1 чуть выше и ярче) */
+function playTickSfx(secLeft) {
+  var c = ensureCrashAudio();
+  if (!c || !crMaster || c.state !== "running") return;
+  try {
+    var t = c.currentTime;
+    var urgent = secLeft <= 3;
+    var o = c.createOscillator();
+    var g = c.createGain();
+    o.type = urgent ? "triangle" : "sine";
+    o.frequency.setValueAtTime(secLeft === 1 ? 1320 : (urgent ? 1046 : 784), t);
+    o.frequency.exponentialRampToValueAtTime(secLeft === 1 ? 880 : 520, t + 0.065);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(urgent ? 0.24 : 0.15, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
+    o.connect(g);
+    g.connect(crMaster);
+    o.start(t);
+    o.stop(t + 0.095);
+  } catch (e) {}
+}
+
+function playLaunchSfx() {
+  var c = ensureCrashAudio();
+  if (!c || !crMaster || c.state !== "running") return;
+  try {
+    var t = c.currentTime;
+
+    var src = c.createBufferSource();
+    src.buffer = makeNoiseBuffer(c, 0.95);
+    var bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(260, t);
+    bp.frequency.exponentialRampToValueAtTime(1650, t + 0.72);
+    bp.Q.value = 1.4;
+    var ng = c.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.linearRampToValueAtTime(0.32, t + 0.08);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    src.connect(bp);
+    bp.connect(ng);
+    ng.connect(crMaster);
+    src.start(t);
+
+    var osc = c.createOscillator();
+    var og = c.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(95, t);
+    osc.frequency.exponentialRampToValueAtTime(420, t + 0.65);
+    og.gain.setValueAtTime(0.0001, t);
+    og.gain.linearRampToValueAtTime(0.24, t + 0.05);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+    osc.connect(og);
+    og.connect(crMaster);
+    osc.start(t);
+    osc.stop(t + 0.76);
+  } catch (e) {}
+}
+
+function updateFlightSfx(active, mVal) {
+  if (!active) {
+    if (flightNodes && crAudio) {
+      try {
+        var nowStop = crAudio.currentTime;
+        flightNodes.gain.gain.cancelScheduledValues(nowStop);
+        flightNodes.gain.gain.setTargetAtTime(0.0001, nowStop, 0.05);
+        var oldSrc = flightNodes.noise;
+        var oldOsc = flightNodes.osc;
+        setTimeout(function() {
+          try { oldSrc.stop(); } catch (e) {}
+          try { oldOsc.stop(); } catch (e) {}
+        }, 220);
+      } catch (e) {}
+      flightNodes = null;
+    }
+    return;
+  }
+
+  var c = ensureCrashAudio();
+  if (!c || !crMaster || c.state !== "running") return;
+
+  if (!flightNodes) {
+    try {
+      var nSrc = c.createBufferSource();
+      nSrc.buffer = makeNoiseBuffer(c, 2.0);
+      nSrc.loop = true;
+
+      var nFilter = c.createBiquadFilter();
+      nFilter.type = "bandpass";
+      nFilter.frequency.value = 520;
+      nFilter.Q.value = 1.1;
+
+      var nGain = c.createGain();
+      nGain.gain.value = 0.28;
+
+      var tOsc = c.createOscillator();
+      tOsc.type = "sine";
+      tOsc.frequency.value = 135;
+
+      var tGain = c.createGain();
+      tGain.gain.value = 0.22;
+
+      var bus = c.createGain();
+      bus.gain.setValueAtTime(0.0001, c.currentTime);
+      bus.gain.setTargetAtTime(0.22, c.currentTime, 0.14);
+
+      nSrc.connect(nFilter);
+      nFilter.connect(nGain);
+      nGain.connect(bus);
+      tOsc.connect(tGain);
+      tGain.connect(bus);
+      bus.connect(crMaster);
+
+      nSrc.start();
+      tOsc.start();
+
+      flightNodes = {
+        noise: nSrc,
+        filter: nFilter,
+        osc: tOsc,
+        gain: bus
+      };
+    } catch (e) {
+      return;
+    }
+  }
+
+  try {
+    var k = Math.min(1, Math.log(Math.max(1, mVal)) / Math.log(25));
+    var now = c.currentTime;
+    flightNodes.filter.frequency.setTargetAtTime(480 + k * 1450, now, 0.08);
+    flightNodes.osc.frequency.setTargetAtTime(125 + k * 310, now, 0.08);
+    flightNodes.gain.gain.setTargetAtTime(0.18 + k * 0.12, now, 0.1);
+  } catch (e) {}
+}
+
+function playBoomSfx() {
+  updateFlightSfx(false, 1);
+  var c = ensureCrashAudio();
+  if (!c || !crMaster || c.state !== "running") return;
+  try {
+    var t = c.currentTime;
+
+    var sub = c.createOscillator();
+    var sg = c.createGain();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(140, t);
+    sub.frequency.exponentialRampToValueAtTime(30, t + 0.68);
+    sg.gain.setValueAtTime(0.0001, t);
+    sg.gain.linearRampToValueAtTime(0.55, t + 0.012);
+    sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.78);
+    sub.connect(sg);
+    sg.connect(crMaster);
+    sub.start(t);
+    sub.stop(t + 0.82);
+
+    var blast = c.createBufferSource();
+    blast.buffer = makeNoiseBuffer(c, 1.05);
+    var lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(1900, t);
+    lp.frequency.exponentialRampToValueAtTime(160, t + 0.92);
+    var bg = c.createGain();
+    bg.gain.setValueAtTime(0.0001, t);
+    bg.gain.linearRampToValueAtTime(0.46, t + 0.015);
+    bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.98);
+    blast.connect(lp);
+    lp.connect(bg);
+    bg.connect(crMaster);
+    blast.start(t);
+  } catch (e) {}
+}
+
+/* ===== 2. ПОЛОСА ИСТОРИИ КОЭФФИЦИЕНТОВ С ЧАСАМИ СЛЕВА ===== */
 function tierPalette(m, isBoom) {
   if (isBoom) {
     return {
@@ -33798,16 +34009,15 @@ window.crColor = function(m) {
   return tierPalette(m, false).fg;
 };
 
-/* Монтируем круглую иконку часов слева от #cr-chips */
 function mountClockBar() {
   var chips = document.getElementById("cr-chips");
   if (!chips || !chips.parentNode) return;
-  if (document.getElementById("m310-chips-bar")) return;
+  if (document.getElementById("m312-chips-bar")) return;
   var bar = document.createElement("div");
-  bar.id = "m310-chips-bar";
+  bar.id = "m312-chips-bar";
   var btn = document.createElement("button");
   btn.type = "button";
-  btn.id = "m310-clock-btn";
+  btn.id = "m312-clock-btn";
   btn.setAttribute("aria-label", "История раундов");
   btn.innerHTML =
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none">' +
@@ -33863,13 +34073,13 @@ window.renderChips = function(arr) {
   renderHistoryWithLive(arr);
 };
 
-/* Генерация звёзд, ёлок и мелких частиц вокруг ракеты */
-var SKY_STARS = new Array();
-for (var si = 0; si < 38; si++) {
-  SKY_STARS.push({
-    x: (si * 73 + 17) % 100 / 100,
-    y: (si * 41 + 9) % 62 / 100,
-    r: (si % 5 === 0) ? 2.1 : 1.05,
+/* ===== 3. СЦЕНА: ПОЛЯРНЫЙ ФОН, ПЕРЕЛИВАЮЩИЙСЯ ЛУЧ, РАКЕТА 1-В-1 И ОБЪЁМНЫЙ ВЗРЫВ ===== */
+var STARS = new Array();
+for (var si = 0; si < 42; si++) {
+  STARS.push({
+    x: ((si * 73 + 17) % 100) / 100,
+    y: ((si * 41 + 9) % 62) / 100,
+    r: si % 5 === 0 ? 2.1 : 1.05,
     cross: si % 6 === 0,
     ph: si * 0.85
   });
@@ -33877,35 +34087,26 @@ for (var si = 0; si < 38; si++) {
 
 var TREES_BACK = new Array();
 for (var tb = 0; tb < 18; tb++) {
-  TREES_BACK.push({
-    u: tb / 17,
-    h: 56 + ((tb * 29) % 34),
-    w: 22 + ((tb * 13) % 10)
-  });
+  TREES_BACK.push({u: tb / 17, h: 56 + ((tb * 29) % 34), w: 22 + ((tb * 13) % 10)});
 }
 
 var TREES_FRONT = new Array();
 for (var tf = 0; tf < 15; tf++) {
-  TREES_FRONT.push({
-    u: tf / 14,
-    h: 72 + ((tf * 37) % 44),
-    w: 26 + ((tf * 17) % 12)
-  });
+  TREES_FRONT.push({u: tf / 14, h: 72 + ((tf * 37) % 44), w: 26 + ((tf * 17) % 12)});
 }
 
 var FLOAT_BITS = new Array();
-for (var fb = 0; fb < 8; fb++) {
+for (var fb = 0; fb < 9; fb++) {
   FLOAT_BITS.push({
-    t: fb / 8,
-    off: ((fb % 2 === 0) ? -1 : 1) * (14 + (fb * 7) % 18),
+    t: fb / 9,
+    off: (fb % 2 === 0 ? -1 : 1) * (15 + ((fb * 7) % 19)),
     kind: fb % 3
   });
 }
 
 function drawPine(c, cx, baseY, w, h, col) {
   c.fillStyle = col;
-  var tiers = 4;
-  for (var i = 0; i < tiers; i++) {
+  for (var i = 0; i < 4; i++) {
     var topY = baseY - h + i * (h * 0.21);
     var botY = topY + h * 0.36;
     var halfW = w * (0.34 + i * 0.22);
@@ -33931,14 +34132,13 @@ function drawCabin(c, x, baseY) {
   c.fill();
   c.fillStyle = "#222927";
   c.fillRect(x + 7, baseY - 29, 4, 8);
-  /* Тёплое окно */
-  var wg = c.createRadialGradient(x - 4, baseY - 9, 1, x - 4, baseY - 9, 12);
-  wg.addColorStop(0, "rgba(254, 240, 138, 0.95)");
-  wg.addColorStop(0.5, "rgba(251, 191, 36, 0.35)");
+  var wg = c.createRadialGradient(x - 4, baseY - 9, 1, x - 4, baseY - 9, 13);
+  wg.addColorStop(0, "rgba(254, 240, 138, 0.96)");
+  wg.addColorStop(0.5, "rgba(251, 191, 36, 0.38)");
   wg.addColorStop(1, "rgba(251, 191, 36, 0)");
   c.fillStyle = wg;
   c.beginPath();
-  c.arc(x - 4, baseY - 9, 12, 0, Math.PI * 2);
+  c.arc(x - 4, baseY - 9, 13, 0, Math.PI * 2);
   c.fill();
   c.fillStyle = "#fef08a";
   c.fillRect(x - 7, baseY - 12, 6, 5);
@@ -33948,13 +34148,12 @@ function drawCabin(c, x, baseY) {
 function drawAurora(c, w, h, tSec, liftPx) {
   c.save();
   c.globalCompositeOperation = "screen";
-  var bands = 3;
-  for (var b = 0; b < bands; b++) {
+  for (var b = 0; b < 3; b++) {
     var baseY = h * (0.14 + b * 0.08) + liftPx * 0.08;
     var wave = Math.sin(tSec * (0.55 + b * 0.14) + b * 1.9) * 14;
-    var grad = c.createLinearGradient(0, baseY - 46, 0, baseY + 54);
+    var grad = c.createLinearGradient(0, baseY - 48, 0, baseY + 56);
     grad.addColorStop(0, "rgba(16, 185, 129, 0)");
-    grad.addColorStop(0.45, b === 1 ? "rgba(45, 212, 191, 0.24)" : "rgba(52, 211, 153, 0.22)");
+    grad.addColorStop(0.45, b === 1 ? "rgba(45, 212, 191, 0.25)" : "rgba(52, 211, 153, 0.22)");
     grad.addColorStop(0.75, "rgba(16, 185, 129, 0.08)");
     grad.addColorStop(1, "rgba(16, 185, 129, 0)");
     c.fillStyle = grad;
@@ -33973,41 +34172,120 @@ function drawAurora(c, w, h, tSec, liftPx) {
   c.restore();
 }
 
-/* Глянцевая красная ракета с белым значком 18+ и голубым реактивным соплом как на видео */
-function drawVideoRocket(c, x, y, angle, tSec, mVal) {
+function qPoint(p0, p1, p2, t) {
+  var u = 1 - t;
+  return {
+    x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
+    y: u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y
+  };
+}
+
+function drawIridescentBeam(c, sx, sy, ctrlX, ctrlY, ex, ey, tSec, mVal, boomed) {
+  var p0 = {x: sx, y: sy};
+  var p1 = {x: ctrlX, y: ctrlY};
+  var p2 = {x: ex, y: ey};
+  var steps = 28;
+  var baseHue = boomed
+    ? 352
+    : (192 + Math.min(130, Math.log(Math.max(1, mVal)) * 42) + Math.sin(tSec * 1.4) * 18);
+
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  c.lineCap = "round";
+  c.lineJoin = "round";
+
+  var area = c.createLinearGradient(sx, ey, ex, sy);
+  area.addColorStop(0, "hsla(" + (baseHue - 18).toFixed(0) + ", 95%, 62%, 0.03)");
+  area.addColorStop(0.55, "hsla(" + (baseHue + 18).toFixed(0) + ", 96%, 64%, 0.16)");
+  area.addColorStop(1, "hsla(" + (baseHue + 46).toFixed(0) + ", 98%, 68%, 0.28)");
+  c.fillStyle = area;
+  c.beginPath();
+  c.moveTo(sx, sy);
+  c.quadraticCurveTo(ctrlX, ctrlY, ex, ey);
+  c.lineTo(ex, sy);
+  c.closePath();
+  c.fill();
+
+  for (var i = 0; i < steps; i++) {
+    var t0 = i / steps;
+    var t1 = (i + 1) / steps;
+    var a = qPoint(p0, p1, p2, t0);
+    var b = qPoint(p0, p1, p2, t1);
+    var hue = (baseHue + t0 * 68 - tSec * 52) % 360;
+    if (hue < 0) hue += 360;
+    if (boomed) {
+      hue = 346 + Math.sin(t0 * 5 - tSec * 6) * 14;
+    }
+    var alphaScale = 0.35 + 0.65 * t1;
+
+    c.strokeStyle = "hsla(" + hue.toFixed(0) + ", 98%, 62%, " + (0.28 * alphaScale).toFixed(3) + ")";
+    c.lineWidth = 10 + t1 * 12;
+    c.beginPath();
+    c.moveTo(a.x, a.y);
+    c.lineTo(b.x, b.y);
+    c.stroke();
+
+    c.strokeStyle = "hsla(" + ((hue + 14) % 360).toFixed(0) + ", 100%, 70%, " + (0.88 * alphaScale).toFixed(3) + ")";
+    c.lineWidth = 3.2 + t1 * 3.8;
+    c.beginPath();
+    c.moveTo(a.x, a.y);
+    c.lineTo(b.x, b.y);
+    c.stroke();
+
+    c.strokeStyle = "rgba(255, 255, 255, " + (0.72 * alphaScale).toFixed(3) + ")";
+    c.lineWidth = 1.2 + t1 * 1.4;
+    c.beginPath();
+    c.moveTo(a.x, a.y);
+    c.lineTo(b.x, b.y);
+    c.stroke();
+  }
+
+  var pulseT = (tSec * 0.92) % 1;
+  var pt = qPoint(p0, p1, p2, pulseT);
+  var orb = c.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, 18);
+  orb.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+  orb.addColorStop(0.45, "hsla(" + ((baseHue + 35) % 360).toFixed(0) + ", 100%, 72%, 0.55)");
+  orb.addColorStop(1, "rgba(255, 255, 255, 0)");
+  c.fillStyle = orb;
+  c.beginPath();
+  c.arc(pt.x, pt.y, 18, 0, Math.PI * 2);
+  c.fill();
+
+  c.restore();
+}
+
+function drawExactVideoRocket(c, x, y, angle, tSec, mVal) {
   c.save();
   c.translate(x, y);
   c.rotate(angle);
 
-  var bob = Math.sin(tSec * 22) * 0.06;
-  var scale = 1.02 + Math.min(0.08, (mVal - 1) * 0.006);
+  var bob = Math.sin(tSec * 24) * 0.06;
+  var scale = 1.04 + Math.min(0.08, (mVal - 1) * 0.006);
   c.scale(scale, scale);
 
-  /* Мягкий полупрозрачный воздушный кокон вокруг корпуса */
-  var aura = c.createRadialGradient(4, 0, 8, -4, 0, 56);
-  aura.addColorStop(0, "rgba(241, 245, 249, 0.22)");
-  aura.addColorStop(0.6, "rgba(148, 163, 184, 0.1)");
-  aura.addColorStop(1, "rgba(148, 163, 184, 0)");
+  var aura = c.createRadialGradient(4, 0, 8, -4, 0, 58);
+  aura.addColorStop(0, "rgba(241, 245, 249, 0.25)");
+  aura.addColorStop(0.6, "rgba(125, 211, 252, 0.12)");
+  aura.addColorStop(1, "rgba(125, 211, 252, 0)");
   c.fillStyle = aura;
   c.beginPath();
-  c.ellipse(-4, 0, 56, 31, 0, 0, Math.PI * 2);
+  c.ellipse(-4, 0, 58, 32, 0, 0, Math.PI * 2);
   c.fill();
 
-  /* Реактивное голубое пламя из сопла */
-  var flameLen = (20 + Math.min(18, (mVal - 1) * 1.1)) * (1 + bob);
+  var flameLen = (24 + Math.min(22, (mVal - 1) * 1.25)) * (1 + bob);
   var fg = c.createLinearGradient(-34, 0, -34 - flameLen, 0);
-  fg.addColorStop(0, "rgba(224, 242, 254, 0.96)");
-  fg.addColorStop(0.45, "rgba(56, 189, 248, 0.85)");
+  fg.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+  fg.addColorStop(0.32, "rgba(125, 211, 252, 0.92)");
+  fg.addColorStop(0.72, "rgba(56, 189, 248, 0.65)");
   fg.addColorStop(1, "rgba(37, 99, 235, 0)");
   c.fillStyle = fg;
   c.beginPath();
-  c.moveTo(-33, -10);
-  c.quadraticCurveTo(-36 - flameLen * 0.7, 0, -34 - flameLen, 0);
-  c.quadraticCurveTo(-36 - flameLen * 0.7, 0, -33, 10);
+  c.moveTo(-33, -10.5);
+  c.quadraticCurveTo(-36 - flameLen * 0.72, 0, -34 - flameLen, 0);
+  c.quadraticCurveTo(-36 - flameLen * 0.72, 0, -33, 10.5);
   c.closePath();
   c.fill();
 
-  /* Заднее кольцо сопла (сине-розовый обод + кристалл внутри) */
   c.save();
   c.translate(-32, 0);
   c.fillStyle = "#1d4ed8";
@@ -34027,7 +34305,6 @@ function drawVideoRocket(c, x, y, angle, tSec, mVal) {
   c.fill();
   c.restore();
 
-  /* Верхний и нижний плавники */
   var finGrad = c.createLinearGradient(-28, -28, 2, -6);
   finGrad.addColorStop(0, "#be123c");
   finGrad.addColorStop(0.55, "#f43f5e");
@@ -34047,7 +34324,6 @@ function drawVideoRocket(c, x, y, angle, tSec, mVal) {
   c.closePath();
   c.fill();
 
-  /* Основной каплевидный корпус ракеты */
   var bodyG = c.createLinearGradient(0, -24, 0, 24);
   bodyG.addColorStop(0, "#fda4af");
   bodyG.addColorStop(0.24, "#e11d48");
@@ -34061,10 +34337,9 @@ function drawVideoRocket(c, x, y, angle, tSec, mVal) {
   c.closePath();
   c.fill();
 
-  /* Яркий глянцевый блик сверху корпуса */
   var gloss = c.createLinearGradient(-16, -18, 30, -2);
-  gloss.addColorStop(0, "rgba(255, 255, 255, 0.72)");
-  gloss.addColorStop(0.65, "rgba(255, 228, 230, 0.34)");
+  gloss.addColorStop(0, "rgba(255, 255, 255, 0.78)");
+  gloss.addColorStop(0.65, "rgba(255, 228, 230, 0.36)");
   gloss.addColorStop(1, "rgba(255, 255, 255, 0)");
   c.fillStyle = gloss;
   c.beginPath();
@@ -34074,7 +34349,6 @@ function drawVideoRocket(c, x, y, angle, tSec, mVal) {
   c.closePath();
   c.fill();
 
-  /* Боковое крылышко по центру */
   c.fillStyle = "#fb7185";
   c.strokeStyle = "#881337";
   c.lineWidth = 1.5;
@@ -34086,7 +34360,6 @@ function drawVideoRocket(c, x, y, angle, tSec, mVal) {
   c.fill();
   c.stroke();
 
-  /* Круглый иллюминатор с надписью 18+ */
   c.fillStyle = "#f8fafc";
   c.strokeStyle = "#64748b";
   c.lineWidth = 2.4;
@@ -34104,54 +34377,127 @@ function drawVideoRocket(c, x, y, angle, tSec, mVal) {
   c.restore();
 }
 
-/* Золотая 12-лучевая вспышка-звезда в момент взрыва как на кадре 00:31 */
-function drawStarBurstBoom(c, x, y, prog) {
-  var p = Math.max(0, Math.min(1, prog));
-  var alpha = p < 0.75 ? 1 : (1 - (p - 0.75) / 0.25);
-  var outerR = 30 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 44;
-  var innerR = outerR * 0.28;
-  var rays = 12;
+var BOOM_SPARKS = new Array();
+var BOOM_PUFFS = new Array();
+
+function spawnCinematicBoom(x, y) {
+  BOOM_SPARKS = new Array();
+  BOOM_PUFFS = new Array();
+  var colors = new Array("#ffffff", "#fef08a", "#fb923c", "#fb7185", "#38bdf8");
+  for (var i = 0; i < 36; i++) {
+    var ang = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.25;
+    var spd = 75 + Math.random() * 195;
+    BOOM_SPARKS.push({
+      x: x,
+      y: y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 24,
+      r: 1.8 + Math.random() * 2.8,
+      col: colors[i % colors.length]
+    });
+  }
+  for (var j = 0; j < 11; j++) {
+    var pa = Math.random() * Math.PI * 2;
+    var pd = 8 + Math.random() * 34;
+    BOOM_PUFFS.push({
+      dx: Math.cos(pa) * pd,
+      dy: Math.sin(pa) * pd,
+      baseR: 16 + Math.random() * 18,
+      warm: j % 2 === 0
+    });
+  }
+}
+
+function drawCinematicBoom(c, x, y, elapsedSec) {
+  var p = Math.max(0, Math.min(1, elapsedSec / 0.72));
+  var fade = 1 - Math.pow(p, 1.6);
 
   c.save();
-  c.translate(x, y);
-  c.rotate(p * 0.35);
-  c.globalAlpha = Math.max(0, alpha);
+  c.globalCompositeOperation = "lighter";
 
-  c.fillStyle = "#fbbf24";
-  c.strokeStyle = "#92400e";
-  c.lineWidth = 2;
-  c.beginPath();
-  for (var i = 0; i < rays * 2; i++) {
-    var r = (i % 2 === 0) ? outerR : innerR;
-    var a = (i * Math.PI) / rays;
-    var px = Math.cos(a) * r;
-    var py = Math.sin(a) * r;
-    if (i === 0) c.moveTo(px, py);
-    else c.lineTo(px, py);
-  }
-  c.closePath();
-  c.fill();
-  c.stroke();
-
-  c.strokeStyle = "#fde68a";
-  c.lineWidth = 2.4;
-  for (var k = 0; k < 4; k++) {
-    var ang = k * 1.45 + 0.3;
-    var d1 = outerR * 0.85;
-    var d2 = outerR * (1.28 + p * 0.2);
+  for (var ring = 0; ring < 2; ring++) {
+    var rp = Math.max(0, Math.min(1, (elapsedSec - ring * 0.08) / 0.56));
+    if (rp <= 0 || rp >= 1) continue;
+    var rad = 16 + rp * (ring === 0 ? 112 : 84);
+    c.strokeStyle = ring === 0
+      ? "rgba(254, 240, 138, " + ((1 - rp) * 0.85).toFixed(3) + ")"
+      : "rgba(251, 113, 133, " + ((1 - rp) * 0.7).toFixed(3) + ")";
+    c.lineWidth = (1 - rp) * (ring === 0 ? 5.5 : 3.5);
     c.beginPath();
-    c.moveTo(Math.cos(ang) * d1, Math.sin(ang) * d1);
-    c.lineTo(Math.cos(ang) * d2, Math.sin(ang) * d2);
+    c.arc(x, y, rad, 0, Math.PI * 2);
     c.stroke();
   }
+
+  var coreR = 22 + Math.sin(Math.min(1, p * 1.4) * Math.PI * 0.5) * 66;
+  var core = c.createRadialGradient(x, y, 2, x, y, coreR);
+  core.addColorStop(0, "rgba(255, 255, 255, " + Math.max(0, fade).toFixed(3) + ")");
+  core.addColorStop(0.32, "rgba(253, 224, 71, " + Math.max(0, fade * 0.88).toFixed(3) + ")");
+  core.addColorStop(0.68, "rgba(249, 115, 22, " + Math.max(0, fade * 0.52).toFixed(3) + ")");
+  core.addColorStop(1, "rgba(225, 29, 72, 0)");
+  c.fillStyle = core;
+  c.beginPath();
+  c.arc(x, y, coreR, 0, Math.PI * 2);
+  c.fill();
+
+  for (var j = 0; j < BOOM_PUFFS.length; j++) {
+    var pf = BOOM_PUFFS[j];
+    var px = x + pf.dx * (1 + p * 1.4);
+    var py = y + pf.dy * (1 + p * 1.4) - p * 14;
+    var pr = pf.baseR * (0.7 + p * 1.15);
+    var pg = c.createRadialGradient(px, py, 1, px, py, pr);
+    pg.addColorStop(0, pf.warm
+      ? "rgba(251, 146, 60, " + (fade * 0.34).toFixed(3) + ")"
+      : "rgba(244, 63, 94, " + (fade * 0.28).toFixed(3) + ")");
+    pg.addColorStop(1, "rgba(15, 23, 42, 0)");
+    c.fillStyle = pg;
+    c.beginPath();
+    c.arc(px, py, pr, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  for (var i = 0; i < BOOM_SPARKS.length; i++) {
+    var sp = BOOM_SPARKS[i];
+    var sx = sp.x + sp.vx * elapsedSec;
+    var sy = sp.y + sp.vy * elapsedSec + 145 * elapsedSec * elapsedSec;
+    var tx = sx - sp.vx * 0.04;
+    var ty = sy - (sp.vy + 290 * elapsedSec) * 0.04;
+    c.strokeStyle = sp.col;
+    c.globalAlpha = Math.max(0, fade);
+    c.lineWidth = sp.r;
+    c.beginPath();
+    c.moveTo(tx, ty);
+    c.lineTo(sx, sy);
+    c.stroke();
+  }
+
   c.restore();
 }
 
-var lastChipPaint = 0;
-var prevCountdownDigit = -1;
-var digitSwapAt = 0;
-var boomStartMs = 0;
+/* Точный остаток секунд 10..1 напрямую от серверного расписания раунда */
+function readExactCountdownSec() {
+  try {
+    if (typeof crSched !== "undefined" && Array.isArray(crSched) && typeof serverMs === "function") {
+      var ms = serverMs();
+      var betDur = (typeof BET_MS !== "undefined" && Number(BET_MS) > 0) ? Number(BET_MS) : 10000;
+      for (var i = 0; i < crSched.length; i++) {
+        var s = crSched[i];
+        if (ms >= s.start && ms < s.start + betDur) {
+          return Math.max(1, Math.min(10, Math.ceil((betDur - (ms - s.start)) / 1000)));
+        }
+      }
+    }
+  } catch (e) {}
+  var timerNode = document.getElementById("cr-timer");
+  var match = timerNode ? (timerNode.textContent || "").match(/(\d+)\s*с/) : null;
+  return match ? Math.max(1, Math.min(10, parseInt(match[1], 10))) : 0;
+}
+
+var wasFlying = false;
 var wasBoomed = false;
+var boomAtMs = 0;
+var prevTickSec = -1;
+var swapAtMs = 0;
+var lastChipPaint = 0;
 
 window.drawCrash = function() {
   var c = (typeof cctx !== "undefined") ? cctx : null;
@@ -34161,37 +34507,58 @@ window.drawCrash = function() {
   var now = Date.now();
   var tSec = now / 1000;
 
+  var activeScreen = (typeof isCrash !== "undefined" && isCrash);
   var isBet = (typeof crPhase !== "undefined" && crPhase === "bet");
   var boomed = (typeof crBoomAnim !== "undefined" && crBoomAnim > 0);
   var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && !boomed);
+  var mVal = Math.max(1.01, Number(boomed ? crBoomX : (flying ? crMult : 1.01)) || 1.01);
+
+  if (activeScreen && flying && !wasFlying) {
+    prevTickSec = -1;
+    playLaunchSfx();
+  }
+  updateFlightSfx(activeScreen && flying, mVal);
+
+  var rx = w * 0.5 + (flying ? Math.sin(tSec * 2.1) * 4 : 0);
+  var ry = h * 0.56 + (flying ? Math.cos(tSec * 2.6) * 3.5 : 0);
+  window.crRocketX = rx;
+  window.crRocketY = ry;
 
   if (boomed && !wasBoomed) {
-    boomStartMs = now;
+    boomAtMs = now;
+    spawnCinematicBoom(rx, ry);
+    if (activeScreen) playBoomSfx();
   }
+  wasFlying = flying;
   wasBoomed = boomed;
 
-  var mVal = Math.max(1.01, Number(boomed ? crBoomX : (flying ? crMult : 1.01)) || 1.01);
-  var pal = tierPalette(mVal, boomed);
-
-  /* Плавный сдвиг леса вниз при взлёте ракеты */
   var flyLift = flying
     ? Math.min(130, (typeof crFlyT !== "undefined" ? crFlyT : 0) * 62)
     : (boomed ? 130 : 0);
 
-  /* 1. Ночное полярное небо */
+  c.save();
+  if (boomed) {
+    var shakeElapsed = now - boomAtMs;
+    if (shakeElapsed < 220) {
+      var amp = (1 - shakeElapsed / 220) * 5.5;
+      c.translate((Math.random() - 0.5) * amp, (Math.random() - 0.5) * amp);
+    }
+  }
+
+  /* 1. Полярное небо */
   var sky = c.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, "#050b12");
   sky.addColorStop(0.55, "#091716");
   sky.addColorStop(1, "#070c0d");
   c.fillStyle = sky;
-  c.fillRect(0, 0, w, h);
+  c.fillRect(-10, -10, w + 20, h + 20);
 
   /* 2. Северное сияние */
   drawAurora(c, w, h, tSec, flyLift);
 
-  /* 3. Мерцающие звёзды и крестики */
-  for (var si = 0; si < SKY_STARS.length; si++) {
-    var st = SKY_STARS[si];
+  /* 3. Мерцающие звёзды */
+  for (var si = 0; si < STARS.length; si++) {
+    var st = STARS[si];
     var sx = st.x * w;
     var sy = st.y * h + ((flyLift * 0.14) % (h * 0.5));
     var al = 0.25 + 0.65 * Math.abs(Math.sin(tSec * 1.8 + st.ph));
@@ -34220,60 +34587,42 @@ window.drawCrash = function() {
     drawCabin(c, w * 0.72, horizonY - 2);
   }
 
-  /* 5. Координаты ракеты и изогнутой дуги-луча из левого нижнего угла */
-  var startX = -10;
-  var startY = h + 8;
-  var rx = w * 0.5 + (flying ? Math.sin(tSec * 2.1) * 4 : 0);
-  var ry = h * 0.56 + (flying ? Math.cos(tSec * 2.6) * 3.5 : 0);
-  window.crRocketX = rx;
-  window.crRocketY = ry;
-
+  /* 5. Яркий переливающийся неоновый луч */
   if (flying || boomed) {
+    var startX = -10;
+    var startY = h + 8;
+    var endX = rx - 22;
+    var endY = ry + 13;
     var ctrlX = rx * 0.56;
-    var ctrlY = ry + (startY - ry) * 0.26;
-    c.save();
-    c.lineCap = "round";
-    c.strokeStyle = pal.fg + "44";
-    c.lineWidth = 8;
-    c.beginPath();
-    c.moveTo(startX, startY);
-    c.quadraticCurveTo(ctrlX, ctrlY, rx - 22, ry + 14);
-    c.stroke();
-
-    c.strokeStyle = pal.fg;
-    c.lineWidth = 2.6;
-    c.beginPath();
-    c.moveTo(startX, startY);
-    c.quadraticCurveTo(ctrlX, ctrlY, rx - 22, ry + 14);
-    c.stroke();
-    c.restore();
+    var ctrlY = endY + (startY - endY) * 0.28;
+    drawIridescentBeam(c, startX, startY, ctrlX, ctrlY, endX, endY, tSec, mVal, boomed);
   }
 
-  /* 6. Отсчёт 4 -> 3 -> 2 -> 1 -> GO перед взлётом */
+  /* 6. Отсчёт от 10 до 1 строго по центру экрана с тиканьем на каждой секунде */
   if (isBet && !boomed) {
-    var timerNode = document.getElementById("cr-timer");
-    var mSec = timerNode ? (timerNode.textContent || "").match(/(\d+)\s*с/) : null;
-    var secLeft = mSec ? parseInt(mSec[1], 10) : 0;
-    if (secLeft !== prevCountdownDigit) {
-      prevCountdownDigit = secLeft;
-      digitSwapAt = now;
-    }
-    if (secLeft >= 1 && secLeft <= 4) {
-      var label = secLeft === 1 ? "GO" : String(secLeft);
-      var swapP = Math.min(1, (now - digitSwapAt) / 220);
+    var secLeft = readExactCountdownSec();
+    if (secLeft >= 1 && secLeft <= 10) {
+      if (secLeft !== prevTickSec) {
+        prevTickSec = secLeft;
+        swapAtMs = now;
+        if (activeScreen) playTickSfx(secLeft);
+      }
+      var swapP = Math.min(1, (now - swapAtMs) / 220);
+      var popScale = 1.14 - 0.14 * swapP;
       c.save();
+      c.translate(w * 0.5, h * 0.46);
+      c.scale(popScale, popScale);
       c.font = "900 " + Math.round(h * 0.34) + "px Segoe UI, sans-serif";
       c.textAlign = "center";
       c.textBaseline = "middle";
-      c.shadowColor = "rgba(255, 255, 255, 0.78)";
+      c.shadowColor = secLeft <= 3 ? "rgba(110, 231, 183, 0.88)" : "rgba(255, 255, 255, 0.78)";
       c.shadowBlur = 24;
-      c.globalAlpha = 0.35 + 0.65 * swapP;
+      c.globalAlpha = 0.42 + 0.58 * swapP;
       c.fillStyle = "#ffffff";
-      c.fillText(label, w * 0.5, h * 0.45);
+      c.fillText(String(secLeft), 0, 0);
       c.restore();
     }
   } else if (flying) {
-    /* Мелкие голубые кристаллы и зелёные купюры вокруг корпуса */
     for (var i = 0; i < FLOAT_BITS.length; i++) {
       var bit = FLOAT_BITS[i];
       var prog = (tSec * 0.72 + bit.t) % 1;
@@ -34282,7 +34631,7 @@ window.drawCrash = function() {
       c.save();
       c.translate(bx, by);
       c.rotate(prog * 3.5 + i);
-      c.globalAlpha = Math.sin(prog * Math.PI) * 0.9;
+      c.globalAlpha = Math.sin(prog * Math.PI) * 0.92;
       if (bit.kind === 0) {
         c.fillStyle = "#4ade80";
         c.fillRect(-5, -3, 10, 6);
@@ -34299,10 +34648,10 @@ window.drawCrash = function() {
       c.restore();
     }
 
-    drawVideoRocket(c, rx, ry, -0.44 + Math.sin(tSec * 3.1) * 0.025, tSec, mVal);
+    drawExactVideoRocket(c, rx, ry, -0.44 + Math.sin(tSec * 3.1) * 0.025, tSec, mVal);
 
-    /* Крупный множитель над ракетой: белые цифры + цветная буква x */
     var numStr = mVal.toFixed(2);
+    var palNow = tierPalette(mVal, false);
     c.save();
     c.font = "800 32px Segoe UI, sans-serif";
     c.textBaseline = "middle";
@@ -34315,34 +34664,50 @@ window.drawCrash = function() {
     c.textAlign = "left";
     c.fillStyle = "#ffffff";
     c.fillText(numStr, baseX, baseY);
-    c.fillStyle = pal.fg;
+    c.fillStyle = palNow.fg;
     c.fillText("x", baseX + numW + 1, baseY);
     c.restore();
   } else if (boomed) {
-    var elapsedBoom = Math.max(0, now - (boomStartMs || now));
-    if (elapsedBoom < 420) {
-      drawStarBurstBoom(c, rx, ry, elapsedBoom / 420);
-    } else {
+    var elapsedBoomSec = Math.max(0, (now - (boomAtMs || now)) / 1000);
+    if (elapsedBoomSec < 0.72) {
+      drawCinematicBoom(c, rx, ry, elapsedBoomSec);
+    }
+    if (elapsedBoomSec >= 0.34) {
+      var textAlpha = Math.min(1, (elapsedBoomSec - 0.34) / 0.22);
       c.save();
+      c.globalAlpha = textAlpha;
       c.font = "900 40px Segoe UI, sans-serif";
       c.textAlign = "center";
       c.textBaseline = "middle";
-      c.fillStyle = "#ef4444";
-      c.shadowColor = "rgba(239, 68, 68, 0.45)";
-      c.shadowBlur = 16;
+      c.fillStyle = "#fb7185";
+      c.shadowColor = "rgba(244, 63, 94, 0.65)";
+      c.shadowBlur = 18;
       c.fillText(mVal.toFixed(2) + "x", w * 0.5, h * 0.48);
       c.restore();
     }
   }
 
-  /* Обновляем живую капсулу текущего раунда в полосе истории слева */
+  c.restore();
+
   if (now - lastChipPaint >= 90) {
     lastChipPaint = now;
     renderHistoryWithLive(null);
   }
 };
+
+var origExitCrash = window.exitCrash;
+if (typeof origExitCrash === "function") {
+  window.exitCrash = function() {
+    prevTickSec = -1;
+    updateFlightSfx(false, 1);
+    return origExitCrash.apply(this, arguments);
+  };
+}
+document.addEventListener("visibilitychange", function() {
+  if (document.hidden) updateFlightSfx(false, 1);
+});
 })();
 </script>
-<!-- ===== /ПАКЕТ 310 ===== -->
+<!-- ===== /ПАКЕТ 312 ===== -->
 </body>
 </html>
