@@ -1,4 +1,5 @@
 import telebot
+import gzip
 import json
 import os
 import math
@@ -179,6 +180,93 @@ try:
 except Exception:
     pass
 
+GIFT_TGS_DIR = "/data/gift_tgs"
+GIFT_ANIM_LOCK = threading.Lock()
+GIFT_STICKER_MAP = {}
+try:
+    os.makedirs(GIFT_TGS_DIR, exist_ok=True)
+except Exception:
+    pass
+
+
+def _sync_sticker_map(items):
+    for x in items or []:
+        gid = "".join(ch for ch in str(x.get("id") or "") if ch.isdigit())
+        sfid = str(x.get("sfid") or "").strip()
+        if gid and sfid:
+            GIFT_STICKER_MAP[gid] = sfid
+
+
+def get_gift_anim_bytes(gid):
+    clean_id = "".join(ch for ch in str(gid or "") if ch.isdigit())
+    if not clean_id or len(clean_id) > 32:
+        return None
+    cache_path = os.path.join(GIFT_TGS_DIR, clean_id + ".json")
+    if os.path.isfile(cache_path):
+        try:
+            with open(cache_path, "rb") as f:
+                raw = f.read()
+            if raw:
+                return raw
+        except Exception as e:
+            print("giftanim read error:", clean_id, e)
+
+    with GIFT_ANIM_LOCK:
+        if os.path.isfile(cache_path):
+            try:
+                with open(cache_path, "rb") as f:
+                    raw = f.read()
+                if raw:
+                    return raw
+            except Exception:
+                pass
+        try:
+            sfid = GIFT_STICKER_MAP.get(clean_id)
+            if not sfid:
+                items = refresh_gift_market(force=False)
+                _sync_sticker_map(items)
+                sfid = GIFT_STICKER_MAP.get(clean_id)
+            if not sfid:
+                items = refresh_gift_market(force=True)
+                _sync_sticker_map(items)
+                sfid = GIFT_STICKER_MAP.get(clean_id)
+            if not sfid:
+                print("giftanim missing file_id:", clean_id)
+                return None
+
+            meta = _tg_api("getFile", {"file_id": sfid})
+            file_path = (meta.get("result") or {}).get("file_path") or ""
+            if not file_path:
+                print("giftanim empty file_path:", clean_id)
+                return None
+
+            dl_url = "https://telegram.org" + BOT_TOKEN + "/" + file_path
+            req = urllib.request.Request(dl_url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                raw_bytes = resp.read()
+            if not raw_bytes:
+                return None
+
+            if raw_bytes[:2] == b"\x1f\x8b":
+                json_bytes = gzip.decompress(raw_bytes)
+            else:
+                json_bytes = raw_bytes
+
+            parsed = json.loads(json_bytes.decode("utf-8"))
+            if not isinstance(parsed, dict) or "layers" not in parsed:
+                print("giftanim invalid lottie json:", clean_id)
+                return None
+
+            out_bytes = json.dumps(parsed, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            tmp_path = cache_path + ".tmp"
+            with open(tmp_path, "wb") as f:
+                f.write(out_bytes)
+            os.replace(tmp_path, cache_path)
+            return out_bytes
+        except Exception as e:
+            print("giftanim fetch error:", clean_id, e)
+            return None
+
 
 def _gift_img_url(fuid, fid):
     if not fuid or not fid:
@@ -240,6 +328,7 @@ def refresh_gift_market(force=False):
             if lst:
                 GIFT_MARKET["list"] = lst
                 GIFT_MARKET["ts"] = now
+                _sync_sticker_map(lst)
             return GIFT_MARKET["list"]
     except Exception as e:
         print("gift market error:", e)
@@ -1975,6 +2064,28 @@ class ApiHandler(BaseHTTPRequestHandler):
                 with LOCK:
                     items = list(LIVE_WINS[-20:])
                 self._reply(200, json.dumps({"ok": True, "items": items}, ensure_ascii=False).encode("utf-8"))
+            elif self.path.startswith("/api/giftanim"):
+                try:
+                    q_str = self.path.split("?", 1)[1] if "?" in self.path else ""
+                    gid = dict(parse_qsl(q_str)).get("g", "")
+                except Exception:
+                    gid = ""
+                anim_bytes = get_gift_anim_bytes(gid)
+                if not anim_bytes:
+                    self._reply(404, b'{"ok": false, "error": "not_found"}')
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "public, max-age=86400")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Content-Length", str(len(anim_bytes)))
+                self.send_header("Connection", "close")
+                self.end_headers()
+                try:
+                    self.wfile.write(anim_bytes)
+                except Exception:
+                    pass
+                return
             elif self.path.startswith("/api/requests"):
                 with LOCK:
                     lst = list(REQUESTS)
@@ -2262,6 +2373,29 @@ class ApiHandler(BaseHTTPRequestHandler):
                 lst = refresh_gift_market()
                 self._reply(200, json.dumps({"ok": True, "gifts": lst}, ensure_ascii=False).encode("utf-8"))
 
+
+            elif self.path.startswith("/api/giftanim"):
+                try:
+                    q_str = self.path.split("?", 1)[1] if "?" in self.path else ""
+                    gid = dict(parse_qsl(q_str)).get("g", "")
+                except Exception:
+                    gid = ""
+                anim_bytes = get_gift_anim_bytes(gid)
+                if not anim_bytes:
+                    self._reply(404, b'{"ok": false, "error": "not_found"}')
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "public, max-age=86400")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Content-Length", str(len(anim_bytes)))
+                self.send_header("Connection", "close")
+                self.end_headers()
+                try:
+                    self.wfile.write(anim_bytes)
+                except Exception:
+                    pass
+                return
 
             elif self.path.startswith("/api/giftimg"):
                 try:
