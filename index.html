@@ -36107,19 +36107,21 @@ warmupAllGifts();
 })();
 </script>
 <!-- ===== /ПАКЕТ 314 ===== -->
-<!-- ===== ПАКЕТ 315 · NFT-РАКЕТЫ БЕЗ ФОНА, РАЗМЕР И СЦЕНА 1-В-1 КАК НА ВИДЕО ===== -->
+<!-- ===== ПАКЕТ 315 · NFT-РАКЕТЫ ПОЛНОСТЬЮ БЕЗ ФОНА, РАЗМЕР И СЦЕНА 1-В-1 КАК НА ВИДЕО ===== -->
 <style id="m315-clean-nft-style">
 #m314-gift-layer {
   position: absolute !important;
   left: 0 !important;
   top: 0 !important;
   background: transparent !important;
+  background-color: transparent !important;
   border: none !important;
   box-shadow: none !important;
   pointer-events: none !important;
   z-index: 4 !important;
   transform-origin: 50% 50% !important;
   will-change: transform !important;
+  overflow: visible !important;
 }
 
 #m314-gift-layer svg {
@@ -36127,6 +36129,8 @@ warmupAllGifts();
   height: 100% !important;
   display: block !important;
   background: transparent !important;
+  background-color: transparent !important;
+  overflow: visible !important;
 }
 </style>
 
@@ -36165,61 +36169,174 @@ var wasBoomed = false;
 var boomAt = 0;
 var lastChipPaint = 0;
 
-/* Вырезаем квадратный фон и фоновый узор NFT из Lottie JSON, оставляя саму ракету прозрачной */
+/* Трёхступенчатая вырезка фона и фонового паттерна NFT (JSON + нижние подложки + SVG DOM) */
 function stripNftBackground(rawData) {
   var data = JSON.parse(JSON.stringify(rawData));
   var compW = Number(data.w) || 512;
   var compH = Number(data.h) || 512;
 
-  function isFullRectShape(shapes) {
+  function staticVec(prop) {
+    if (!prop) return null;
+    if (Array.isArray(prop.k) && typeof prop.k[0] === "number") return prop.k;
+    if (Array.isArray(prop.k) && prop.k[0] && Array.isArray(prop.k[0].s)) return prop.k[0].s;
+    return null;
+  }
+
+  function layerScale(ly) {
+    var s = ly && ly.ks ? staticVec(ly.ks.s) : null;
+    if (!s) return;
+    return [Math.abs(Number(s[0]) || 100) / 100, Math.abs(Number(s[1]) || 100) / 100];
+  }
+
+  function pathCoversCanvas(sh, sx, sy) {
+    var k = sh && sh.ks && sh.ks.k;
+    var v = (k && Array.isArray(k.v))
+      ? k.v
+      : (Array.isArray(k) && k[0] && k[0].s && k[0].s[0] ? k[0].s[0].v : null);
+    if (!Array.isArray(v) || v.length < 3) return false;
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (var i = 0; i < v.length; i++) {
+      var px = (Number(v[i][0]) || 0) * sx;
+      var py = (Number(v[i][1]) || 0) * sy;
+      if (px < minX) minX = px;
+      if (px > maxX) maxX = px;
+      if (py < minY) minY = py;
+      if (py > maxY) maxY = py;
+    }
+    return (maxX - minX) >= compW * 0.72 && (maxY - minY) >= compH * 0.72;
+  }
+
+  function isFullBgShape(shapes, sx, sy) {
     if (!Array.isArray(shapes)) return false;
     for (var i = 0; i < shapes.length; i++) {
       var sh = shapes[i];
       if (!sh) continue;
-      if (sh.ty === "rc" && sh.s && Array.isArray(sh.s.k)) {
-        var rw = Number(sh.s.k[0]) || 0;
-        var rh = Number(sh.s.k[1]) || 0;
-        if (rw >= compW * 0.85 && rh >= compH * 0.85) return true;
+      if (sh.ty === "rc") {
+        var sz = staticVec(sh.s);
+        if (sz && Math.abs(sz[0]) * sx >= compW * 0.72 && Math.abs(sz[1]) * sy >= compH * 0.72) {
+          return true;
+        }
       }
-      if (sh.ty === "gr" && isFullRectShape(sh.it)) return true;
+      if (sh.ty === "sh" && pathCoversCanvas(sh, sx, sy)) return true;
+      if (sh.ty === "gr" && isFullBgShape(sh.it, sx, sy)) return true;
     }
     return false;
   }
 
-  function filterLayers(list) {
-    if (!Array.isArray(list)) return list;
-    var out = [];
-    for (var i = 0; i < list.length; i++) {
-      var ly = list[i];
-      if (!ly || typeof ly !== "object") continue;
-      var nm = String(ly.nm || "").toLowerCase();
-      var isBgName =
-        nm.indexOf("background") >= 0 ||
-        nm.indexOf("backdrop") >= 0 ||
-        nm.indexOf("pattern") >= 0 ||
-        nm === "bg" ||
-        nm.indexOf("bg_") === 0 ||
-        nm.indexOf("_bg") >= 0 ||
-        nm.indexOf("wallpaper") >= 0;
-      if (isBgName) continue;
-      if (ly.ty === 1) continue;
-      if (ly.ty === 4 && isFullRectShape(ly.shapes)) continue;
-      out.push(ly);
+  function hasOnlyFillOrGrad(shapes) {
+    if (!Array.isArray(shapes)) return false;
+    var hasPaint = false;
+    for (var i = 0; i < shapes.length; i++) {
+      var sh = shapes[i];
+      if (!sh) continue;
+      if (sh.ty === "fl" || sh.ty === "gf") hasPaint = true;
+      if (sh.ty === "gr" && hasOnlyFillOrGrad(sh.it)) hasPaint = true;
     }
-    return out;
+    return hasPaint;
   }
 
-  if (Array.isArray(data.layers)) {
-    data.layers = filterLayers(data.layers);
+  function isBgName(rawName) {
+    var nm = String(rawName || "").toLowerCase().trim();
+    if (!nm) return false;
+    return (
+      nm.indexOf("background") >= 0 ||
+      nm.indexOf("backdrop") >= 0 ||
+      nm.indexOf("pattern") >= 0 ||
+      nm.indexOf("symbol") >= 0 ||
+      nm.indexOf("wallpaper") >= 0 ||
+      nm.indexOf("gradient") >= 0 ||
+      nm.indexOf("card") >= 0 ||
+      nm.indexOf("frame") >= 0 ||
+      nm === "bg" ||
+      nm.indexOf("bg") === 0 ||
+      nm.indexOf("_bg") >= 0 ||
+      nm.indexOf("-bg") >= 0
+    );
   }
+
+  function isBgLayer(ly) {
+    if (!ly || typeof ly !== "object") return true;
+    if (isBgName(ly.nm)) return true;
+    if (ly.ty === 1 || ly.ty === 2) return true;
+    var sc = layerScale(ly);
+    if (ly.ty === 4 && isFullBgShape(ly.shapes, sc[0], sc[1])) return true;
+    return false;
+  }
+
+  function filterLayers(list, trimTail) {
+    if (!Array.isArray(list)) return list;
+    var kept = [];
+    for (var i = 0; i < list.length; i++) {
+      if (!isBgLayer(list[i])) kept.push(list[i]);
+    }
+    if (trimTail) {
+      while (kept.length > 1) {
+        var bottom = kept[kept.length - 1];
+        var sc = layerScale(bottom);
+        if (
+          bottom.ty === 4 &&
+          (isFullBgShape(bottom.shapes, sc[0], sc[1]) ||
+           (hasOnlyFillOrGrad(bottom.shapes) && kept.length >= 3 && String(bottom.nm || "").toLowerCase().indexOf("rocket") < 0 && String(bottom.nm || "").toLowerCase().indexOf("gift") < 0 && String(bottom.nm || "").toLowerCase().indexOf("model") < 0))
+        ) {
+          kept.pop();
+        } else {
+          break;
+        }
+      }
+    }
+    return kept;
+  }
+
+  var bgAssetIds = {};
   if (Array.isArray(data.assets)) {
     for (var a = 0; a < data.assets.length; a++) {
-      if (data.assets[a] && Array.isArray(data.assets[a].layers)) {
-        data.assets[a].layers = filterLayers(data.assets[a].layers);
+      var asset = data.assets[a];
+      if (!asset) continue;
+      if (isBgName(asset.nm) || isBgName(asset.id)) {
+        if (asset.id) bgAssetIds[String(asset.id)] = true;
+        asset.layers = [];
+      } else if (Array.isArray(asset.layers)) {
+        asset.layers = filterLayers(asset.layers, false);
       }
     }
   }
+
+  if (Array.isArray(data.layers)) {
+    var topFiltered = [];
+    for (var t = 0; t < data.layers.length; t++) {
+      var cur = data.layers[t];
+      if (!cur) continue;
+      if (cur.refId && bgAssetIds[String(cur.refId)]) continue;
+      topFiltered.push(cur);
+    }
+    data.layers = filterLayers(topFiltered, true);
+  }
+
   return data;
+}
+
+/* Дочистка готового SVG в DOM: убирает любой оставшийся квадрат/фон, накрывающий >= 72% viewBox */
+function scrubRenderedSvg(container) {
+  if (!container) return;
+  var svg = container.querySelector("svg");
+  if (!svg) return;
+  svg.style.background = "transparent";
+  var vb = svg.viewBox && svg.viewBox.baseVal;
+  var vw = (vb && vb.width) || 512;
+  var vh = (vb && vb.height) || 512;
+  var nodes = svg.querySelectorAll("rect, path");
+  for (var i = 0; i < nodes.length; i++) {
+    var node = nodes[i];
+    if (node.closest && node.closest("defs, clipPath, mask")) continue;
+    try {
+      var box = node.getBBox();
+      if (box.width >= vw * 0.72 && box.height >= vh * 0.72) {
+        node.style.display = "none";
+        node.setAttribute("fill", "none");
+        node.setAttribute("opacity", "0");
+      }
+    } catch (e) {}
+  }
 }
 
 function loadLottie() {
@@ -36322,13 +36439,18 @@ function mountNft(gid) {
     if (!el) return;
     el.innerHTML = "";
     try {
-      lottieInst = lib.loadAnimation({
+      var inst = lib.loadAnimation({
         container: el,
         renderer: "svg",
         loop: true,
         autoplay: true,
         animationData: JSON.parse(JSON.stringify(data))
       });
+      inst.addEventListener("DOMLoaded", function() {
+        scrubRenderedSvg(el);
+      });
+      scrubRenderedSvg(el);
+      lottieInst = inst;
     } catch (e) {
       console.error("[P315] lottie error:", e);
       lottieInst = null;
@@ -36515,7 +36637,6 @@ window.drawCrash = function() {
     if (typeof sfx === "function") sfx("launch");
   }
 
-  /* Позиция по центру, как на референсном видео */
   var rx = w * 0.5 + (flying ? Math.sin(tSec * 2.2) * 4 : 0);
   var ry = h * 0.57 + (flying ? Math.cos(tSec * 2.6) * 3.5 : 0);
   var angle = flying ? (-0.06 + Math.sin(tSec * 3.1) * 0.025) : -0.06;
@@ -36538,7 +36659,6 @@ window.drawCrash = function() {
     c.translate((Math.random() - 0.5) * crShake, (Math.random() - 0.5) * crShake);
   }
 
-  /* Фон 1-в-1 как на видео: ночное небо, северное сияние, ёлки и домик */
   var sky = c.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, "#050b12");
   sky.addColorStop(0.55, "#091716");
@@ -36577,7 +36697,6 @@ window.drawCrash = function() {
     drawCabin(c, w * 0.72, horizonY - 2);
   }
 
-  /* Тонкая дуга из левого нижнего угла точно к хвосту ракеты */
   var col = tierColor(mVal, boomed);
   if (flying || boomed) {
     c.save();
@@ -36591,7 +36710,6 @@ window.drawCrash = function() {
     c.restore();
   }
 
-  /* Крупный прозрачный NFT-стикер с тем же масштабом, что на видео */
   var showGift = active && !boomed && (flying || (isBet && SHOW_ON_PAD));
   var pxSize = Math.round(SIZE * Math.max(0.86, Math.min(1.18, w / 350)));
   if (showGift && lottieInst) {
