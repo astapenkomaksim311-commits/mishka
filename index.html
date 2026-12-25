@@ -30578,7 +30578,8 @@ function mountRulesCard() {
   card.innerHTML =
     '<b style="font-size:14px;color:#f8fafc">ℹ️ О боте и правила</b>' +
     '<div class="m289-rl"><span>Вывод звёзд</span><b>50–1000 ⭐</b></div>' +
-    '<div class="m289-rl"><span>Пополнение и Краш / Башня / Арена</span><b>1–500 ⭐</b></div>' +
+    <div class="m289-rl"><span>Пополнение и Краш / Башня</span><b>1–500 ⭐</b></div>
+    <div class="m289-rl"><span>Арена</span><b>10–500 ⭐</b></div>
     '<div class="m289-rl"><span>Кости и Апгрейд</span><b>1–100 ⭐</b></div>' +
     '<div id="m289-rules-btns">' +
       '<button type="button" id="m289-btn-support">Поддержка</button>' +
@@ -30816,7 +30817,7 @@ window.__p290Polish = 1;
 var LIMIT_KEY = "m290SoftLossLimit";
 var GOAL_KEY = "m290FavGiftGoal";
 var SOLD_KEY = "m290TotalSoldStars";
-var LIMIT_STEPS =;
+var LIMIT_STEPS = new Array(0, 100, 250, 500);
 
 function mskDateOf(ts) {
   return new Date((Number(ts) || Date.now()) + 3 * 3600000).toISOString().slice(0, 10);
