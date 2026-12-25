@@ -28002,6 +28002,64 @@ document.addEventListener("touchstart", startAudio, {passive: true});
   --pl-sub: #94a3b8;
 }
 
+#mishka-boot,
+#menu,
+#m260-shell,
+#m260-topbar,
+#m260-tabbar,
+.modal,
+[id$="-sheet"],
+.card,
+.stat-row,
+.m-hitem,
+.m-ach,
+.inv-card,
+.ps-card,
+.ps-tabs,
+.u2-g,
+.tw-door,
+#toast,
+#bet-modal,
+#ar-res,
+#u2-win,
+#m275-case-modal {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#withdraw-sheet,
+#topup-sheet,
+#inv-sheet,
+#admin-sheet,
+#promo-sheet,
+#pass-sheet,
+#ref-sheet,
+#gifts-shop-sheet,
+#leaderboard-sheet,
+#avatars-sheet,
+#stats-sheet,
+#fair-sheet,
+#m-cases-sheet,
+#m-dice-sheet,
+#m-quests-sheet,
+#m-hist-sheet,
+#m-wheel-sheet,
+#m-ach-sheet {
+  background:
+    radial-gradient(circle at 20% 0%, rgba(52, 211, 153, 0.18), transparent 54%),
+    radial-gradient(circle at 86% 10%, rgba(167, 139, 250, 0.16), transparent 54%),
+    linear-gradient(175deg, #10192b 0%, #070d19 100%) !important;
+  border-top: 1px solid rgba(125, 211, 252, 0.34) !important;
+}
+
+#withdraw .btn-red,
+#topup .btn-stars {
+  background: var(--pl-aurora) !important;
+  color: var(--pl-ink) !important;
+  border: none !important;
+  border-radius: 99px !important;
+}
+
 /* 1. Северное сияние и созвездия вместо лунной темы */
 #mishka-boot,
 body.m260-on #menu,
@@ -29667,7 +29725,7 @@ window.__p290Polish = 1;
 var LIMIT_KEY = "m290SoftLossLimit";
 var GOAL_KEY = "m290FavGiftGoal";
 var SOLD_KEY = "m290TotalSoldStars";
-var LIMIT_STEPS = new Array(0, 100, 250, 500);
+var LIMIT_STEPS = new Array(0, 50, 150, 300, 500);
 
 function mskDateOf(ts) {
   return new Date((Number(ts) || Date.now()) + 3 * 3600000).toISOString().slice(0, 10);
@@ -29772,14 +29830,14 @@ function mountSoftLimitSlider() {
       '<span>🧭 Напомнить при минусе за день</span>' +
       '<b id="m290-limit-lbl" style="color:#fef08a;font-size:12px">' + (softLimit > 0 ? (softLimit + " ⭐") : "Выкл") + '</b>' +
     '</div>' +
-    '<input id="m290-limit-range" type="range" min="0" max="3" step="1" value="' + idx + '" style="width:100%;accent-color:#5eead4">';
+    '<input id="m290-limit-range" type="range" min="0" max="4" step="1" value="' + idx + '" style="width:100%;accent-color:#5eead4">';
   card.appendChild(wrap);
 
   var rng = document.getElementById("m290-limit-range");
   var lbl = document.getElementById("m290-limit-lbl");
   if (rng) {
     rng.addEventListener("input", function() {
-      var step = Math.max(0, Math.min(3, parseInt(rng.value, 10) || 0));
+      var step = Math.max(0, Math.min(LIMIT_STEPS.length - 1, parseInt(rng.value, 10) || 0));
       softLimit = LIMIT_STEPS[step];
       if (lbl) lbl.textContent = softLimit > 0 ? (softLimit + " ⭐") : "Выкл";
       try { localStorage.setItem(LIMIT_KEY, String(softLimit)); } catch (e) {}
