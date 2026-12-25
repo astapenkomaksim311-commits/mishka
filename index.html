@@ -33274,5 +33274,359 @@ if (shell) {
 })();
 </script>
 <!-- ===== /ПАКЕТ 308 ===== -->
+<!-- ===== ПАКЕТ 309 · КОРНЕВОЙ ФИКС СТРЕЛКИ АПГРЕЙДА (IOS WEBVIEW), ЧИСТОГО #u2-win, БЕЗ ПРЫЖКА #m288-today И ДУБЛЕЙ ЗАЯВОК ===== -->
+<style id="m309-root-fix">
+/* 1. Крутим отдельный HTML-слой указателя #m309-rotor поверх #u2-ring (без конфликта SVG transform в iOS WebView) */
+#u2-needle {
+  opacity: 0 !important;
+}
+
+#m309-rotor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  transform: rotate(0deg);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+#m309-rotor::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  margin-left: -7px;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 16px solid #f8fafc;
+  filter: drop-shadow(0 0 8px rgba(125, 211, 252, 0.95));
+}
+
+/* 2. Не показываем #toast поверх открытой шторки выигрыша #u2-win */
+body:has(#u2-win[style*="flex"]) #toast {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+/* 3. Убираем скачок карточек на главном экране при появлении #m290-one-step */
+#m290-one-step {
+  margin: 0 !important;
+  min-height: 34px !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p309RootFix) return;
+window.__p309RootFix = 1;
+
+var raf = window.requestAnimationFrame.bind(window);
+var caf = window.cancelAnimationFrame.bind(window);
+var rolling = false;
+var rafId = 0;
+var curAngle = 0;
+var activeWinGift = null;
+var winReqLock = false;
+
+function ensureRotor() {
+  var rw = document.getElementById("u2-ringwrap");
+  if (!rw) return null;
+  var el = document.getElementById("m309-rotor");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "m309-rotor";
+    rw.appendChild(el);
+  }
+  return el;
+}
+
+function setAngle(deg) {
+  curAngle = deg;
+  var rotor = ensureRotor();
+  if (rotor) {
+    rotor.style.transform = "rotate(" + (deg % 360).toFixed(2) + "deg)";
+  }
+}
+
+function removeOneInv(gid) {
+  if (typeof state === "undefined" || !state || !Array.isArray(state.inv)) return;
+  var target = String(gid || "");
+  for (var i = state.inv.length - 1; i >= 0; i--) {
+    var it = state.inv[i];
+    var v = (it && typeof it === "object") ? (it.g || it.id) : it;
+    if (String(v) === target) {
+      state.inv.splice(i, 1);
+      break;
+    }
+  }
+}
+
+function openCleanWinSheet(giftObj) {
+  var winBox = document.getElementById("u2-win");
+  var ic = document.getElementById("u2-wic");
+  var ttl = document.getElementById("u2-wttl");
+  var sub = winBox ? winBox.querySelector(".sub") : null;
+  var wdBtn = document.getElementById("u2-wbtn");
+  var sellBtn = document.getElementById("u2-sell-btn");
+  var keepBtn = document.getElementById("u2-keep-btn");
+  var toastEl = document.getElementById("toast");
+  if (toastEl) toastEl.style.display = "none";
+
+  var cleanName = String(giftObj.name || "Подарок").replace(/\s+\S+$/u, "").trim() || "Подарок";
+  var price = Math.max(1, Number(giftObj.price) || 18);
+  activeWinGift = {
+    id: String(giftObj.id),
+    name: cleanName,
+    emoji: String(giftObj.emoji || "🎁"),
+    price: price,
+    handled: false
+  };
+
+  if (ic) ic.textContent = activeWinGift.emoji;
+  if (ttl) ttl.textContent = "🎉 Выигран подарок: " + cleanName + "!";
+  if (sub) sub.textContent = "Выведи в Telegram, оставь в инвентаре или продай за " + price + " ⭐.";
+  if (wdBtn) {
+    wdBtn.disabled = false;
+    wdBtn.textContent = "🎁 Вывести подарок";
+  }
+  if (sellBtn) {
+    sellBtn.disabled = false;
+    sellBtn.textContent = "💰 Продать за " + price + " ⭐";
+  }
+  if (keepBtn) {
+    keepBtn.disabled = false;
+    keepBtn.textContent = "🎒 Оставить в инвентаре";
+  }
+  if (winBox) winBox.style.display = "flex";
+}
+
+/* 1. Единый обработчик запуска Апгрейда поверх Пакетов 237, 291 и 307 */
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var goBtn = e.target.closest("#u2-go");
+  if (!goBtn) return;
+
+  e.stopImmediatePropagation();
+  e.preventDefault();
+  if (rolling) return;
+
+  var sel = document.querySelector("#u2-gifts .u2-g.sel") || document.querySelector("#u2-gifts .u2-g");
+  var gid = sel ? (sel.getAttribute("data-gid") || "5170233102089322756") : "5170233102089322756";
+  var betEl = document.getElementById("u2-bet");
+  var stake = Math.max(1, Math.min(100, parseInt((betEl && betEl.value) || "10", 10) || 10));
+  if (betEl) betEl.value = String(stake);
+
+  var bal = Math.floor((typeof state !== "undefined" && state && Number(state.stars)) || 0);
+  if (stake > bal) {
+    if (typeof toast === "function") toast("Не хватает звёзд", true);
+    return;
+  }
+
+  var scr = document.getElementById("upg2-screen");
+  rolling = true;
+  activeWinGift = null;
+  goBtn.disabled = true;
+  goBtn.textContent = "Крутим… 🌌";
+  if (scr) scr.classList.add("rolling");
+  ensureRotor();
+
+  var fast = document.body.classList.contains("m289-fast-ui");
+  var spinMs = fast ? 160 : 850;
+  var brakeMs = fast ? 260 : 1950;
+  var speed = 0.62;
+  var startTs = Date.now();
+  var startAng = curAngle;
+  var srv = null;
+  var brakeTs = 0;
+  var brakeFrom = 0;
+  var brakeSpan = 0;
+  var done = false;
+
+  function fail(msg) {
+    if (done) return;
+    done = true;
+    caf(rafId);
+    rolling = false;
+    if (scr) scr.classList.remove("rolling");
+    goBtn.disabled = false;
+    goBtn.textContent = "⬆️ Апгрейд за " + stake + " ⭐";
+    if (msg && typeof toast === "function") toast(msg, true);
+  }
+
+  apiPost("/api/upgrade/roll", {
+    initData: (typeof tg !== "undefined" && tg.initData) ? tg.initData : "",
+    stake: stake,
+    gift_id: gid
+  }).then(function(r) {
+    if (done) return;
+    if (!r || !r.ok) {
+      fail(
+        r && r.error === "stars" ? "Не хватает звёзд" :
+        r && r.error === "range" ? "Ставка от 1 до 100 ⭐" :
+        "Сервер не ответил"
+      );
+      return;
+    }
+    srv = r;
+  }).catch(function() {
+    fail("Ошибка сети");
+  });
+
+  function frame() {
+    if (done) return;
+    var now = Date.now();
+    var elapsed = now - startTs;
+
+    if (!srv || elapsed < spinMs) {
+      if (elapsed > 8000 && !srv) {
+        fail("Таймаут сервера");
+        return;
+      }
+      setAngle(startAng + elapsed * speed);
+      rafId = raf(frame);
+      return;
+    }
+
+    if (!brakeTs) {
+      brakeTs = now;
+      brakeFrom = curAngle;
+      var ch = Math.min(95, Math.max(1, Number(srv.chance) || 10));
+      var sweep = ch * 3.6;
+      var pad = Math.min(3.5, sweep * 0.16);
+      var stopMod = srv.win
+        ? (-sweep / 2 + pad + Math.random() * Math.max(0.5, sweep - pad * 2))
+        : (sweep / 2 + 3.5 + Math.random() * Math.max(1, 360 - sweep - 7));
+      var modNow = ((brakeFrom % 360) + 360) % 360;
+      var delta = ((stopMod - modNow) % 360 + 360) % 360;
+      brakeSpan = (fast ? 1 : 3) * 360 + delta;
+    }
+
+    var p = Math.min(1, (now - brakeTs) / brakeMs);
+    var ease = 1 - Math.pow(1 - p, 3.6);
+    setAngle(brakeFrom + brakeSpan * ease);
+
+    if (p < 1) {
+      rafId = raf(frame);
+      return;
+    }
+
+    done = true;
+    rolling = false;
+    if (scr) scr.classList.remove("rolling");
+    goBtn.disabled = false;
+    goBtn.textContent = "⬆️ Апгрейд за " + stake + " ⭐";
+
+    if (typeof state !== "undefined" && state) {
+      state.stars = Number(srv.stars);
+      if (srv.win && srv.gift && srv.gift.id) {
+        if (!Array.isArray(state.inv)) state.inv = new Array();
+        state.inv.push(String(srv.gift.id));
+      }
+      if (typeof saveState === "function") saveState();
+      if (typeof updateHUD === "function") updateHUD();
+    }
+    var u2s = document.getElementById("u2-stars");
+    if (u2s && srv.stars != null) u2s.textContent = String(srv.stars);
+
+    if (srv.win && srv.gift) {
+      openCleanWinSheet(srv.gift);
+      if (typeof sfx === "function") sfx("cash");
+    } else {
+      if (typeof sfx === "function") sfx("cellboom");
+      if (typeof toast === "function") toast("Не повезло — ставка сгорела", true);
+    }
+  }
+
+  rafId = raf(frame);
+}, true);
+
+/* 2. Одноразовая защита кнопок #u2-win (нельзя отправить две заявки на один выигранный подарок) */
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var wdBtn = e.target.closest("#u2-wbtn");
+  var sellBtn = e.target.closest("#u2-sell-btn");
+  var keepBtn = e.target.closest("#u2-keep-btn");
+  if (!wdBtn && !sellBtn && !keepBtn) return;
+  if (!activeWinGift) return;
+
+  e.stopImmediatePropagation();
+  e.preventDefault();
+  if (activeWinGift.handled || winReqLock) return;
+
+  var winBox = document.getElementById("u2-win");
+  var item = activeWinGift;
+
+  if (keepBtn) {
+    item.handled = true;
+    activeWinGift = null;
+    if (winBox) winBox.style.display = "none";
+    if (typeof toast === "function") toast("🎒 Подарок сохранён в инвентаре");
+    return;
+  }
+
+  winReqLock = true;
+  item.handled = true;
+  if (wdBtn) wdBtn.disabled = true;
+  if (sellBtn) sellBtn.disabled = true;
+
+  if (wdBtn) {
+    apiPost("/api/request", {
+      initData: (typeof tg !== "undefined" && tg.initData) ? tg.initData : "",
+      req: {type: "gift", id: item.id, gift: item.name, stars: item.price}
+    }).then(function(r) {
+      winReqLock = false;
+      activeWinGift = null;
+      if (winBox) winBox.style.display = "none";
+      if (r && r.ok) {
+        removeOneInv(item.id);
+        if (typeof saveState === "function") saveState();
+        if (typeof toast === "function") toast("💸 Заявка на вывод отправлена");
+      } else if (typeof toast === "function") {
+        toast("Не удалось отправить заявку", true);
+      }
+    }).catch(function() {
+      winReqLock = false;
+      item.handled = false;
+      if (wdBtn) wdBtn.disabled = false;
+      if (sellBtn) sellBtn.disabled = false;
+    });
+    return;
+  }
+
+  apiPost("/api/inv/sell", {
+    initData: (typeof tg !== "undefined" && tg.initData) ? tg.initData : "",
+    gift_id: item.id
+  }).then(function(r) {
+    winReqLock = false;
+    activeWinGift = null;
+    if (winBox) winBox.style.display = "none";
+    if (r && r.ok) {
+      if (typeof state !== "undefined" && state) {
+        state.stars = Number(r.stars);
+        if (Array.isArray(r.inv)) state.inv = r.inv;
+        else removeOneInv(item.id);
+        if (typeof saveState === "function") saveState();
+        if (typeof updateHUD === "function") updateHUD();
+      }
+      if (typeof toast === "function") toast("💰 Продано за +" + (r.sold || item.price) + " ⭐");
+    } else if (typeof toast === "function") {
+      toast("Не удалось продать подарок", true);
+    }
+  }).catch(function() {
+    winReqLock = false;
+    item.handled = false;
+    if (wdBtn) wdBtn.disabled = false;
+    if (sellBtn) sellBtn.disabled = false;
+  });
+}, true);
+
+ensureRotor();
+})();
+</script>
+<!-- ===== /ПАКЕТ 309 ===== -->
 </body>
 </html>
