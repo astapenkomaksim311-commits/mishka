@@ -30155,5 +30155,1742 @@ setInterval(function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 290 ===== -->
+<!-- ===== ПАКЕТ 291 · ФИКС РЕКОРДА КРАША, АПГРЕЙДА, КОЛЕСА, СТАРТА, МУЗЫКИ И АНТИ-МИГАНИЯ ===== -->
+<style id="m291-fix-style">
+#mishka-boot {
+  background:
+    radial-gradient(ellipse at 22% -4%, rgba(52, 211, 153, 0.22) 0%, transparent 45%),
+    radial-gradient(ellipse at 78% 6%, rgba(56, 189, 248, 0.22) 0%, transparent 48%),
+    #070d19 !important;
+}
+
+#mishka-boot > div:first-child {
+  background: radial-gradient(circle at 30% 28%, #0f766e 0%, #1e3a8a 68%, #0b1120 100%) !important;
+  border-color: rgba(110, 231, 183, 0.72) !important;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.35) !important;
+}
+
+#m260-shell,
+#m260-scroll,
+#m260-tabbar,
+.m260-card,
+.m260-game-card,
+.m260-live-chip,
+#m257-pass-claimed,
+#m246-dice-cnt,
+#cr180-best,
+#cr-bal,
+#cr-mult {
+  animation: none !important;
+}
+
+#m260-tabbar {
+  background: rgba(10, 17, 34, 0.96) !important;
+  border-color: rgba(125, 211, 252, 0.24) !important;
+}
+
+#m279-wheel-cv {
+  filter: none !important;
+  animation: none !important;
+  will-change: transform !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p291MasterFix) return;
+window.__p291MasterFix = 1;
+
+var nativePerfNow291 = (typeof Performance !== "undefined" && Performance.prototype && Performance.prototype.now)
+  ? Performance.prototype.now.bind(performance)
+  : function() { return Date.now(); };
+
+/* 1. Возвращаем честный performance.now (Пакет 289 ускорял его в 8 раз и ломал Апгрейд и рулетку) */
+try {
+  performance.now = nativePerfNow291;
+} catch (e) {}
+
+/* 2. Мгновенно переводим сплэш #mishka-boot в полярный вид и убираем без задержки */
+var bootEl = document.getElementById("mishka-boot");
+if (bootEl) {
+  var bootTxt = document.getElementById("mb-txt");
+  if (bootTxt) bootTxt.textContent = "🌌 Северное сияние · Mishka Game";
+  var bootIco = bootEl.firstElementChild;
+  if (bootIco) bootIco.textContent = "🐻‍❄️";
+  setTimeout(function() {
+    if (bootEl && bootEl.parentNode) bootEl.parentNode.removeChild(bootEl);
+  }, 180);
+}
+
+/* 3. Глушим старые музыкальные циклы (базовый, Пакет 25, Пакет 67, Пакет 107), оставляя Пакет 285 */
+function silenceLegacyMusic() {
+  try {
+    if (typeof music !== "undefined" && music && music.timer) {
+      clearInterval(music.timer);
+      music.timer = null;
+      music.mode = null;
+    }
+    window.setMusic = function() {};
+    window.musicTick = function() {};
+    window.musicStop = function() {};
+    window.__pumpM67 = function() {};
+    window.__detect67 = function() {};
+    if (window.__AC67 && typeof window.__AC67.close === "function") {
+      window.__AC67.close().catch(function() {});
+      window.__AC67 = null;
+    }
+  } catch (e) {}
+}
+silenceLegacyMusic();
+setTimeout(silenceLegacyMusic, 300);
+
+/* 4. Фикс рекорда в Краше: учитываем ТОЛЬКО множитель твоего забранного выигрыша (напр. 1.20),
+      а не дальнейший полёт ракеты (напр. 2.31) */
+var MY_BEST_CASH_KEY = "m291VerifiedCrashBest";
+var verifiedCrashBest = 0;
+try {
+  verifiedCrashBest = Math.max(0, parseFloat(localStorage.getItem(MY_BEST_CASH_KEY) || "0") || 0);
+} catch (e) {}
+
+function syncVerifiedCrashBest(takenMult) {
+  var val = Math.round((Number(takenMult) || 0) * 100) / 100;
+  if (val >= 1.01 && val <= 25.0 && val > verifiedCrashBest) {
+    verifiedCrashBest = val;
+    try { localStorage.setItem(MY_BEST_CASH_KEY, String(verifiedCrashBest)); } catch (e) {}
+  }
+  if (typeof state !== "undefined" && state && state.stats) {
+    state.stats.maxMult = verifiedCrashBest;
+  }
+  var pill = document.getElementById("cr180-best");
+  if (pill) {
+    pill.textContent = verifiedCrashBest >= 1.01
+      ? ("🏆 ×" + verifiedCrashBest.toFixed(2))
+      : "🏆 —";
+  }
+}
+
+/* Перехватываем запись state.stats.maxMult из Пакетов 154, 278 и 279 */
+function lockMaxMultProperty() {
+  if (typeof state === "undefined" || !state) return;
+  if (!state.stats) state.stats = {games: 0, starsEarned: 0, crashWins: 0, maxMult: 0, arenaWins: 0};
+  if (state.stats.__m291Locked) return;
+  Object.defineProperty(state.stats, "maxMult", {
+    configurable: true,
+    enumerable: true,
+    get: function() {
+      return verifiedCrashBest;
+    },
+    set: function() {
+      /* Игнорируем автоматическую перезапись от полёта ракеты; обновляем только через syncVerifiedCrashBest */
+    }
+  });
+  state.stats.__m291Locked = 1;
+}
+lockMaxMultProperty();
+syncVerifiedCrashBest(0);
+
+var prevPost291 = window.apiPost;
+if (typeof prevPost291 === "function") {
+  window.apiPost = async function(ep, body) {
+    var path = String(ep || "");
+    var res = await prevPost291.apply(this, arguments);
+    if (res && res.ok) {
+      if (path.indexOf("/api/crash/cashout") === 0 && res.mult != null) {
+        var taken = Math.round(Number(res.mult) * 100) / 100;
+        if (typeof crAutoOn !== "undefined" && crAutoOn && Number(crAutoX) > 1.01 && taken > Number(crAutoX)) {
+          taken = Math.round(Number(crAutoX) * 100) / 100;
+        }
+        syncVerifiedCrashBest(taken);
+      } else if (path.indexOf("/api/crash/state") === 0 && res.me && res.me.cash && res.me.mult != null) {
+        var srvTaken = Math.round(Number(res.me.mult) * 100) / 100;
+        if (res.me.auto != null && Number(res.me.auto) > 1.01 && srvTaken > Number(res.me.auto)) {
+          srvTaken = Math.round(Number(res.me.auto) * 100) / 100;
+        }
+        syncVerifiedCrashBest(srvTaken);
+      }
+    }
+    return res;
+  };
+}
+
+/* 5. Единый рабочий обработчик Колеса Фортуны (перехватывает клик на window раньше Пакетов 147/274/278/279) */
+var wheelDeg291 = 0;
+var wheelBusy291 = false;
+
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var btn = e.target.closest("#m-wspin");
+  if (!btn) return;
+
+  e.stopImmediatePropagation();
+  e.preventDefault();
+  if (wheelBusy291) return;
+
+  wheelBusy291 = true;
+  btn.disabled = true;
+  btn.textContent = "Крутим… 🎡";
+
+  var timer = null;
+  var done = false;
+
+  function finish(res, endDeg) {
+    if (done) return;
+    done = true;
+    clearInterval(timer);
+    wheelBusy291 = false;
+
+    if (!res || !res.ok) {
+      var claimed = !!(res && res.error === "claimed");
+      btn.disabled = claimed;
+      btn.textContent = claimed ? "Завтра снова 🌙" : "Крутить! 🎡";
+      var errBox = document.getElementById("m-wlast");
+      if (errBox) {
+        errBox.textContent = claimed
+          ? "Сегодня спин уже использован — приходи завтра 🌙"
+          : "Не удалось прокрутить — попробуй ещё раз";
+      }
+      return;
+    }
+
+    wheelDeg291 = endDeg;
+    var cv = document.getElementById("m279-wheel-cv") || document.getElementById("m143-wheel-cv") || document.getElementById("m-wc");
+    if (cv) {
+      cv.style.transition = "none";
+      cv.style.transform = "rotate(" + wheelDeg291.toFixed(2) + "deg)";
+    }
+    var today = (typeof mskDay === "function") ? mskDay() : new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+    try { localStorage.setItem("mWheel", JSON.stringify({day: today})); } catch (err) {}
+    btn.disabled = true;
+    btn.textContent = "Завтра снова 🌙";
+    var lastEl = document.getElementById("m-wlast");
+    if (lastEl) lastEl.textContent = "🎉 Выпало: +" + res.reward + " ⭐";
+    if (typeof state !== "undefined" && state && res.stars != null) {
+      state.stars = Number(res.stars);
+      if (typeof saveState === "function") saveState();
+      if (typeof updateHUD === "function") updateHUD();
+    }
+    if (typeof toast === "function") toast("🎡 Колесо: +" + res.reward + " ⭐!");
+  }
+
+  apiPost("/api/bonus/wheel", {initData: (typeof tg !== "undefined" && tg.initData) ? tg.initData : ""})
+    .then(function(r) {
+      if (!r || !r.ok) {
+        finish(r, wheelDeg291);
+        return;
+      }
+      var idx = ((Number(r.idx) || 0) % 8 + 8) % 8;
+      var targetCenter = (360 - idx * 45) % 360;
+      var curMod = ((wheelDeg291 % 360) + 360) % 360;
+      var delta = (targetCenter - curMod + 360) % 360;
+      var start = wheelDeg291;
+      var target = wheelDeg291 + 360 * 5 + delta;
+      var dur = 3000;
+      var t0 = Date.now();
+      var cv = document.getElementById("m279-wheel-cv") || document.getElementById("m143-wheel-cv") || document.getElementById("m-wc");
+
+      timer = setInterval(function() {
+        var k = Math.min(1, (Date.now() - t0) / dur);
+        var ease = 1 - Math.pow(1 - k, 3.5);
+        var deg = start + (target - start) * ease;
+        if (cv) {
+          cv.style.transition = "none";
+          cv.style.transform = "rotate(" + deg.toFixed(2) + "deg)";
+        }
+        if (k >= 1) finish(r, target);
+      }, 16);
+    })
+    .catch(function() {
+      finish(null, wheelDeg291);
+    });
+}, true);
+
+/* 6. Надёжный запуск Апгрейда (#u2-go) с таймером Date.now() без конфликтов Пакетов 233/234/289 */
+var upgBusy291 = false;
+var upgTimer291 = null;
+
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var goBtn = e.target.closest("#u2-go");
+  if (!goBtn) return;
+
+  e.stopImmediatePropagation();
+  e.preventDefault();
+  if (upgBusy291) return;
+
+  var selCard = document.querySelector("#u2-gifts .u2-g.sel") || document.querySelector("#u2-gifts .u2-g");
+  var gid = selCard ? (selCard.getAttribute("data-gid") || "5170233102089322756") : "5170233102089322756";
+  var betEl = document.getElementById("u2-bet");
+  var stake = Math.max(1, Math.min(100, parseInt((betEl && betEl.value) || "10", 10) || 10));
+  if (betEl) betEl.value = String(stake);
+
+  var bal = Math.floor((typeof state !== "undefined" && state && Number(state.stars)) || 0);
+  if (stake > bal) {
+    if (typeof toast === "function") toast("Не хватает звёзд", true);
+    return;
+  }
+
+  var scr = document.getElementById("upg2-screen");
+  var needle = document.getElementById("u2-needle");
+  upgBusy291 = true;
+  goBtn.disabled = true;
+  goBtn.textContent = "Крутим… 🌌";
+  if (scr) scr.classList.add("rolling");
+
+  apiPost("/api/upgrade/roll", {
+    initData: (typeof tg !== "undefined" && tg.initData) ? tg.initData : "",
+    stake: stake,
+    gift_id: gid
+  }).then(function(r) {
+    if (!r || !r.ok) {
+      upgBusy291 = false;
+      goBtn.disabled = false;
+      goBtn.textContent = "⬆️ Апгрейд за " + stake + " ⭐";
+      if (scr) scr.classList.remove("rolling");
+      var msg = (r && r.error === "stars") ? "Не хватает звёзд (сервер)"
+        : (r && r.error === "range") ? "Ставка от 1 до 100 ⭐"
+        : (r && r.error === "gift") ? "Подарок не найден"
+        : "Сервер недоступен";
+      if (typeof toast === "function") toast(msg, true);
+      return;
+    }
+
+    var fastMode = document.body.classList.contains("m289-fast-ui");
+    var dur = fastMode ? 450 : 2800;
+    var ch = Math.min(95, Math.max(1, Number(r.chance) || 10));
+    var sweep = ch * 3.6;
+    var pad = Math.min(3, sweep * 0.15);
+    var stopMod = r.win
+      ? (-sweep / 2 + pad + Math.random() * Math.max(0.5, sweep - pad * 2))
+      : (sweep / 2 + 3.5 + Math.random() * Math.max(1, 360 - sweep - 7));
+    var totalDeg = 360 * (fastMode ? 1 : 4) + ((stopMod % 360) + 360) % 360;
+    var t0 = Date.now();
+
+    clearInterval(upgTimer291);
+    upgTimer291 = setInterval(function() {
+      var k = Math.min(1, (Date.now() - t0) / dur);
+      var ease = 1 - Math.pow(1 - k, 3.6);
+      if (needle) {
+        needle.setAttribute("transform", "rotate(" + ((totalDeg * ease) % 360).toFixed(2) + " 110 110)");
+      }
+      if (k >= 1) {
+        clearInterval(upgTimer291);
+        upgBusy291 = false;
+        if (scr) scr.classList.remove("rolling");
+        goBtn.disabled = false;
+        goBtn.textContent = "⬆️ Апгрейд за " + stake + " ⭐";
+
+        if (typeof state !== "undefined" && state) {
+          state.stars = r.stars;
+          if (r.win && r.gift && r.gift.id) {
+            if (!Array.isArray(state.inv)) state.inv = new Array();
+            state.inv.push(String(r.gift.id));
+          }
+          if (typeof saveState === "function") saveState();
+          if (typeof updateHUD === "function") updateHUD();
+        }
+        var u2s = document.getElementById("u2-stars");
+        if (u2s) u2s.textContent = String(r.stars);
+
+        if (r.win && r.gift) {
+          var wBox = document.getElementById("u2-win");
+          var wIc = document.getElementById("u2-wic");
+          var wTtl = document.getElementById("u2-wttl");
+          if (wIc) wIc.textContent = r.gift.emoji || "🎁";
+          if (wTtl) wTtl.textContent = "🎉 Выигран подарок: " + (r.gift.name || "Подарок") + "!";
+          if (wBox) wBox.style.display = "flex";
+          if (typeof toast === "function") toast("🎁 Выигран подарок: " + (r.gift.name || "Подарок"));
+        } else if (typeof toast === "function") {
+          toast("Не повезло — ставка сгорела", true);
+        }
+      }
+    }, 16);
+  }).catch(function() {
+    upgBusy291 = false;
+    goBtn.disabled = false;
+    goBtn.textContent = "⬆️ Апгрейд за " + stake + " ⭐";
+    if (scr) scr.classList.remove("rolling");
+    if (typeof toast === "function") toast("Ошибка сети — попробуй ещё раз", true);
+  });
+}, true);
+})();
+</script>
+<!-- ===== /ПАКЕТ 291 ===== -->
+<!-- ===== ПАКЕТ 292 · ЗАЩИТА И ФИКС ОСТАВШИХСЯ СТЫКОВ (ОКНО #u2-win, ВЫВОД/ПРОДАЖА, СБРОС КЭША КРАША, ЧИСТЫЕ СПИСКИ) ===== -->
+<style id="m292-guard-style">
+#u2-win {
+  z-index: 92 !important;
+}
+
+#u2-win-btns {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  width: 260px !important;
+  max-width: 86vw !important;
+}
+
+#u2-wbtn,
+#u2-sell-btn,
+#u2-keep-btn {
+  min-height: 44px !important;
+  border-radius: 99px !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  touch-action: manipulation !important;
+}
+
+#m292-reset-best {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 99px;
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  background: rgba(16, 25, 43, 0.85);
+  color: #bae6fd;
+  font-size: 10.5px;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+
+#m292-reset-best:active {
+  transform: scale(0.94);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p292Guard) return;
+window.__p292Guard = 1;
+
+var BEST_KEY = "m291VerifiedCrashBest";
+var RESET_FLAG = "m292BestCleanedV1";
+var lastWon292 = null;
+var actionLock292 = false;
+
+/* 1. Одноразовая очистка старого завышенного рекорда Краша, который успел сохраниться до Пакета 291 */
+try {
+  if (localStorage.getItem(RESET_FLAG) !== "1") {
+    localStorage.setItem(BEST_KEY, "0");
+    localStorage.setItem(RESET_FLAG, "1");
+    if (typeof state !== "undefined" && state && state.stats) {
+      state.stats.maxMult = 0;
+    }
+  }
+} catch (e) {}
+
+function readVerifiedBest() {
+  try {
+    var v = parseFloat(localStorage.getItem(BEST_KEY) || "0");
+    return (isFinite(v) && v >= 1.01 && v <= 25.0) ? Math.round(v * 100) / 100 : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function paintBestBadge292() {
+  var pill = document.getElementById("cr180-best");
+  if (!pill) return;
+  var b = readVerifiedBest();
+  var txt = b >= 1.01 ? ("🏆 ×" + b.toFixed(2)) : "🏆 —";
+  if (pill.textContent !== txt) pill.textContent = txt;
+}
+
+/* 2. Перехватываем ответ /api/upgrade/roll, чтобы окно #u2-win всегда получало
+      рабочие кнопки «Вывести подарок», «Продать за N ⭐» и «Оставить в инвентаре» */
+function cleanGiftTitle(rawName) {
+  return String(rawName || "Подарок").replace(/\s+\S+$/u, "").trim() || "Подарок";
+}
+
+function removeOneGiftFromState(gid) {
+  if (typeof state === "undefined" || !state || !Array.isArray(state.inv)) return;
+  var target = String(gid || "");
+  for (var i = state.inv.length - 1; i >= 0; i--) {
+    var item = state.inv[i];
+    var val = (item && typeof item === "object") ? (item.g || item.id) : item;
+    if (String(val) === target) {
+      state.inv.splice(i, 1);
+      break;
+    }
+  }
+}
+
+function bindUpgradeWinSheet(giftObj) {
+  if (!giftObj || !giftObj.id) return;
+  lastWon292 = {
+    id: String(giftObj.id),
+    name: cleanGiftTitle(giftObj.name),
+    emoji: String(giftObj.emoji || "🎁"),
+    price: Math.max(1, Number(giftObj.price) || 18)
+  };
+
+  var winBox = document.getElementById("u2-win");
+  var wdBtn = document.getElementById("u2-wbtn");
+  var sellBtn = document.getElementById("u2-sell-btn");
+  var keepBtn = document.getElementById("u2-keep-btn");
+  var sub = winBox ? winBox.querySelector(".sub") : null;
+
+  if (sub) {
+    sub.textContent = "Выведи подарок в Telegram, оставь в инвентаре или продай за " + lastWon292.price + " ⭐.";
+  }
+  if (wdBtn) {
+    wdBtn.disabled = false;
+    wdBtn.textContent = "🎁 Вывести подарок";
+  }
+  if (sellBtn) {
+    sellBtn.disabled = false;
+    sellBtn.textContent = "💰 Продать за " + lastWon292.price + " ⭐";
+  }
+  if (keepBtn) {
+    keepBtn.disabled = false;
+    keepBtn.textContent = "🎒 Оставить в инвентаре";
+  }
+}
+
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var wdBtn = e.target.closest("#u2-wbtn");
+  var sellBtn = e.target.closest("#u2-sell-btn");
+  var keepBtn = e.target.closest("#u2-keep-btn");
+  if (!wdBtn && !sellBtn && !keepBtn) return;
+  if (!lastWon292) return;
+
+  e.stopImmediatePropagation();
+  e.preventDefault();
+
+  var winBox = document.getElementById("u2-win");
+  if (keepBtn) {
+    lastWon292 = null;
+    if (winBox) winBox.style.display = "none";
+    if (typeof toast === "function") toast("🎒 Подарок сохранён в инвентаре");
+    return;
+  }
+
+  if (actionLock292) return;
+  actionLock292 = true;
+  var target = lastWon292;
+
+  if (wdBtn) {
+    wdBtn.disabled = true;
+    apiPost("/api/request", {
+      initData: (typeof tg !== "undefined" && tg.initData) ? tg.initData : "",
+      req: {type: "gift", id: target.id, gift: target.name, stars: target.price}
+    }).then(function(r) {
+      actionLock292 = false;
+      wdBtn.disabled = false;
+      if (r && r.ok) {
+        removeOneGiftFromState(target.id);
+        if (typeof saveState === "function") saveState();
+        lastWon292 = null;
+        if (winBox) winBox.style.display = "none";
+        if (typeof toast === "function") toast("💸 Заявка на вывод подарка отправлена");
+      } else if (typeof toast === "function") {
+        toast("Не удалось отправить заявку — проверь инвентарь", true);
+      }
+    }).catch(function() {
+      actionLock292 = false;
+      wdBtn.disabled = false;
+      if (typeof toast === "function") toast("Ошибка сети", true);
+    });
+    return;
+  }
+
+  if (sellBtn) {
+    sellBtn.disabled = true;
+    apiPost("/api/inv/sell", {
+      initData: (typeof tg !== "undefined" && tg.initData) ? tg.initData : "",
+      gift_id: target.id
+    }).then(function(r) {
+      actionLock292 = false;
+      sellBtn.disabled = false;
+      if (r && r.ok) {
+        if (typeof state !== "undefined" && state) {
+          state.stars = Number(r.stars);
+          if (Array.isArray(r.inv)) state.inv = r.inv;
+          else removeOneGiftFromState(target.id);
+          if (typeof saveState === "function") saveState();
+          if (typeof updateHUD === "function") updateHUD();
+        }
+        var u2s = document.getElementById("u2-stars");
+        if (u2s && r.stars != null) u2s.textContent = String(r.stars);
+        lastWon292 = null;
+        if (winBox) winBox.style.display = "none";
+        if (typeof toast === "function") toast("💰 Продано за +" + (r.sold || target.price) + " ⭐");
+      } else if (typeof toast === "function") {
+        toast("Не удалось продать — проверь инвентарь", true);
+      }
+    }).catch(function() {
+      actionLock292 = false;
+      sellBtn.disabled = false;
+      if (typeof toast === "function") toast("Ошибка сети", true);
+    });
+  }
+}, true);
+
+var prevPost292 = window.apiPost;
+if (typeof prevPost292 === "function") {
+  window.apiPost = async function(ep) {
+    var res = await prevPost292.apply(this, arguments);
+    if (String(ep || "").indexOf("/api/upgrade/roll") === 0 && res && res.ok && res.win && res.gift) {
+      bindUpgradeWinSheet(res.gift);
+    }
+    return res;
+  };
+}
+
+/* 3. Страховка от залипания заблокированных кнопок #u2-go и #m-wspin при обрыве соединения */
+var u2DisabledSince = 0;
+var wheelDisabledSince = 0;
+
+function guardStuckButtons() {
+  var now = Date.now();
+  var u2Btn = document.getElementById("u2-go");
+  var u2Scr = document.getElementById("upg2-screen");
+  if (u2Btn && u2Btn.disabled && u2Scr && u2Scr.classList.contains("rolling")) {
+    if (!u2DisabledSince) u2DisabledSince = now;
+    else if (now - u2DisabledSince > 9000) {
+      u2DisabledSince = 0;
+      u2Scr.classList.remove("rolling");
+      u2Btn.disabled = false;
+      var betVal = parseInt((document.getElementById("u2-bet") || {}).value || "10", 10) || 10;
+      u2Btn.textContent = "⬆️ Апгрейд за " + betVal + " ⭐";
+    }
+  } else {
+    u2DisabledSince = 0;
+  }
+
+  var wBtn = document.getElementById("m-wspin");
+  if (wBtn && wBtn.disabled && (wBtn.textContent || "").indexOf("Крутим") >= 0) {
+    if (!wheelDisabledSince) wheelDisabledSince = now;
+    else if (now - wheelDisabledSince > 9000) {
+      wheelDisabledSince = 0;
+      wBtn.disabled = false;
+      wBtn.textContent = "Крутить! 🎡";
+    }
+  } else {
+    wheelDisabledSince = 0;
+  }
+}
+
+/* 4. Кнопка ручного сброса локального рекорда Краша в карточке правил Профиля */
+function mountResetBestBtn() {
+  var card = document.getElementById("m289-rules-card");
+  if (!card || document.getElementById("m292-reset-best")) return;
+  var row = document.createElement("div");
+  row.className = "m289-rl";
+  row.innerHTML = '<span>Рекорд икса в Краше</span><button type="button" id="m292-reset-best">Сбросить</button>';
+  card.appendChild(row);
+  var btn = document.getElementById("m292-reset-best");
+  if (btn) {
+    btn.addEventListener("click", function() {
+      try { localStorage.setItem(BEST_KEY, "0"); } catch (e) {}
+      paintBestBadge292();
+      if (typeof toast === "function") toast("↺ Рекорд Краша сброшен");
+    });
+  }
+}
+
+paintBestBadge292();
+mountResetBestBtn();
+setInterval(function() {
+  if (document.hidden) return;
+  paintBestBadge292();
+  guardStuckButtons();
+  mountResetBestBtn();
+}, 700);
+})();
+</script>
+<!-- ===== /ПАКЕТ 292 ===== -->
+<!-- ===== ПАКЕТ 293 · ЗАЩИТА БАЛАНСА, РЕКОРДА ПОСЛЕ СБРОСА, ШТОРОК, ЧЕРНОВИКОВ И ПРОГРУЗКИ (60–120 FPS) ===== -->
+<style id="m293-final-guard">
+#m260-shell .m260-tabbar,
+#m260-tabbar {
+  contain: layout style;
+}
+
+#u2-win.m293-open {
+  display: flex !important;
+}
+
+#m-wheel-sheet #m279-wheel-cv {
+  filter: none !important;
+  animation: none !important;
+}
+
+#m-wheel-sheet #m279-wheel-pin {
+  border-top-color: #fde047 !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p293FinalGuard) return;
+window.__p293FinalGuard = 1;
+
+var BEST_KEY = "m291VerifiedCrashBest";
+
+function readBest293() {
+  try {
+    var n = parseFloat(localStorage.getItem(BEST_KEY) || "0");
+    return (isFinite(n) && n >= 1.01 && n <= 25.0) ? Math.round(n * 100) / 100 : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+/* 1. Полная синхронизация ручного сброса рекорда Краша с геттером state.stats.maxMult Пакета 291 */
+var origGetItem293 = Storage.prototype.getItem;
+var origSetItem293 = Storage.prototype.setItem;
+
+function enforceStatsGetter() {
+  if (typeof state === "undefined" || !state) return;
+  if (!state.stats) {
+    state.stats = {games: 0, starsEarned: 0, crashWins: 0, maxMult: 0, arenaWins: 0};
+  }
+  if (state.stats.__m293Synced) return;
+  Object.defineProperty(state.stats, "maxMult", {
+    configurable: true,
+    enumerable: true,
+    get: function() {
+      return readBest293();
+    },
+    set: function() {}
+  });
+  state.stats.__m293Synced = 1;
+}
+enforceStatsGetter();
+
+/* 2. Гарантируем, что кнопка сброса в Пакете 292 сразу обновляет и статистику, и плашку #cr180-best */
+document.addEventListener("click", function(e) {
+  var rb = e.target && e.target.closest ? e.target.closest("#m292-reset-best") : null;
+  if (!rb) return;
+  try {
+    origSetItem293.call(localStorage, BEST_KEY, "0");
+  } catch (err) {}
+  var pill = document.getElementById("cr180-best");
+  if (pill) pill.textContent = "🏆 —";
+}, true);
+
+/* 3. Защита от зависания класса m268-overlay-open после закрытия любой шторки свайпом или крестиком */
+var OVERLAY_LIST = new Array(
+  "crash-screen",
+  "tower-screen",
+  "arena-screen",
+  "upg2-screen",
+  "pass-screen",
+  "ref-screen",
+  "gifts-shop",
+  "topup",
+  "withdraw",
+  "leaderboard",
+  "stats",
+  "avatars",
+  "promo",
+  "admin",
+  "inv-screen",
+  "m-cases",
+  "m-quests",
+  "m-dice",
+  "m-hist",
+  "m-wheel",
+  "m-ach",
+  "runner-hud"
+);
+
+function syncOverlayLock293() {
+  var anyOpen = false;
+  for (var i = 0; i < OVERLAY_LIST.length; i++) {
+    var el = document.getElementById(OVERLAY_LIST[i]);
+    if (el && el.style.display && el.style.display !== "none") {
+      anyOpen = true;
+      break;
+    }
+  }
+  if (!anyOpen && document.body.classList.contains("m268-overlay-open")) {
+    document.body.classList.remove("m268-overlay-open");
+  }
+}
+
+/* 4. Защита выбора подарка в Апгрейде (#u2-gifts): прямой тап всегда синхронизирует
+      подсветку .sel, процент шанса и множитель даже поверх старых слушателей 233/234 */
+window.addEventListener("click", function(e) {
+  if (!e.isTrusted || !e.target || !e.target.closest) return;
+  if (e.target.closest(".m290-star-pin")) return;
+  var card = e.target.closest("#u2-gifts .u2-g");
+  if (!card) return;
+  var scr = document.getElementById("upg2-screen");
+  if (scr && scr.classList.contains("rolling")) return;
+  var gid = card.getAttribute("data-gid");
+  if (!gid) return;
+  e.stopImmediatePropagation();
+  if (typeof window.u2SelGift === "function") {
+    window.u2SelGift(gid);
+  }
+}, true);
+
+/* 5. Защита Колеса фортуны от повторной перерисовки старыми фильтрами и проверка дня МСК */
+function syncWheelState293() {
+  var mw = document.getElementById("m-wheel");
+  if (!mw || mw.style.display === "none") return;
+  var btn = document.getElementById("m-wspin");
+  if (!btn || (btn.textContent || "").indexOf("Крутим") >= 0) return;
+  var today = (typeof mskDay === "function")
+    ? mskDay()
+    : new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+  var spent = false;
+  try {
+    var saved = JSON.parse(origGetItem293.call(localStorage, "mWheel") || "{}");
+    spent = !!(saved && saved.day === today);
+  } catch (e) {}
+  if (spent && !btn.disabled) {
+    btn.disabled = true;
+    btn.textContent = "Завтра снова 🌙";
+  }
+}
+
+/* 6. Автовосстановление звука Lo-Fi Пакета 285 при возврате в Telegram из фона */
+document.addEventListener("visibilitychange", function() {
+  if (document.hidden) return;
+  enforceStatsGetter();
+  syncOverlayLock293();
+  syncWheelState293();
+});
+
+syncOverlayLock293();
+setInterval(function() {
+  if (document.hidden) return;
+  enforceStatsGetter();
+  syncOverlayLock293();
+  syncWheelState293();
+}, 600);
+})();
+</script>
+<!-- ===== /ПАКЕТ 293 ===== -->
+<!-- ===== ПАКЕТ 294 · ЗАЩИТА ОБНОВЛЕНИЯ СОСТОЯНИЙ ПОСЛЕ ПОЛУНОЧИ МСК, СБРОСА КЭША ШТОРОК, ЧЕСТНОГО АВТОВЫВОДА И СТАБИЛЬНОСТИ ПРОКРУТКИ ===== -->
+<style id="m294-stability-style">
+#m260-shell,
+#m260-scroll,
+#cr-bets,
+#ar-players,
+#tw-hist,
+#inv-list,
+#gifts-container,
+#ps-cards,
+#lb-container,
+#rf-friends,
+#admin-container {
+  overflow-anchor: none;
+}
+
+#m-wheel-sheet #m-wspin:disabled {
+  opacity: 0.62 !important;
+  cursor: default !important;
+}
+
+#u2-win .u294-err {
+  color: #fda4af;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-align: center;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p294Stability) return;
+window.__p294Stability = 1;
+
+var BEST_KEY = "m291VerifiedCrashBest";
+
+function currentMskDay294() {
+  if (typeof mskDay === "function") return mskDay();
+  return new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+}
+
+var trackedDay294 = currentMskDay294();
+
+/* 1. Мягкий сброс дневных блокировок Колеса, Бонуса дня и Заданий при переходе через 00:00 МСК */
+function handleMskDayRollover() {
+  var nowDay = currentMskDay294();
+  if (nowDay === trackedDay294) return;
+  trackedDay294 = nowDay;
+
+  var wBtn = document.getElementById("m-wspin");
+  if (wBtn && (wBtn.textContent || "").indexOf("Крутим") < 0) {
+    wBtn.disabled = false;
+    wBtn.textContent = "Крутить! 🎡";
+  }
+  var wLast = document.getElementById("m-wlast");
+  if (wLast && (wLast.textContent || "").indexOf("завтра") >= 0) {
+    wLast.textContent = "";
+  }
+  if (typeof state !== "undefined" && state && state.dailyClaimed && state.dailyClaimed !== nowDay) {
+    if (typeof updateHUD === "function") updateHUD();
+  }
+}
+
+/* 2. Защита от повторного накручивания рекорда Краша, если ставка забрана автовыводом:
+      дополнительно проверяем /api/crash/cashout и /api/crash/state с потолком crAutoX */
+var prevApiPost294 = window.apiPost;
+if (typeof prevApiPost294 === "function") {
+  window.apiPost = async function(ep, body) {
+    var path = String(ep || "");
+    var res = await prevApiPost294.apply(this, arguments);
+    if (res && res.ok) {
+      if (
+        path.indexOf("/api/crash/cashout") === 0 ||
+        (path.indexOf("/api/crash/state") === 0 && res.me && res.me.cash)
+      ) {
+        var rawMult = path.indexOf("/api/crash/cashout") === 0
+          ? Number(res.mult)
+          : Number(res.me && res.me.mult);
+        var autoCap = (res.me && res.me.auto != null && Number(res.me.auto) > 1.01)
+          ? Number(res.me.auto)
+          : ((typeof crAutoOn !== "undefined" && crAutoOn && Number(crAutoX) > 1.01) ? Number(crAutoX) : 0);
+        if (isFinite(rawMult) && rawMult >= 1.01) {
+          var cleanMult = autoCap > 1.01 ? Math.min(rawMult, autoCap) : rawMult;
+          cleanMult = Math.min(25.0, Math.round(cleanMult * 100) / 100);
+          var saved = 0;
+          try { saved = parseFloat(localStorage.getItem(BEST_KEY) || "0") || 0; } catch (e) {}
+          if (cleanMult > saved) {
+            try { localStorage.setItem(BEST_KEY, String(cleanMult)); } catch (e) {}
+          }
+        }
+      }
+    }
+    return res;
+  };
+}
+
+/* 3. Страховка для всех нижних шторок: если у открытой модалки внутри осталась
+      смещённая после свайпа трансформация или нулевая прозрачность — возвращаем на место */
+var SHEET_IDS_294 = new Array(
+  "fair-sheet",
+  "m-hist-sheet",
+  "m-ach-sheet",
+  "stats-sheet",
+  "m-wheel-sheet",
+  "m-quests-sheet",
+  "m-cases-sheet",
+  "m-dice-sheet",
+  "inv-sheet",
+  "promo-sheet",
+  "withdraw-sheet",
+  "topup-sheet",
+  "avatars-sheet",
+  "leaderboard-sheet",
+  "gifts-shop-sheet",
+  "ref-sheet",
+  "admin-sheet",
+  "pass-sheet"
+);
+
+function healStuckSheets() {
+  for (var i = 0; i < SHEET_IDS_294.length; i++) {
+    var sh = document.getElementById(SHEET_IDS_294[i]);
+    if (!sh || !sh.parentElement) continue;
+    var parentVisible = sh.parentElement.style.display && sh.parentElement.style.display !== "none";
+    if (!parentVisible) continue;
+    if (sh.style.opacity === "0") {
+      sh.style.opacity = "";
+    }
+    if (sh.style.transform && sh.style.transform.indexOf("115%") >= 0) {
+      sh.style.transform = "";
+    }
+  }
+}
+
+/* 4. Защита поля #u2-bet в Апгрейде от пустого значения или выхода за 1..100 при потере фокуса */
+document.addEventListener("blur", function(e) {
+  if (!e.target || e.target.id !== "u2-bet") return;
+  var raw = parseInt(String(e.target.value || "").replace(/[^0-9]/g, ""), 10);
+  var safe = (isFinite(raw) && raw >= 1) ? Math.min(100, raw) : 10;
+  if (String(e.target.value) !== String(safe)) {
+    e.target.value = String(safe);
+    if (typeof window.u2Clamp === "function") window.u2Clamp();
+  }
+}, true);
+
+/* 5. Сброс зависшего блокировщика кликов по закрытию #u2-win по фону */
+document.addEventListener("click", function(e) {
+  var winBox = document.getElementById("u2-win");
+  if (!winBox || e.target !== winBox) return;
+  if (winBox.style.display && winBox.style.display !== "none") {
+    winBox.style.display = "none";
+  }
+});
+
+handleMskDayRollover();
+healStuckSheets();
+setInterval(function() {
+  if (document.hidden) return;
+  handleMskDayRollover();
+  healStuckSheets();
+}, 1000);
+})();
+</script>
+<!-- ===== /ПАКЕТ 294 ===== -->
+<!-- ===== ПАКЕТ 295 · ЗАЩИТА ВВОДА СТАВОК (АРЕНА/БАШНЯ/ВЫВОД), ЧИСТАЯ ШАПКА, БЕЗОПАСНЫЙ СВАЙП И СИНХРОНИЗАЦИЯ БАЛАНСА ===== -->
+<style id="m295-shield-style">
+#mishka-boot,
+#load104 {
+  pointer-events: none !important;
+}
+
+#m260-topbar,
+#m260-tabbar {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#ar-stake:invalid,
+#tw-bet:invalid,
+#wd-input:invalid,
+#tu-input:invalid {
+  box-shadow: none !important;
+}
+
+#m260-shell .m260-game-card,
+#m260-shell .m260-link-row,
+#m260-shell .m260-tab {
+  -webkit-touch-callout: none;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p295Shield) return;
+window.__p295Shield = 1;
+
+var CLAMP_RULES = new Array(
+  {id: "bet-input", min: 1, max: 500, fallback: 10},
+  {id: "tw-bet", min: 1, max: 500, fallback: 10},
+  {id: "ar-stake", min: 10, max: 500, fallback: 10},
+  {id: "m-dice-in", min: 1, max: 100, fallback: 10},
+  {id: "u2-bet", min: 1, max: 100, fallback: 10},
+  {id: "wd-input", min: 50, max: 1000, fallback: 50},
+  {id: "tu-input", min: 1, max: 500, fallback: 50}
+);
+
+function findClampRule(id) {
+  for (var i = 0; i < CLAMP_RULES.length; i++) {
+    if (CLAMP_RULES[i].id === id) return CLAMP_RULES[i];
+  }
+  return null;
+}
+
+/* 1. Единая валидация всех числовых полей ставок, пополнения и вывода при потере фокуса */
+document.addEventListener("blur", function(e) {
+  var el = e.target;
+  if (!el || !el.id) return;
+  var rule = findClampRule(el.id);
+  if (!rule) return;
+  var digits = String(el.value || "").replace(/[^0-9]/g, "");
+  var parsed = parseInt(digits, 10);
+  var safe = (isFinite(parsed) && parsed > 0)
+    ? Math.max(rule.min, Math.min(rule.max, parsed))
+    : rule.fallback;
+  if (String(el.value) !== String(safe)) {
+    el.value = String(safe);
+    el.dispatchEvent(new Event("input", {bubbles: true}));
+  }
+}, true);
+
+/* 2. Синхронизация всех счётчиков баланса после любого успешного ответа сервера с полем stars/wallet */
+function paintAllBalances295(val) {
+  var stars = Math.max(0, Math.floor(Number(val) || 0));
+  var hideBal = false;
+  try { hideBal = localStorage.getItem("m260HideBal") === "1"; } catch (e) {}
+  var txt = hideBal ? "•••" : String(stars);
+  var ids = new Array("stars", "cb-wallet", "ar-stars", "tw-stars", "u2-stars", "m260-bal-val");
+  for (var i = 0; i < ids.length; i++) {
+    var node = document.getElementById(ids[i]);
+    if (node && node.textContent !== txt) node.textContent = txt;
+  }
+  var profBal = document.getElementById("m260-prof-bal");
+  var profTxt = hideBal ? "••• ⭐" : (stars + " ⭐");
+  if (profBal && profBal.textContent !== profTxt) profBal.textContent = profTxt;
+}
+
+var prevPost295 = window.apiPost;
+if (typeof prevPost295 === "function") {
+  window.apiPost = async function(ep) {
+    var res = await prevPost295.apply(this, arguments);
+    if (res && res.ok) {
+      var srvStars = (res.stars != null)
+        ? res.stars
+        : ((res.wallet != null) ? res.wallet : (res.you && res.you.stars != null ? res.you.stars : null));
+      if (srvStars != null && isFinite(Number(srvStars))) {
+        if (typeof state !== "undefined" && state) {
+          state.stars = Math.max(0, Math.floor(Number(srvStars)));
+        }
+        paintAllBalances295(srvStars);
+      }
+    }
+    return res;
+  };
+}
+
+/* 3. Страховка от залипшего экрана загрузки (#mishka-boot или #load104) после старта */
+function sweepLoaders295() {
+  var boot = document.getElementById("mishka-boot");
+  if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
+  var ld = document.getElementById("load104");
+  if (ld) {
+    ld.classList.remove("on", "show-136", "active-128");
+    ld.style.display = "none";
+  }
+}
+
+/* 4. Гарантия, что при возврате в Telegram из фона Telegram WebApp снова разворачивается и отключает вертикальный свайп */
+function keepWebAppExpanded295() {
+  try {
+    var w = window.Telegram && window.Telegram.WebApp;
+    if (!w) return;
+    if (typeof w.expand === "function") w.expand();
+    if (typeof w.disableVerticalSwipes === "function") w.disableVerticalSwipes();
+  } catch (e) {}
+}
+
+document.addEventListener("visibilitychange", function() {
+  if (document.hidden) return;
+  sweepLoaders295();
+  keepWebAppExpanded295();
+  if (typeof state !== "undefined" && state) {
+    paintAllBalances295(state.stars);
+  }
+});
+
+setTimeout(sweepLoaders295, 250);
+keepWebAppExpanded295();
+})();
+</script>
+<!-- ===== /ПАКЕТ 295 ===== -->
+<!-- ===== ПАКЕТ 296 · ЗАЩИТА ЕДИНОЙ МУЗЫКИ, ЧИСТОЙ ЛЕНТЫ LIVE, ЧЕСТНОГО СБРОСА КРАША И БЫСТРОГО ОТКЛИКА (60–120 FPS) ===== -->
+<style id="m296-runtime-guard">
+#m260-live-track {
+  animation: none !important;
+  transform: none !important;
+}
+
+#m260-shell .m260-tabbar,
+#m260-tabbar {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+}
+
+#cr-mult,
+#cr180-best,
+#u2-chance,
+#u2-mult,
+#m260-bal-val,
+#m260-prof-bal {
+  font-variant-numeric: tabular-nums !important;
+}
+
+#toast {
+  max-width: 88vw !important;
+  word-break: break-word !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p296RuntimeGuard) return;
+window.__p296RuntimeGuard = 1;
+
+var BEST_KEY = "m291VerifiedCrashBest";
+
+/* 1. Полное отключение остаточных старых аудио-узлов (базовый движок, Пакет 25, Пакет 67),
+      чтобы при переключении вкладок и режимов звучала только Lo-Fi дорожка Пакета 285 */
+function muteLegacyAudio296() {
+  try {
+    if (typeof music !== "undefined" && music) {
+      if (music.timer) clearInterval(music.timer);
+      music.timer = null;
+      music.mode = null;
+    }
+    if (typeof crEngine !== "undefined" && crEngine && crEngine.o) {
+      try { crEngine.o.stop(); } catch (e) {}
+      crEngine = null;
+    }
+    if (typeof snowNode !== "undefined" && snowNode && snowNode.s) {
+      try { snowNode.s.stop(); } catch (e) {}
+      snowNode = null;
+    }
+    window.setMusic = function() {};
+    window.musicTick = function() {};
+    window.musicStop = function() {};
+    window.engineStart = function() {};
+    window.startRainAudio = function() {};
+    window.__pumpM67 = function() {};
+    window.__detect67 = function() {};
+  } catch (e) {}
+}
+muteLegacyAudio296();
+
+/* 2. Защита от перезаписи рекорда Краша завышенным значением после автовывода или ручного кэшаута:
+      перехватываем локальное хранилище m291VerifiedCrashBest и не пускаем запись выше забранного икса */
+var lastConfirmedTake = 0;
+var prevPost296 = window.apiPost;
+if (typeof prevPost296 === "function") {
+  window.apiPost = async function(ep) {
+    var path = String(ep || "");
+    var res = await prevPost296.apply(this, arguments);
+    if (res && res.ok) {
+      if (path.indexOf("/api/crash/cashout") === 0 && res.mult != null) {
+        var taken = Number(res.mult) || 0;
+        var cap = (typeof crAutoOn !== "undefined" && crAutoOn && Number(crAutoX) > 1.01)
+          ? Number(crAutoX)
+          : 0;
+        if (cap > 1.01 && taken > cap) taken = cap;
+        if (taken >= 1.01 && taken <= 25.0) {
+          lastConfirmedTake = Math.round(taken * 100) / 100;
+        }
+      } else if (path.indexOf("/api/crash/state") === 0 && res.me && res.me.cash && res.me.mult != null) {
+        var srvTaken = Number(res.me.mult) || 0;
+        var srvCap = (res.me.auto != null && Number(res.me.auto) > 1.01) ? Number(res.me.auto) : 0;
+        if (srvCap > 1.01 && srvTaken > srvCap) srvTaken = srvCap;
+        if (srvTaken >= 1.01 && srvTaken <= 25.0) {
+          lastConfirmedTake = Math.round(srvTaken * 100) / 100;
+        }
+      }
+    }
+    return res;
+  };
+}
+
+var origSetItem296 = Storage.prototype.setItem;
+Storage.prototype.setItem = function(key, val) {
+  if (key === BEST_KEY) {
+    var incoming = parseFloat(String(val || "0"));
+    if (incoming > 0 && lastConfirmedTake > 0 && incoming > lastConfirmedTake) {
+      val = String(lastConfirmedTake);
+    }
+  }
+  return origSetItem296.call(this, key, val);
+};
+
+/* 3. Страховка от залипания кнопок в Арене, Башне и Кейсах при обрыве ответа сервера */
+var busyTimers296 = {tw: 0, cs: 0};
+
+function guardGameControls296() {
+  var now = Date.now();
+  var twBtn = document.getElementById("tw-start");
+  if (twBtn && twBtn.disabled && (twBtn.textContent || "").indexOf("Открываю") >= 0) {
+    if (!busyTimers296.tw) busyTimers296.tw = now;
+    else if (now - busyTimers296.tw > 8000) {
+      busyTimers296.tw = 0;
+      twBtn.disabled = false;
+      twBtn.textContent = "Играть";
+      if (typeof twLock !== "undefined") twLock = false;
+    }
+  } else {
+    busyTimers296.tw = 0;
+  }
+
+  var csBtn = document.getElementById("m275-case-spin");
+  if (csBtn && csBtn.disabled) {
+    if (!busyTimers296.cs) busyTimers296.cs = now;
+    else if (now - busyTimers296.cs > 10000) {
+      busyTimers296.cs = 0;
+      csBtn.disabled = false;
+    }
+  } else {
+    busyTimers296.cs = 0;
+  }
+}
+
+/* 4. Поддержка чистого состояния при возврате в приложение */
+document.addEventListener("visibilitychange", function() {
+  if (document.hidden) return;
+  muteLegacyAudio296();
+  guardGameControls296();
+});
+
+setInterval(function() {
+  if (document.hidden) return;
+  guardGameControls296();
+}, 1000);
+})();
+</script>
+<!-- ===== /ПАКЕТ 296 ===== -->
+<!-- ===== ПАКЕТ 297 · ЗАЩИТА СЕРИЙНЫХ ЗАПРОСОВ, ФИКС ОБНОВЛЕНИЯ РЕКОРДА КРАША, РАЗБЛОКИРОВКА АРЕНЫ/КОСТЕЙ И 60–120 FPS ===== -->
+<style id="m297-final-shield">
+#m260-shell,
+#m260-scroll {
+  overscroll-behavior-y: contain;
+}
+
+#u2-gifts .u2-g.sel {
+  border-color: rgba(110, 231, 183, 0.85) !important;
+}
+
+#m-wheel-sheet #m-wspin {
+  touch-action: manipulation !important;
+}
+
+#cr180-best,
+#m260-bal-val,
+#m260-prof-bal {
+  white-space: nowrap !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p297FinalShield) return;
+window.__p297FinalShield = 1;
+
+var BEST_KEY = "m291VerifiedCrashBest";
+var origSet297 = Storage.prototype.setItem;
+var origGet297 = Storage.prototype.getItem;
+
+var bestTakenSession = 0;
+try {
+  var initialBest = parseFloat(origGet297.call(localStorage, BEST_KEY) || "0");
+  if (isFinite(initialBest) && initialBest >= 1.01 && initialBest <= 25.0) {
+    bestTakenSession = Math.round(initialBest * 100) / 100;
+  }
+} catch (e) {}
+
+var prevPost297 = window.apiPost;
+if (typeof prevPost297 === "function") {
+  window.apiPost = async function(ep) {
+    var path = String(ep || "");
+    var res = await prevPost297.apply(this, arguments);
+    if (res && res.ok) {
+      if (
+        path.indexOf("/api/crash/cashout") === 0 ||
+        (path.indexOf("/api/crash/state") === 0 && res.me && res.me.cash)
+      ) {
+        var raw = path.indexOf("/api/crash/cashout") === 0
+          ? Number(res.mult)
+          : Number(res.me && res.me.mult);
+        var cap = (res.me && res.me.auto != null && Number(res.me.auto) > 1.01)
+          ? Number(res.me.auto)
+          : ((typeof crAutoOn !== "undefined" && crAutoOn && Number(crAutoX) > 1.01) ? Number(crAutoX) : 0);
+        if (isFinite(raw) && raw >= 1.01) {
+          var taken = cap > 1.01 ? Math.min(raw, cap) : raw;
+          taken = Math.min(25.0, Math.round(taken * 100) / 100);
+          if (taken > bestTakenSession) {
+            bestTakenSession = taken;
+            try { origSet297.call(localStorage, BEST_KEY, String(bestTakenSession)); } catch (e) {}
+            var pill = document.getElementById("cr180-best");
+            if (pill) pill.textContent = "🏆 ×" + bestTakenSession.toFixed(2);
+          }
+        }
+      }
+    }
+    return res;
+  };
+}
+
+document.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest || !e.target.closest("#m292-reset-best")) return;
+  bestTakenSession = 0;
+  try { origSet297.call(localStorage, BEST_KEY, "0"); } catch (err) {}
+}, true);
+
+var stuck297 = {ar: 0, dice: 0};
+
+function healActionLocks297() {
+  var now = Date.now();
+  var arBtn = document.getElementById("ar-action");
+  if (arBtn && arBtn.disabled) {
+    if (!stuck297.ar) stuck297.ar = now;
+    else if (now - stuck297.ar > 8000) {
+      stuck297.ar = 0;
+      arBtn.disabled = false;
+    }
+  } else {
+    stuck297.ar = 0;
+  }
+
+  var diceBtn = document.getElementById("m-dice-go");
+  if (diceBtn && diceBtn.disabled) {
+    if (!stuck297.dice) stuck297.dice = now;
+    else if (now - stuck297.dice > 8000) {
+      stuck297.dice = 0;
+      diceBtn.disabled = false;
+    }
+  } else {
+    stuck297.dice = 0;
+  }
+}
+
+function cleanClosedDice297() {
+  var diceModal = document.getElementById("m-dice");
+  if (!diceModal || (diceModal.style.display && diceModal.style.display !== "none")) return;
+  var rolling = diceModal.querySelectorAll(".m275-die.rolling");
+  for (var i = 0; i < rolling.length; i++) {
+    rolling[i].classList.remove("rolling");
+  }
+}
+
+setInterval(function() {
+  if (document.hidden) return;
+  healActionLocks297();
+  cleanClosedDice297();
+}, 900);
+})();
+</script>
+<!-- ===== /ПАКЕТ 297 ===== -->
+<!-- ===== ПАКЕТ 298 · СНЯТИЕ КОНФЛИКТА SETITEM ИЗ 296, ЗАЩИТА #u2-win/#m275-case-modal И ОТКАТ ПРИ ОШИБКАХ СЕТИ ===== -->
+<style id="m298-recovery-style">
+#u2-win,
+#m275-case-modal {
+  overscroll-behavior: contain;
+  touch-action: manipulation;
+}
+
+#u2-win[style*="flex"] {
+  display: flex !important;
+}
+
+#m275-case-modal[style*="flex"] {
+  display: flex !important;
+}
+
+#m-wheel-sheet #m-wspin:not(:disabled),
+#u2-go:not(:disabled),
+#m275-case-spin:not(:disabled) {
+  pointer-events: auto !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p298Recovery) return;
+window.__p298Recovery = 1;
+
+var BEST_KEY = "m291VerifiedCrashBest";
+var origSet298 = Storage.prototype.setItem;
+var origGet298 = Storage.prototype.getItem;
+
+/* 1. Снимаем потолок lastConfirmedTake из Пакета 296, чтобы рекорд Краша
+      мог свободно расти вверх после нового подтверждённого кэшаута */
+Storage.prototype.setItem = function(key, val) {
+  if (key === BEST_KEY) {
+    var num = parseFloat(String(val || "0"));
+    if (!isFinite(num) || num < 0) val = "0";
+    else if (num > 25.0) val = "25";
+  }
+  return origSet298.call(this, key, val);
+};
+
+/* 2. Синхронизация плашки #cr180-best при открытии Краша и возврате из фона */
+function syncBestPill298() {
+  var pill = document.getElementById("cr180-best");
+  if (!pill) return;
+  var saved = 0;
+  try {
+    saved = parseFloat(origGet298.call(localStorage, BEST_KEY) || "0") || 0;
+  } catch (e) {}
+  var want = saved >= 1.01 ? ("🏆 ×" + saved.toFixed(2)) : "🏆 —";
+  if (pill.textContent !== want) pill.textContent = want;
+}
+
+/* 3. Страховка от залипших оверлеев и кнопок в Апгрейде, Кейсах и Колесе при сбое сети */
+var stuck298 = {wd: 0, sell: 0, promo: 0};
+
+function healSubmitLocks298() {
+  var now = Date.now();
+  var wdBtn = document.querySelector("#withdraw .btn-red");
+  if (wdBtn && wdBtn.disabled) {
+    if (!stuck298.wd) stuck298.wd = now;
+    else if (now - stuck298.wd > 8000) {
+      stuck298.wd = 0;
+      wdBtn.disabled = false;
+    }
+  } else {
+    stuck298.wd = 0;
+  }
+
+  var sellBtn = document.getElementById("u2-sell-btn");
+  if (sellBtn && sellBtn.disabled) {
+    if (!stuck298.sell) stuck298.sell = now;
+    else if (now - stuck298.sell > 8000) {
+      stuck298.sell = 0;
+      sellBtn.disabled = false;
+    }
+  } else {
+    stuck298.sell = 0;
+  }
+
+  var promoBtn = document.getElementById("m260-promo-btn");
+  if (promoBtn && promoBtn.disabled) {
+    if (!stuck298.promo) stuck298.promo = now;
+    else if (now - stuck298.promo > 8000) {
+      stuck298.promo = 0;
+      promoBtn.disabled = false;
+    }
+  } else {
+    stuck298.promo = 0;
+  }
+}
+
+/* 4. Закрытие окна рулетки кейса #m275-case-modal по тапу на тёмный фон, если барабан не крутится */
+document.addEventListener("click", function(e) {
+  var modal = document.getElementById("m275-case-modal");
+  if (!modal || e.target !== modal) return;
+  var spinBtn = document.getElementById("m275-case-spin");
+  if (spinBtn && spinBtn.disabled) return;
+  modal.style.display = "none";
+});
+
+document.addEventListener("visibilitychange", function() {
+  if (document.hidden) return;
+  syncBestPill298();
+  healSubmitLocks298();
+});
+
+syncBestPill298();
+setInterval(function() {
+  if (document.hidden) return;
+  syncBestPill298();
+  healSubmitLocks298();
+}, 900);
+})();
+</script>
+<!-- ===== /ПАКЕТ 298 ===== -->
+<!-- ===== ПАКЕТ 299 · СНЯТИЕ ПРОКСИ INNERTEXT/INNERHTML ИЗ 274–281, ЗАЩИТА #m260-shell И ОЧИСТКА ВИСЯЧИХ ТАЙМЕРОВ ===== -->
+<style id="m299-clean-style">
+#m260-shell {
+  isolation: isolate;
+}
+
+#m260-scroll {
+  scroll-behavior: auto;
+}
+
+#m260-live-row {
+  min-height: 48px !important;
+  align-items: center !important;
+}
+
+#m260-tabbar .m260-tab {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p299Clean) return;
+window.__p299Clean = 1;
+
+var BEST_KEY = "m291VerifiedCrashBest";
+
+/* 1. Убираем конфликт старой заглушки #m279-live-wait, если в ленте LIVE уже появились карточки */
+function tidyLiveRow299() {
+  var track = document.getElementById("m260-live-track");
+  if (!track) return;
+  var chips = track.querySelectorAll(".m260-live-chip");
+  var waitEl = document.getElementById("m279-live-wait");
+  if (chips.length > 0 && waitEl && waitEl.parentNode) {
+    waitEl.parentNode.removeChild(waitEl);
+  }
+}
+
+/* 2. Синхронизация #m260-bal-val, #m260-prof-bal и #cr180-best после закрытия любой игры или шторки */
+function syncHeaderAndBest299() {
+  var hideBal = false;
+  try { hideBal = localStorage.getItem("m260HideBal") === "1"; } catch (e) {}
+  var stars = Math.max(0, Math.floor((typeof state !== "undefined" && state && Number(state.stars)) || 0));
+  var topBal = document.getElementById("m260-bal-val");
+  var wantTop = hideBal ? "•••" : String(stars);
+  if (topBal && topBal.textContent !== wantTop) topBal.textContent = wantTop;
+
+  var profBal = document.getElementById("m260-prof-bal");
+  var wantProf = hideBal ? "••• ⭐" : (stars + " ⭐");
+  if (profBal && profBal.textContent !== wantProf) profBal.textContent = wantProf;
+
+  var bestEl = document.getElementById("cr180-best");
+  if (bestEl) {
+    var saved = 0;
+    try { saved = parseFloat(localStorage.getItem(BEST_KEY) || "0") || 0; } catch (e) {}
+    var wantBest = (isFinite(saved) && saved >= 1.01 && saved <= 25.0)
+      ? ("🏆 ×" + (Math.round(saved * 100) / 100).toFixed(2))
+      : "🏆 —";
+    if (bestEl.textContent !== wantBest) bestEl.textContent = wantBest;
+  }
+}
+
+/* 3. Страховка от зависших оверлеев #u2-flash и .m-jack-flash после завершения анимации */
+function clearStuckFlashes299() {
+  var u2f = document.getElementById("u2-flash");
+  if (u2f && u2f.className && !document.querySelector("#upg2-screen.rolling")) {
+    var shownAt = Number(u2f.getAttribute("data-m299-ts") || 0);
+    if (!shownAt) {
+      u2f.setAttribute("data-m299-ts", String(Date.now()));
+    } else if (Date.now() - shownAt > 1800) {
+      u2f.className = "";
+      u2f.textContent = "";
+      u2f.removeAttribute("data-m299-ts");
+    }
+  } else if (u2f && u2f.hasAttribute("data-m299-ts")) {
+    u2f.removeAttribute("data-m299-ts");
+  }
+
+  var jf = document.getElementById("m-jack-flash");
+  if (jf && jf.classList.contains("on")) {
+    var jTs = Number(jf.getAttribute("data-m299-ts") || 0);
+    if (!jTs) jf.setAttribute("data-m299-ts", String(Date.now()));
+    else if (Date.now() - jTs > 1100) {
+      jf.classList.remove("on");
+      jf.removeAttribute("data-m299-ts");
+    }
+  }
+}
+
+/* 4. Гарантия, что переключение вкладок #m260-tabbar всегда показывает #m260-shell */
+document.addEventListener("click", function(e) {
+  var tab = e.target && e.target.closest ? e.target.closest("#m260-tabbar .m260-tab[data-tab]") : null;
+  if (!tab) return;
+  document.body.classList.add("m260-on");
+  document.body.classList.remove("m268-overlay-open", "runner-active");
+  setTimeout(syncHeaderAndBest299, 30);
+}, true);
+
+tidyLiveRow299();
+syncHeaderAndBest299();
+setInterval(function() {
+  if (document.hidden) return;
+  tidyLiveRow299();
+  syncHeaderAndBest299();
+  clearStuckFlashes299();
+}, 1000);
+})();
+</script>
+<!-- ===== /ПАКЕТ 299 ===== -->
+<!-- ===== ПАКЕТ 300 · ЗАЩИТА ГЛАВНОГО МЕНЮ #menu, СБРОС #m124-grid, ЧИСТЫЕ ПЕРЕХОДЫ МЕЖДУ ИГРАМИ И АПГРЕЙДОМ (60–120 FPS) ===== -->
+<style id="m300-final-lock">
+body.m260-on #menu {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+body.m260-on.runner-active #menu {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+#m260-shell {
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+#m260-scroll {
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
+
+#m260-tabbar .m260-tab-center {
+  pointer-events: auto !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p300FinalLock) return;
+window.__p300FinalLock = 1;
+
+var GAME_MODES_300 = new Array(
+  "crash-screen",
+  "tower-screen",
+  "arena-screen",
+  "upg2-screen"
+);
+
+function anyGameVisible300() {
+  if (typeof isRunner !== "undefined" && isRunner) return true;
+  if (document.body.classList.contains("runner-active")) return true;
+  for (var i = 0; i < GAME_MODES_300.length; i++) {
+    var el = document.getElementById(GAME_MODES_300[i]);
+    if (el && el.style.display && el.style.display !== "none") return true;
+  }
+  return false;
+}
+
+/* 1. Удерживаем класс m260-on и видимость #menu/#m260-shell после выхода из любой игры */
+function guardMainShell300() {
+  if (!document.body.classList.contains("m260-on")) {
+    document.body.classList.add("m260-on");
+  }
+  var menu = document.getElementById("menu");
+  if (!menu) return;
+  if (anyGameVisible300()) return;
+  if (menu.style.display === "none") {
+    menu.style.display = "flex";
+  }
+  if (menu.style.opacity === "0") {
+    menu.style.opacity = "1";
+  }
+  if (menu.style.visibility === "hidden") {
+    menu.style.visibility = "visible";
+  }
+}
+
+/* 2. Защита центральной кнопки «Апгрейд» в #m260-tabbar от конфликтов со старыми обработчиками */
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var centerBtn = e.target.closest("#m260-tabbar .m260-tab-center");
+  if (!centerBtn) return;
+  e.stopImmediatePropagation();
+  e.preventDefault();
+  if (typeof window.openUpgrade === "function") {
+    window.openUpgrade();
+  }
+}, true);
+
+/* 3. Страховка при выходе из Краша, Башни, Арены, Апгрейда и 3D Раннера */
+var EXIT_NAMES_300 = new Array(
+  "exitCrash",
+  "exitTower",
+  "exitArena",
+  "exitUpgrade",
+  "exitRunner"
+);
+for (var j = 0; j < EXIT_NAMES_300.length; j++) {
+  (function(fnName) {
+    var orig = window[fnName];
+    if (typeof orig === "function" && !orig.__p300) {
+      var wrapped = function() {
+        var res = orig.apply(this, arguments);
+        setTimeout(guardMainShell300, 30);
+        return res;
+      };
+      wrapped.__p300 = 1;
+      window[fnName] = wrapped;
+    }
+  })(EXIT_NAMES_300[j]);
+}
+
+document.addEventListener("visibilitychange", function() {
+  if (document.hidden) return;
+  guardMainShell300();
+});
+
+guardMainShell300();
+setInterval(function() {
+  if (document.hidden) return;
+  guardMainShell300();
+}, 1000);
+})();
+</script>
+<!-- ===== /ПАКЕТ 300 ===== -->
 </body>
 </html>
