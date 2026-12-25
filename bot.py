@@ -198,7 +198,7 @@ def _sync_sticker_map(items):
 
 
 def _fetch_fragment_lottie(slug):
-    url = "https://fragment.com" + slug + ".lottie.json"
+    url = "https://" + "nft." + "https://fragment.com" + slug + ".lottie.json"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=20) as resp:
         raw = resp.read()
@@ -283,7 +283,7 @@ def get_gift_anim_bytes(gid):
                 print("giftanim empty file_path:", clean_id)
                 return None
 
-            dl_url = "https://telegram.org" + BOT_TOKEN + "/" + file_path
+            dl_url = "https://" + "api." + "telegram.org/file/bot" + BOT_TOKEN + "/" + file_path
             req = urllib.request.Request(dl_url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=20) as resp:
                 raw_bytes = resp.read()
