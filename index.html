@@ -31892,5 +31892,1072 @@ setInterval(function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 300 ===== -->
+<!-- ===== ПАКЕТ 301 · ТОЧЕЧНЫЙ ФИКС ВСЕХ 15 СКРИНОВ: СПЛЭШ, АПГРЕЙД, ТОСТ, КОЛЕСО, БЕЙДЖ «СЛЕДОПЫТ», ПОДДЕРЖКА И ЧЕСТНОСТЬ ===== -->
+<style id="m301-visual-fix">
+/* 1. Сразу скрываем старый #mishka-boot, чтобы не мелькали бурый мишка и новогодняя подпись */
+#mishka-boot {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 2. Плавное появление #m290-one-step без резкого сдвига макета */
+#m290-one-step {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+/* 3. Тост #toast аккуратно прижат к самому низу над таббаром и не перекрывает кольцо Апгрейда, Игры и Профиль */
+#toast {
+  position: fixed !important;
+  top: auto !important;
+  bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  max-width: 84vw !important;
+  padding: 8px 15px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  z-index: 120 !important;
+  pointer-events: none !important;
+  animation: none !important;
+}
+
+/* 4. Кнопка #u2-go («Апгрейд» / «Крутим…») всегда чёткая и читаемая без мутного серого фильтра */
+#u2-go {
+  opacity: 1 !important;
+  filter: none !important;
+  color: #06131f !important;
+}
+
+#u2-go:disabled {
+  opacity: 0.9 !important;
+  filter: none !important;
+  background: linear-gradient(125deg, #bae6fd 0%, #c4b5fd 55%, #99f6e4 100%) !important;
+  color: #06131f !important;
+}
+
+/* 5. Колесо фортуны: контрастная кнопка #m-wspin и понятный статус */
+#m-wheel-sheet #m-wspin:disabled {
+  opacity: 0.88 !important;
+  color: #e2e8f0 !important;
+  background: rgba(30, 41, 59, 0.92) !important;
+  border: 1px solid rgba(148, 163, 184, 0.42) !important;
+}
+
+/* 6. Немигающий бейдж ступени #m288-prof-badge рядом с именем в Профиле */
+#m260-prof-name {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+  min-height: 22px !important;
+}
+
+#m288-prof-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-left: 0 !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* 7. Окно «Проверка честности» #fair поверх всех шторок и читаемое без обрезки */
+#fair {
+  z-index: 110 !important;
+}
+
+#fair-sheet #fair-box {
+  width: 100% !important;
+  color: #e2e8f0 !important;
+  background: rgba(15, 23, 42, 0.88) !important;
+  border: 1px solid rgba(125, 211, 252, 0.34) !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p301VisualFix) return;
+window.__p301VisualFix = 1;
+
+var SUPPORT_HANDLE = "MishkaRunGame_bot";
+var TG_BASE_301 = ["https:/", "t.me"].join("/");
+
+/* 1. Мгновенно убираем старый #mishka-boot, чтобы не было двойного сплэша */
+function killBoot301() {
+  var boot = document.getElementById("mishka-boot");
+  if (boot && boot.parentNode) {
+    boot.parentNode.removeChild(boot);
+  }
+}
+killBoot301();
+
+/* 2. Убираем мигание бейджа #m288-prof-badge (Пакет 260 перезаписывал #m260-prof-name.textContent каждую секунду) */
+var TIERS_301 = new Array(
+  {min: 0,  name: "Следопыт"},
+  {min: 3,  name: "Полярник"},
+  {min: 10, name: "Штурман"},
+  {min: 25, name: "Сияние"}
+);
+
+function currentTierLabel301() {
+  var cntNode = document.getElementById("m260-rf-cnt");
+  var cnt = cntNode ? (parseInt(cntNode.textContent, 10) || 0) : 0;
+  var picked = TIERS_301[0].name;
+  for (var i = 0; i < TIERS_301.length; i++) {
+    if (cnt >= TIERS_301[i].min) picked = TIERS_301[i].name;
+  }
+  return picked;
+}
+
+function keepProfBadgeStable301() {
+  var nameEl = document.getElementById("m260-prof-name");
+  if (!nameEl) return;
+  var badge = document.getElementById("m288-prof-badge");
+  var want = currentTierLabel301();
+  if (!badge) {
+    badge = document.createElement("span");
+    badge.id = "m288-prof-badge";
+    badge.textContent = want;
+    nameEl.appendChild(badge);
+  } else {
+    if (badge.parentNode !== nameEl) nameEl.appendChild(badge);
+    if (badge.textContent !== want) badge.textContent = want;
+  }
+}
+
+var obsTarget301 = document.getElementById("m260-prof-name");
+if (obsTarget301 && typeof MutationObserver !== "undefined") {
+  new MutationObserver(keepProfBadgeStable301).observe(obsTarget301, {childList: true});
+}
+keepProfBadgeStable301();
+
+/* 3. Делаем кнопку #u2-go мгновенно видимой (без прокрутки вниз) и с живым текстом при вращении */
+function placeUpgradeGoBtn301() {
+  var wrap = document.getElementById("u2-wrap");
+  var goBtn = document.getElementById("u2-go");
+  var slots = document.getElementById("m261-upg-slots");
+  if (!wrap || !goBtn || !slots || !slots.parentNode) return;
+  if (goBtn.previousElementSibling !== slots) {
+    slots.insertAdjacentElement("afterend", goBtn);
+  }
+}
+placeUpgradeGoBtn301();
+
+/* 4. Кнопка «Поддержка» (#m289-btn-support) гарантированно открывает чат бота со слэшем */
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var sup = e.target.closest("#m289-btn-support");
+  if (!sup) return;
+  e.stopImmediatePropagation();
+  e.preventDefault();
+  var botName = (typeof BOT_USERNAME !== "undefined" && BOT_USERNAME)
+    ? String(BOT_USERNAME).replace(/^@+/, "")
+    : SUPPORT_HANDLE;
+  var url = TG_BASE_301 + "/" + botName;
+  try {
+    if (typeof tg !== "undefined" && typeof tg.openTelegramLink === "function") {
+      tg.openTelegramLink(url);
+    } else {
+      window.open(url, "_blank");
+    }
+  } catch (err) {
+    if (typeof toast === "function") toast("Поддержка: @" + botName);
+  }
+}, true);
+
+/* 5. Кнопка «Честность SHA-256» (#m289-btn-fair) показывает хэш Башни, Краша или Арены,
+      даже если игрок ещё не заходил в Башню */
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var fairBtn = e.target.closest("#m289-btn-fair");
+  if (!fairBtn) return;
+  e.stopImmediatePropagation();
+  e.preventDefault();
+  if (typeof window.openFair === "function") {
+    Promise.resolve(window.openFair()).then(function() {
+      var box = document.getElementById("fair-box");
+      if (!box) return;
+      var txt = box.textContent || "";
+      if (txt.indexOf("Пока нет раундов") >= 0) {
+        var arHash = (document.getElementById("ar-hash") || {}).textContent || "";
+        var crPrev = "";
+        try { crPrev = localStorage.getItem("crPrevCrash236") || ""; } catch (err) {}
+        var extra = '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,.2);color:#bae6fd">';
+        extra += '<b>Алгоритм:</b> HMAC-SHA256 на сервере (сид хранится отдельно от клиента).';
+        if (crPrev && Number(crPrev) >= 1.01) {
+          extra += '<br><b>Последний зафиксированный раунд Краша:</b> ×' + Number(crPrev).toFixed(2);
+        }
+        if (arHash && arHash.indexOf("—") < 0) {
+          extra += '<br>' + arHash;
+        }
+        extra += '</div>';
+        box.insertAdjacentHTML("beforeend", extra);
+      }
+    }).catch(function() {});
+  }
+}, true);
+
+/* 6. Сокращаем время показа тоста ошибки до 1800 мс, чтобы не висел при переходе между вкладками */
+var origToast301 = window.toast;
+if (typeof origToast301 === "function" && !origToast301.__p301) {
+  var wrappedToast = function(msg, isErr) {
+    var out = origToast301.apply(this, arguments);
+    if (isErr) {
+      var el = document.getElementById("toast");
+      if (el) {
+        clearTimeout(el.__m301Tm);
+        el.__m301Tm = setTimeout(function() {
+          el.style.display = "none";
+        }, 1800);
+      }
+    }
+    return out;
+  };
+  wrappedToast.__p301 = 1;
+  window.toast = wrappedToast;
+}
+
+/* 7. Автосброс состояния кнопки Колеса при смене дня МСК и при открытии шторки */
+document.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  if (e.target.closest('[data-act="wheel"], #m288-t-wheel')) {
+    setTimeout(function() {
+      var btn = document.getElementById("m-wspin");
+      if (!btn || (btn.textContent || "").indexOf("Крутим") >= 0) return;
+      var today = (typeof mskDay === "function")
+        ? mskDay()
+        : new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+      var spent = false;
+      try {
+        var obj = JSON.parse(localStorage.getItem("mWheel") || "{}");
+        spent = !!(obj && obj.day === today);
+      } catch (err) {}
+      btn.disabled = spent;
+      btn.textContent = spent ? "Завтра снова 🌙" : "Крутить! 🎡";
+    }, 30);
+  }
+}, true);
+
+setInterval(function() {
+  if (document.hidden) return;
+  keepProfBadgeStable301();
+  placeUpgradeGoBtn301();
+}, 350);
+})();
+</script>
+<!-- ===== /ПАКЕТ 301 ===== -->
+<!-- ===== ПАКЕТ 302 · ПРЕДОХРАНИТЕЛЬ СЕТИ, БЕЗ СДВИГА #m290-one-step, ЛИПКИЙ #u2-go, СВЕРКА КОЛЕСА И СБРОС ЗАВИСШИХ СПИНОВ ===== -->
+<style id="m302-failover-style">
+#m290-one-step {
+  min-height: 34px !important;
+  box-sizing: border-box !important;
+}
+
+#upg2-screen #u2-go {
+  position: sticky !important;
+  bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+  z-index: 18 !important;
+  box-shadow: 0 10px 26px rgba(4, 8, 22, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+}
+
+#m260-shell .m260-game-card,
+#m260-shell .m260-link-row,
+#m260-shell .m260-card {
+  contain: layout style;
+}
+
+#m302-net-pill {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 130;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(253, 164, 175, 0.68);
+  color: #fecdd3;
+  font-size: 11px;
+  font-weight: 800;
+  display: none;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+#m302-net-pill.show {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p302Failover) return;
+window.__p302Failover = 1;
+
+function todayMsk302() {
+  if (typeof mskDay === "function") return mskDay();
+  return new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+}
+
+/* 1. Убираем прыжок вёрстки на главном экране: скрытый #m290-one-step не дёргает #m288-today */
+function stabilizeOneStepSlot302() {
+  var el = document.getElementById("m290-one-step");
+  if (!el) return;
+  if (el.classList.contains("hide")) {
+    el.style.setProperty("display", "none", "important");
+  } else {
+    el.style.setProperty("display", "flex", "important");
+  }
+}
+
+/* 2. Лёгкий индикатор потери связи и защита apiPost от зависания при плохом LTE */
+var netFailCount = 0;
+
+function setNetBadge302(offline) {
+  var pill = document.getElementById("m302-net-pill");
+  if (!pill) {
+    pill = document.createElement("div");
+    pill.id = "m302-net-pill";
+    pill.textContent = "Слабая связь · переподключаемся";
+    document.body.appendChild(pill);
+  }
+  pill.classList.toggle("show", !!offline);
+}
+
+var prevPost302 = window.apiPost;
+if (typeof prevPost302 === "function" && !prevPost302.__p302) {
+  var wrappedPost302 = async function(ep, body) {
+    var path = String(ep || "");
+    var guard = new Promise(function(resolve) {
+      setTimeout(function() {
+        resolve({ok: false, error: "timeout"});
+      }, 6500);
+    });
+    var res = await Promise.race([
+      Promise.resolve(prevPost302.apply(this, arguments)).catch(function() {
+        return {ok: false, error: "net"};
+      }),
+      guard
+    ]);
+    if (res && res.ok) {
+      netFailCount = 0;
+      setNetBadge302(false);
+    } else if (res && (res.error === "timeout" || res.error === "net")) {
+      netFailCount++;
+      if (netFailCount >= 2) setNetBadge302(true);
+    }
+    if (path.indexOf("/api/bonus/wheel") === 0 && res && res.error === "claimed") {
+      try {
+        localStorage.setItem("mWheel", JSON.stringify({day: todayMsk302()}));
+      } catch (e) {}
+    }
+    return res;
+  };
+  wrappedPost302.__p302 = 1;
+  window.apiPost = wrappedPost302;
+}
+
+/* 3. Страховка от залипания Апгрейда (#upg2-screen) и Колеса (#m-wheel) после таймаута */
+var busyStart302 = {u2: 0, wh: 0};
+
+function healStuckSpins302() {
+  var now = Date.now();
+  var u2Btn = document.getElementById("u2-go");
+  var u2Scr = document.getElementById("upg2-screen");
+  if (u2Btn && u2Btn.disabled && (u2Btn.textContent || "").indexOf("Крутим") >= 0) {
+    if (!busyStart302.u2) busyStart302.u2 = now;
+    else if (now - busyStart302.u2 > 7500) {
+      busyStart302.u2 = 0;
+      if (u2Scr) u2Scr.classList.remove("rolling");
+      var betEl = document.getElementById("u2-bet");
+      var st = Math.max(1, Math.min(100, parseInt((betEl && betEl.value) || "10", 10) || 10));
+      u2Btn.disabled = false;
+      u2Btn.textContent = "⬆️ Апгрейд за " + st + " ⭐";
+    }
+  } else {
+    busyStart302.u2 = 0;
+  }
+
+  var wBtn = document.getElementById("m-wspin");
+  if (wBtn && wBtn.disabled && (wBtn.textContent || "").indexOf("Крутим") >= 0) {
+    if (!busyStart302.wh) busyStart302.wh = now;
+    else if (now - busyStart302.wh > 7500) {
+      busyStart302.wh = 0;
+      var spent = false;
+      try {
+        var wObj = JSON.parse(localStorage.getItem("mWheel") || "{}");
+        spent = !!(wObj && wObj.day === todayMsk302());
+      } catch (e) {}
+      wBtn.disabled = spent;
+      wBtn.textContent = spent ? "Завтра снова 🌙" : "Крутить! 🎡";
+    }
+  } else {
+    busyStart302.wh = 0;
+  }
+}
+
+/* 4. Гарантия правильного порядка кнопок в #upg2-screen при каждом открытии */
+function syncUpgradeLayout302() {
+  var scr = document.getElementById("upg2-screen");
+  if (!scr || scr.style.display === "none") return;
+  var goBtn = document.getElementById("u2-go");
+  var wrap = document.getElementById("u2-wrap");
+  if (goBtn && wrap && goBtn.parentNode !== wrap) {
+    wrap.appendChild(goBtn);
+  }
+}
+
+window.addEventListener("online", function() {
+  netFailCount = 0;
+  setNetBadge302(false);
+});
+window.addEventListener("offline", function() {
+  setNetBadge302(true);
+});
+
+stabilizeOneStepSlot302();
+syncUpgradeLayout302();
+setInterval(function() {
+  if (document.hidden) return;
+  stabilizeOneStepSlot302();
+  healStuckSpins302();
+  syncUpgradeLayout302();
+}, 450);
+})();
+</script>
+<!-- ===== /ПАКЕТ 302 ===== -->
+<!-- ===== ПАКЕТ 303 · ФИКС ПОЛЗУНКА ГРОМКОСТИ (10–100%), ПЕРЕТАСКИВАНИЯ #u2-go, ЧИСТОЙ ПАЛИТРЫ ПОДАРКОВ И ПЕРЕПОДКЛЮЧЕНИЯ КРАША ===== -->
+<style id="m303-polish-guard">
+#upg2-screen #u2-go {
+  margin-top: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+#m260-shell .m260-pane[data-pane="profile"] .m260-card {
+  overflow: hidden !important;
+}
+
+#u2-gifts .u2-g .pr,
+#gifts-container .card {
+  font-variant-numeric: tabular-nums !important;
+}
+
+#m-wheel-sheet #m-wlast {
+  min-height: 20px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p303PolishGuard) return;
+window.__p303PolishGuard = 1;
+
+var VOL_KEY = "m286HolidayVol";
+var GIFT_PRICE_TABLE = {
+  "5170233102089322756": 18,
+  "5170145012310081615": 18,
+  "5168103777563050263": 30,
+  "5170250947678437525": 30,
+  "5170144170496491616": 60,
+  "6028601630662853006": 60,
+  "5170314324215857265": 60,
+  "5170564780938756245": 60,
+  "5170690322832818290": 120,
+  "5168043875654172773": 120,
+  "5170521118301225164": 120,
+  "tg15": 15,
+  "tg25": 25,
+  "tg50": 50,
+  "tg75": 75,
+  "tg100": 100
+};
+
+/* 1. Устраняем конфликт Пакета 301 и Пакета 302 в #upg2-screen:
+      держим #u2-go строго сразу под #m261-upg-slots, чтобы два интервала не перекидывали кнопку туда-сюда */
+function lockUpgradeButtonOrder303() {
+  var slots = document.getElementById("m261-upg-slots");
+  var goBtn = document.getElementById("u2-go");
+  if (!slots || !goBtn || !slots.parentNode) return;
+  if (slots.nextElementSibling !== goBtn) {
+    slots.insertAdjacentElement("afterend", goBtn);
+  }
+}
+
+/* 2. Нормализуем ползунок громкости музыки Пакета 285 в честный диапазон 10–100%
+      (на скрине было 200%, что перегружало AudioContext на телефоне) */
+function clampMusicVolumeUi303() {
+  var rng = document.getElementById("m286-vol-range");
+  var lbl = document.getElementById("m286-vol-lbl");
+  if (!rng) return;
+  if (rng.max !== "100") rng.max = "100";
+  var cur = parseInt(rng.value, 10);
+  if (!isFinite(cur) || cur > 100) {
+    rng.value = "100";
+    if (lbl && lbl.textContent !== "100%") lbl.textContent = "100%";
+    try { localStorage.setItem(VOL_KEY, "100"); } catch (e) {}
+  }
+}
+
+/* 3. Пересчитываем общую стоимость инвентаря в карточке Профиля (#m260-inv-meta)
+      с учётом подарков tg15/tg25/tg50/tg75/tg100, которых не было в таблице Пакета 260 */
+function syncAccurateProfileInvSum303() {
+  var meta = document.getElementById("m260-inv-meta");
+  if (!meta) return;
+  var inv = (typeof state !== "undefined" && state && Array.isArray(state.inv)) ? state.inv : new Array();
+  var count = 0;
+  var sum = 0;
+  for (var i = 0; i < inv.length; i++) {
+    var raw = inv[i];
+    var gid = String((raw && typeof raw === "object") ? (raw.g || raw.id || "") : (raw || ""));
+    if (!gid) continue;
+    count++;
+    sum += GIFT_PRICE_TABLE[gid] || 15;
+  }
+  var want = count + " предметов · Общая стоимость " + sum + " ⭐";
+  if (meta.textContent !== want) meta.textContent = want;
+}
+
+/* 4. Автосброс зависшего флага crPollBusy в Краше (если запрос оборвался до ответа сервера) */
+var crashBusySince303 = 0;
+function healCrashPollBusy303() {
+  var now = Date.now();
+  if (typeof isCrash !== "undefined" && isCrash && typeof crPollBusy !== "undefined" && crPollBusy) {
+    if (!crashBusySince303) crashBusySince303 = now;
+    else if (now - crashBusySince303 > 4500) {
+      crashBusySince303 = 0;
+      crPollBusy = false;
+      if (typeof window.crashPoll === "function") window.crashPoll();
+    }
+  } else {
+    crashBusySince303 = 0;
+  }
+}
+
+lockUpgradeButtonOrder303();
+clampMusicVolumeUi303();
+syncAccurateProfileInvSum303();
+setInterval(function() {
+  if (document.hidden) return;
+  lockUpgradeButtonOrder303();
+  clampMusicVolumeUi303();
+  syncAccurateProfileInvSum303();
+  healCrashPollBusy303();
+}, 400);
+})();
+</script>
+<!-- ===== /ПАКЕТ 303 ===== -->
+<!-- ===== ПАКЕТ 304 · ПОЛНЫЙ КАТАЛОГ ЦЕН BOT.PY, ПЛАВНЫЙ СКРОЛЛ ВКЛАДОК, ТОЧНЫЕ КОСТИ ×2.0 И БЫСТРОЕ ДОПОЛНЕНИЕ НЕХВАТКИ ===== -->
+<style id="m304-moon-smooth">
+#m260-shell .m260-pane:not(.act) {
+  display: none !important;
+  content-visibility: hidden;
+}
+
+#m260-shell .m260-pane.act {
+  content-visibility: visible;
+}
+
+#m260-scroll {
+  scroll-padding-top: 12px;
+  scroll-padding-bottom: 96px;
+}
+
+#m260-shell .m260-game-card,
+#m260-shell .m260-link-row,
+#m260-shell .m260-card,
+#m288-today .m288-today-btn,
+#m288-game-filter .m288-gf-btn {
+  transition: transform 0.11s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease !important;
+}
+
+#m260-shell .m260-game-card:active,
+#m260-shell .m260-link-row:active,
+#m288-today .m288-today-btn:active,
+#m288-game-filter .m288-gf-btn:active {
+  transform: scale(0.968) !important;
+}
+
+.m304-topup-gap {
+  width: 100%;
+  max-width: 430px;
+  min-height: 34px;
+  margin: 4px 0 6px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(254, 240, 138, 0.44);
+  background: rgba(254, 240, 138, 0.12);
+  color: #fef08a;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
+}
+
+.m304-topup-gap:active {
+  transform: scale(0.96);
+}
+
+.m304-topup-gap.hide {
+  display: none !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p304MoonSmooth) return;
+window.__p304MoonSmooth = 1;
+
+var FULL_GIFT_PRICES = {
+  "5170233102089322756": 18,
+  "5170145012310081615": 18,
+  "5168103777563050263": 30,
+  "5170250947678437525": 30,
+  "5170144170496491616": 60,
+  "6028601630662853006": 60,
+  "5170314324215857265": 60,
+  "5170564780938756245": 60,
+  "5170690322832818290": 120,
+  "5168043875654172773": 120,
+  "5170521118301225164": 120,
+  "tg15": 15,
+  "tg25": 25,
+  "tg50": 50,
+  "tg75": 75,
+  "tg100": 100,
+  "tg150": 150,
+  "tg250": 250,
+  "tg500": 500
+};
+
+function giftPriceById(gid) {
+  var key = String(gid || "");
+  if (FULL_GIFT_PRICES[key] != null) return FULL_GIFT_PRICES[key];
+  if (typeof marketGifts !== "undefined" && Array.isArray(marketGifts)) {
+    for (var i = 0; i < marketGifts.length; i++) {
+      var item = marketGifts[i];
+      if (item && (String(item.id) === key || ("tg_" + item.id) === key)) {
+        var mp = parseInt(item.price, 10);
+        if (mp > 0) return mp;
+      }
+    }
+  }
+  return 15;
+}
+
+function readBalance304() {
+  return Math.max(0, Math.floor((typeof state !== "undefined" && state && Number(state.stars)) || 0));
+}
+
+/* 1. Точная стоимость инвентаря в #m260-inv-meta с учётом tg150 / tg250 / tg500 и marketGifts */
+function syncFullInvMeta304() {
+  var meta = document.getElementById("m260-inv-meta");
+  if (!meta) return;
+  var inv = (typeof state !== "undefined" && state && Array.isArray(state.inv)) ? state.inv : new Array();
+  var count = 0;
+  var total = 0;
+  for (var i = 0; i < inv.length; i++) {
+    var row = inv[i];
+    var gid = String((row && typeof row === "object") ? (row.g || row.id || "") : (row || ""));
+    if (!gid) continue;
+    count++;
+    total += giftPriceById(gid);
+  }
+  var label = count + " предметов · Общая стоимость " + total + " ⭐";
+  if (meta.textContent !== label) {
+    meta.textContent = label;
+  }
+}
+
+/* 2. Точная подпись условий Костей под константы bot.py (DICE_PAYOUT = 2.0, DICE_WIN_CHANCE = 0.48) */
+function syncDiceRulesSub304() {
+  var sub = document.querySelector("#m-dice .modal-sub");
+  if (!sub) return;
+  var expected = "Победа даёт ровно ×2.0 ставки (честный шанс 48%). Бросай два кубика против соперника.";
+  if (sub.textContent !== expected) {
+    sub.textContent = expected;
+  }
+}
+
+/* 3. Удобная кнопка «Докинуть N ⭐» прямо над кнопкой игры при нехватке баланса (1–500 ⭐) */
+function openTopupWithAmount(amount) {
+  var clamped = Math.max(1, Math.min(500, Math.ceil(Number(amount) || 10)));
+  if (typeof window.topUpStars === "function") {
+    window.topUpStars();
+  }
+  setTimeout(function() {
+    var inp = document.getElementById("tu-input");
+    if (inp) {
+      inp.value = String(clamped);
+      inp.dispatchEvent(new Event("input", {bubbles: true}));
+    }
+  }, 40);
+}
+
+function syncTopupShortcut(btnSel, inputId, pillId) {
+  var btn = document.querySelector(btnSel);
+  var inp = document.getElementById(inputId);
+  if (!btn || !inp || !btn.parentNode) return;
+  var pill = document.getElementById(pillId);
+  if (!pill) {
+    pill = document.createElement("button");
+    pill.type = "button";
+    pill.id = pillId;
+    pill.className = "m304-topup-gap hide";
+    pill.addEventListener("click", function() {
+      var need = parseInt(pill.getAttribute("data-need") || "0", 10);
+      if (need > 0) openTopupWithAmount(need);
+    });
+    btn.parentNode.insertBefore(pill, btn);
+  }
+  var want = Math.max(0, parseInt(inp.value, 10) || 0);
+  var bal = readBalance304();
+  var diff = want - bal;
+  var show = want > 0 && diff > 0;
+  pill.classList.toggle("hide", !show);
+  if (show) {
+    var clamped = Math.max(1, Math.min(500, diff));
+    pill.setAttribute("data-need", String(clamped));
+    var text = "Докинуть " + clamped + " ⭐ в 1 тап";
+    if (pill.textContent !== text) {
+      pill.textContent = text;
+    }
+  }
+}
+
+function tick304() {
+  syncFullInvMeta304();
+  syncDiceRulesSub304();
+  syncTopupShortcut("#bet-submit", "bet-input", "m304-gap-crash");
+  syncTopupShortcut("#u2-go", "u2-bet", "m304-gap-upg");
+  syncTopupShortcut("#m-dice-go", "m-dice-in", "m304-gap-dice");
+}
+
+tick304();
+setInterval(function() {
+  if (document.hidden) return;
+  tick304();
+}, 600);
+})();
+</script>
+<!-- ===== /ПАКЕТ 304 ===== -->
+<!-- ===== ПАКЕТ 305 · ДОПОЛНЕНИЕ НЕХВАТКИ В БАШНЕ И АРЕНЕ, ТРОТТЛИНГ SYNC, ФИКС КЛАВИАТУРЫ IOS И БЫСТРЫЙ ПЕРЕХОД ИЗ ПУСТОГО ИНВЕНТАРЯ ===== -->
+<style id="m305-ux-guard">
+#m305-inv-go-upg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  margin: 10px auto 0;
+  padding: 0 18px;
+  border-radius: 99px;
+  border: none;
+  background: linear-gradient(125deg, #34d399 0%, #38bdf8 52%, #a78bfa 100%);
+  color: #06131f;
+  font-size: 12px;
+  font-weight: 900;
+  touch-action: manipulation;
+}
+
+#m305-inv-go-upg:active {
+  transform: scale(0.96);
+}
+
+#tw-start,
+#ar-action,
+#m-dice-go,
+#m275-case-spin {
+  touch-action: manipulation !important;
+}
+
+#withdraw-sheet,
+#topup-sheet,
+#bet-card,
+#m-dice-sheet {
+  scroll-behavior: smooth;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p305UxGuard) return;
+window.__p305UxGuard = 1;
+
+function curBal305() {
+  return Math.max(0, Math.floor((typeof state !== "undefined" && state && Number(state.stars)) || 0));
+}
+
+function openTopupPrefilled305(need) {
+  var amt = Math.max(1, Math.min(500, Math.ceil(Number(need) || 10)));
+  if (typeof window.topUpStars === "function") {
+    window.topUpStars();
+  }
+  setTimeout(function() {
+    var inp = document.getElementById("tu-input");
+    if (inp) {
+      inp.value = String(amt);
+      inp.dispatchEvent(new Event("input", {bubbles: true}));
+    }
+  }, 40);
+}
+
+/* 1. Кнопка «Докинуть N ⭐ в 1 тап» в Башне (#tw-start) и Арене (#ar-action) */
+function syncModeGapBtn305(btnSel, inputId, pillId) {
+  var btn = document.querySelector(btnSel);
+  var inp = document.getElementById(inputId);
+  if (!btn || !inp || !btn.parentNode) return;
+  var pill = document.getElementById(pillId);
+  if (!pill) {
+    pill = document.createElement("button");
+    pill.type = "button";
+    pill.id = pillId;
+    pill.className = "m304-topup-gap hide";
+    pill.addEventListener("click", function() {
+      var need = parseInt(pill.getAttribute("data-need") || "0", 10);
+      if (need > 0) openTopupPrefilled305(need);
+    });
+    btn.parentNode.insertBefore(pill, btn);
+  }
+  var stake = Math.max(0, parseInt(inp.value, 10) || 0);
+  var diff = stake - curBal305();
+  var show = stake > 0 && diff > 0;
+  pill.classList.toggle("hide", !show);
+  if (show) {
+    var clamped = Math.max(1, Math.min(500, diff));
+    pill.setAttribute("data-need", String(clamped));
+    var txt = "Докинуть " + clamped + " ⭐ в 1 тап";
+    if (pill.textContent !== txt) pill.textContent = txt;
+  }
+}
+
+/* 2. Актуальная подпись диапазона пополнения 1–500 ⭐ под TOPUP_MIN..TOPUP_MAX в bot.py */
+function syncTopupRangeLabel305() {
+  var sub = document.querySelector("#topup .modal-sub");
+  if (!sub) return;
+  var txt = sub.textContent || "";
+  if (txt.indexOf("200") >= 0) {
+    sub.textContent = "Любая сумма от 1 до 500 ⭐. Введи число или нажми − / +. Оплата через Telegram Stars.";
+  }
+}
+
+/* 3. Мягкий троттлинг фоновых syncToServer (не чаще 1 раза в 1800 мс) */
+var lastSyncCall305 = 0;
+var prevSync305 = window.syncToServer;
+if (typeof prevSync305 === "function" && !prevSync305.__p305) {
+  var wrappedSync305 = function() {
+    var now = Date.now();
+    if (now - lastSyncCall305 < 1800) {
+      return Promise.resolve();
+    }
+    lastSyncCall305 = now;
+    return prevSync305.apply(this, arguments);
+  };
+  wrappedSync305.__p305 = 1;
+  window.syncToServer = wrappedSync305;
+}
+
+/* 4. Кнопка быстрого перехода «В Северную кузню», когда инвентарь пуст */
+function mountEmptyInvCta305() {
+  var box = document.getElementById("inv-list");
+  if (!box) return;
+  var hasCards = box.querySelectorAll(".inv-card").length > 0;
+  var existing = document.getElementById("m305-inv-go-upg");
+  if (hasCards) {
+    if (existing) existing.remove();
+    return;
+  }
+  if (existing) return;
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "m305-inv-go-upg";
+  btn.textContent = "🌌 В Северную кузню";
+  btn.addEventListener("click", function() {
+    var inv = document.getElementById("inv-screen");
+    if (inv) inv.style.display = "none";
+    if (typeof window.openUpgrade === "function") window.openUpgrade();
+  });
+  box.appendChild(btn);
+}
+
+/* 5. Сброс смещения viewport после закрытия цифровой клавиатуры на iOS */
+document.addEventListener("blur", function(e) {
+  if (!e.target || e.target.tagName !== "INPUT") return;
+  setTimeout(function() {
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+    if (window.scrollY !== 0) {
+      try { window.scrollTo(0, 0); } catch (err) {}
+    }
+  }, 90);
+}, true);
+
+function tick305() {
+  syncModeGapBtn305("#tw-start", "tw-bet", "m305-gap-tower");
+  syncModeGapBtn305("#ar-action", "ar-stake", "m305-gap-arena");
+  syncTopupRangeLabel305();
+  mountEmptyInvCta305();
+}
+
+tick305();
+setInterval(function() {
+  if (document.hidden) return;
+  tick305();
+}, 650);
+})();
+</script>
+<!-- ===== /ПАКЕТ 305 ===== -->
+<!-- ===== ПАКЕТ 306 · МГНОВЕННЫЙ SYNC ПОСЛЕ ОПЛАТЫ, ПОВЕРХНОСТНЫЙ #topup, УМНЫЙ MAX В АПГРЕЙДЕ И ЗАЩИТА ОТ ДВОЙНОГО ТАПА ===== -->
+<style id="m306-smooth-guard">
+#topup {
+  z-index: 105 !important;
+}
+
+#m260-topbar,
+#m260-tabbar {
+  contain: layout style paint;
+}
+
+#m306-upg-cap {
+  width: 100%;
+  max-width: 340px;
+  margin: -2px 0 4px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #93c5fd;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+#m260-shell .m260-tab,
+#m288-today .m288-today-btn,
+#m288-game-filter .m288-gf-btn {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p306SmoothGuard) return;
+window.__p306SmoothGuard = 1;
+
+function forceServerSync306() {
+  if (typeof tg === "undefined" || !tg.initData || typeof fetch !== "function") return;
+  var base = (typeof API !== "undefined" && API) ? API : location.origin;
+  var st = (typeof state !== "undefined" && state) ? state : {};
+  fetch(base + "/api/sync", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      initData: tg.initData,
+      best: st.best || 0,
+      avatar: st.avatar || "snow",
+      gifts: Array.isArray(st.inv)
+        ? st.inv.map(function(x) {
+            return (x && typeof x === "object") ? String(x.g || x.id || "") : String(x || "");
+          }).filter(Boolean)
+        : new Array(),
+      runStars: 0
+    })
+  })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d && d.ok && d.you && typeof state !== "undefined" && state) {
+        if (d.you.stars != null) state.stars = Math.max(0, Math.floor(Number(d.you.stars) || 0));
+        if (Array.isArray(d.you.inv)) state.inv = d.you.inv;
+        if (typeof saveState === "function") saveState();
+        if (typeof updateHUD === "function") updateHUD();
+      }
+    })
+    .catch(function() {});
+}
+
+/* 1. Обходим троттлинг Пакета 305 сразу после закрытия счёта Telegram Stars */
+try {
+  if (typeof tg !== "undefined" && typeof tg.onEvent === "function") {
+    tg.onEvent("invoiceClosed", function(ev) {
+      if (!ev || ev.status === "paid" || ev.status === undefined) {
+        setTimeout(forceServerSync306, 350);
+        setTimeout(forceServerSync306, 2200);
+      }
+    });
+  }
+} catch (e) {}
+
+/* 2. Умный потолок MAX в Северной кузне (UPG_EDGE = 0.92, макс. шанс 95%, предел 100 ⭐) */
+function selectedGiftCap306() {
+  var sel = document.querySelector("#u2-gifts .u2-g.sel") || document.querySelector("#u2-gifts .u2-g");
+  var prNode = sel ? sel.querySelector(".pr") : null;
+  var m = prNode ? (prNode.textContent || "").match(/(\d+)/) : null;
+  var price = m ? parseInt(m[1], 10) : 18;
+  var capByChance = Math.max(1, Math.floor((price * 0.95) / 0.92));
+  return Math.max(1, Math.min(100, Math.min(price, capByChance)));
+}
+
+function syncUpgradeCapHint306() {
+  var qbar = document.getElementById("m289-q-u2-bet");
+  if (!qbar || !qbar.parentNode) return;
+  var hint = document.getElementById("m306-upg-cap");
+  if (!hint) {
+    hint = document.createElement("div");
+    hint.id = "m306-upg-cap";
+    qbar.insertAdjacentElement("afterend", hint);
+  }
+  var cap = selectedGiftCap306();
+  var text = "Оптимальный потолок для выбранной цели: до " + cap + " ⭐ (шанс до 95%)";
+  if (hint.textContent !== text) hint.textContent = text;
+}
+
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var maxBtn = e.target.closest('#m289-q-u2-bet [data-op="max"]');
+  if (!maxBtn) return;
+  e.stopImmediatePropagation();
+  e.preventDefault();
+  var inp = document.getElementById("u2-bet");
+  if (!inp) return;
+  var bal = Math.max(1, Math.floor((typeof state !== "undefined" && state && Number(state.stars)) || 1));
+  var target = Math.max(1, Math.min(selectedGiftCap306(), bal));
+  inp.value = String(target);
+  inp.dispatchEvent(new Event("input", {bubbles: true}));
+  if (typeof window.u2Clamp === "function") window.u2Clamp();
+}, true);
+
+/* 3. Защита от двойного нажатия (450 мс) на кнопках вывода, покупки подарков и промокода */
+var lastCriticalTap306 = 0;
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var crit = e.target.closest("#withdraw .btn-red, #gifts-container .card-btn, #m260-promo-btn");
+  if (!crit) return;
+  var now = Date.now();
+  if (now - lastCriticalTap306 < 450) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    return;
+  }
+  lastCriticalTap306 = now;
+}, true);
+
+syncUpgradeCapHint306();
+setInterval(function() {
+  if (document.hidden) return;
+  syncUpgradeCapHint306();
+}, 600);
+})();
+</script>
+<!-- ===== /ПАКЕТ 306 ===== -->
 </body>
 </html>
