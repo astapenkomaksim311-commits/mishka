@@ -34709,5 +34709,906 @@ document.addEventListener("visibilitychange", function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 312 ===== -->
+<!-- ===== ПАКЕТ 313 · STELLAR ROCKET (RUBY SPARKLE, CLEVER BIRD, FISHING CAT), НОВЫЙ ФОН, ВЗЛЁТ ОТ ИКСА И ЧИСТАЯ ДУГА ===== -->
+<style id="m313-stellar-style">
+#crash-screen {
+  background: #070b16 !important;
+  animation: none !important;
+  gap: 7px !important;
+  padding: calc(10px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom)) !important;
+}
+
+#crash-screen::before {
+  display: none !important;
+  content: none !important;
+}
+
+#cr-cvwrap {
+  position: relative !important;
+  width: 100% !important;
+  height: 39vh !important;
+  min-height: 255px !important;
+  border-radius: 22px !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  background: #080d1a !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55) !important;
+  overflow: hidden !important;
+}
+
+#cr-timerline,
+#cr-mult,
+#cr-mult::before,
+#cr179-mood,
+#cr164-auto-flash {
+  display: none !important;
+  opacity: 0 !important;
+  content: none !important;
+}
+
+#cr-win {
+  top: auto !important;
+  bottom: 10px !important;
+  left: 0 !important;
+  right: 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  color: #e2e8f0 !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9) !important;
+  z-index: 5 !important;
+}
+
+#m313-chips-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 2px;
+}
+
+#m313-clock-btn {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #e2e8f0;
+  padding: 0;
+}
+
+#cr-chips {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 2px 4px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 22px), transparent 100%) !important;
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 22px), transparent 100%) !important;
+}
+
+#cr-chips .cr-chip {
+  min-width: 60px !important;
+  height: 29px !important;
+  padding: 0 11px !important;
+  border-radius: 99px !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--chip-bg, rgba(16, 42, 67, 0.85)) !important;
+  color: var(--chip-fg, #38bdf8) !important;
+  border: 1px solid var(--chip-bd, rgba(56, 189, 248, 0.28)) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+#cr-chips .cr-chip.live-pill {
+  gap: 5px !important;
+  padding: 0 11px 0 8px !important;
+  color: #ffffff !important;
+  background: var(--chip-live-bg, #0284c7) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+#cr-chips .cr-chip.live-pill.boom-pill {
+  background: #dc2626 !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p313StellarCrash) return;
+window.__p313StellarCrash = 1;
+
+/* ===== 1. ЗВУК (ТИКИ 10..1, ВЗЛЁТ, ПОЛЁТ, ВЗРЫВ) ===== */
+var crAudio = null;
+var crMaster = null;
+var flightNodes = null;
+
+function ensureAudio() {
+  if (!crAudio) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      crAudio = new AC();
+      crMaster = crAudio.createGain();
+      crMaster.gain.value = 0.7;
+      crMaster.connect(crAudio.destination);
+    } catch (e) {
+      return null;
+    }
+  }
+  if (crAudio.state === "suspended") {
+    try { crAudio.resume(); } catch (e) {}
+  }
+  return crAudio;
+}
+
+["pointerdown", "touchstart", "click"].forEach(function(ev) {
+  document.addEventListener(ev, ensureAudio, {passive: true, capture: true});
+});
+
+function noiseBuf(c, sec) {
+  var len = Math.max(1, Math.floor(c.sampleRate * sec));
+  var buf = c.createBuffer(1, len, c.sampleRate);
+  var ch = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+  return buf;
+}
+
+function playTick(secLeft) {
+  var c = ensureAudio();
+  if (!c || !crMaster || c.state !== "running") return;
+  try {
+    var t = c.currentTime;
+    var hot = secLeft <= 3;
+    var o = c.createOscillator();
+    var g = c.createGain();
+    o.type = hot ? "triangle" : "sine";
+    o.frequency.setValueAtTime(secLeft === 1 ? 1320 : (hot ? 1046 : 784), t);
+    o.frequency.exponentialRampToValueAtTime(secLeft === 1 ? 880 : 520, t + 0.065);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(hot ? 0.24 : 0.14, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
+    o.connect(g);
+    g.connect(crMaster);
+    o.start(t);
+    o.stop(t + 0.095);
+  } catch (e) {}
+}
+
+function playLaunch() {
+  var c = ensureAudio();
+  if (!c || !crMaster || c.state !== "running") return;
+  try {
+    var t = c.currentTime;
+    var n = c.createBufferSource();
+    n.buffer = noiseBuf(c, 0.9);
+    var bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(280, t);
+    bp.frequency.exponentialRampToValueAtTime(1600, t + 0.7);
+    bp.Q.value = 1.3;
+    var ng = c.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.linearRampToValueAtTime(0.3, t + 0.08);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.88);
+    n.connect(bp);
+    bp.connect(ng);
+    ng.connect(crMaster);
+    n.start(t);
+
+    var o = c.createOscillator();
+    var og = c.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(98, t);
+    o.frequency.exponentialRampToValueAtTime(410, t + 0.62);
+    og.gain.setValueAtTime(0.0001, t);
+    og.gain.linearRampToValueAtTime(0.22, t + 0.05);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+    o.connect(og);
+    og.connect(crMaster);
+    o.start(t);
+    o.stop(t + 0.74);
+  } catch (e) {}
+}
+
+function setFlightAudio(active, mVal) {
+  if (!active) {
+    if (flightNodes && crAudio) {
+      try {
+        var now = crAudio.currentTime;
+        flightNodes.bus.gain.cancelScheduledValues(now);
+        flightNodes.bus.gain.setTargetAtTime(0.0001, now, 0.05);
+        var s = flightNodes.n;
+        var o = flightNodes.o;
+        setTimeout(function() {
+          try { s.stop(); } catch (e) {}
+          try { o.stop(); } catch (e) {}
+        }, 200);
+      } catch (e) {}
+      flightNodes = null;
+    }
+    return;
+  }
+  var c = ensureAudio();
+  if (!c || !crMaster || c.state !== "running") return;
+  if (!flightNodes) {
+    try {
+      var n = c.createBufferSource();
+      n.buffer = noiseBuf(c, 2.0);
+      n.loop = true;
+      var flt = c.createBiquadFilter();
+      flt.type = "bandpass";
+      flt.frequency.value = 500;
+      flt.Q.value = 1.1;
+      var ng = c.createGain();
+      ng.gain.value = 0.25;
+
+      var o = c.createOscillator();
+      o.type = "sine";
+      o.frequency.value = 132;
+      var og = c.createGain();
+      og.gain.value = 0.2;
+
+      var bus = c.createGain();
+      bus.gain.setValueAtTime(0.0001, c.currentTime);
+      bus.gain.setTargetAtTime(0.2, c.currentTime, 0.14);
+
+      n.connect(flt);
+      flt.connect(ng);
+      ng.connect(bus);
+      o.connect(og);
+      og.connect(bus);
+      bus.connect(crMaster);
+      n.start();
+      o.start();
+      flightNodes = {n: n, flt: flt, o: o, bus: bus};
+    } catch (e) {
+      return;
+    }
+  }
+  try {
+    var k = Math.min(1, Math.log(Math.max(1, mVal)) / Math.log(25));
+    var tNow = c.currentTime;
+    flightNodes.flt.frequency.setTargetAtTime(480 + k * 1400, tNow, 0.08);
+    flightNodes.o.frequency.setTargetAtTime(125 + k * 300, tNow, 0.08);
+  } catch (e) {}
+}
+
+function playBoom() {
+  setFlightAudio(false, 1);
+  var c = ensureAudio();
+  if (!c || !crMaster || c.state !== "running") return;
+  try {
+    var t = c.currentTime;
+    var sub = c.createOscillator();
+    var sg = c.createGain();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(138, t);
+    sub.frequency.exponentialRampToValueAtTime(30, t + 0.66);
+    sg.gain.setValueAtTime(0.0001, t);
+    sg.gain.linearRampToValueAtTime(0.52, t + 0.012);
+    sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.75);
+    sub.connect(sg);
+    sg.connect(crMaster);
+    sub.start(t);
+    sub.stop(t + 0.8);
+
+    var blast = c.createBufferSource();
+    blast.buffer = noiseBuf(c, 0.95);
+    var lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(1850, t);
+    lp.frequency.exponentialRampToValueAtTime(160, t + 0.88);
+    var bg = c.createGain();
+    bg.gain.setValueAtTime(0.0001, t);
+    bg.gain.linearRampToValueAtTime(0.44, t + 0.014);
+    bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.92);
+    blast.connect(lp);
+    lp.connect(bg);
+    bg.connect(crMaster);
+    blast.start(t);
+  } catch (e) {}
+}
+
+/* ===== 2. КАПСУЛЫ ИСТОРИИ ===== */
+function tierPalette(m, isBoom) {
+  if (isBoom) {
+    return {fg: "#fb7185", bg: "rgba(127, 29, 29, 0.55)", bd: "rgba(251, 113, 133, 0.45)", solid: "#dc2626"};
+  }
+  var v = Number(m) || 1.0;
+  if (v < 2.0) {
+    return {fg: "#38bdf8", bg: "rgba(12, 46, 66, 0.85)", bd: "rgba(56, 189, 248, 0.28)", solid: "#0284c7"};
+  }
+  if (v < 5.0) {
+    return {fg: "#34d399", bg: "rgba(13, 52, 34, 0.85)", bd: "rgba(52, 211, 153, 0.28)", solid: "#15803d"};
+  }
+  if (v < 10.0) {
+    return {fg: "#fb923c", bg: "rgba(66, 34, 14, 0.88)", bd: "rgba(251, 146, 60, 0.3)", solid: "#c2410c"};
+  }
+  return {fg: "#facc15", bg: "rgba(62, 48, 12, 0.88)", bd: "rgba(250, 204, 21, 0.32)", solid: "#a16207"};
+}
+
+window.crColor = function(m) {
+  return tierPalette(m, false).fg;
+};
+
+function mountClockBar() {
+  var chips = document.getElementById("cr-chips");
+  if (!chips || !chips.parentNode || document.getElementById("m313-chips-bar")) return;
+  var bar = document.createElement("div");
+  bar.id = "m313-chips-bar";
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "m313-clock-btn";
+  btn.setAttribute("aria-label", "История раундов");
+  btn.innerHTML =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none">' +
+      '<circle cx="12" cy="12" r="9" fill="#f8fafc"/>' +
+      '<path d="M12 7v5l3.2 2" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
+  btn.addEventListener("click", function() {
+    if (typeof window.openHistDirect === "function") window.openHistDirect();
+  });
+  chips.parentNode.insertBefore(bar, chips);
+  bar.appendChild(btn);
+  bar.appendChild(chips);
+}
+mountClockBar();
+
+var lastHist = new Array();
+
+function renderChipsLive(arr) {
+  mountClockBar();
+  var chips = document.getElementById("cr-chips");
+  if (!chips) return;
+  if (Array.isArray(arr)) lastHist = arr.slice(0, 18);
+
+  var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && (!crBoomAnim || crBoomAnim <= 0));
+  var boomed = (typeof crBoomAnim !== "undefined" && crBoomAnim > 0);
+  var out = "";
+
+  if (flying || boomed) {
+    var cur = Math.max(1.01, Number(boomed ? crBoomX : crMult) || 1.01);
+    var lp = tierPalette(cur, boomed);
+    out +=
+      '<span class="cr-chip live-pill' + (boomed ? " boom-pill" : "") + '" style="--chip-live-bg:' + lp.solid + '">' +
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none">' +
+          '<circle cx="12" cy="12" r="9" stroke="#fff" stroke-width="2"/>' +
+          '<path d="M12 7v5l3 2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' +
+        '</svg>' +
+        cur.toFixed(2) + 'x' +
+      '</span>';
+  }
+
+  for (var i = 0; i < lastHist.length; i++) {
+    var v = Math.max(1.01, Number(lastHist[i]) || 1.01);
+    var p = tierPalette(v, false);
+    out +=
+      '<span class="cr-chip" style="--chip-fg:' + p.fg + ';--chip-bg:' + p.bg + ';--chip-bd:' + p.bd + '">' +
+        v.toFixed(2) + 'x' +
+      '</span>';
+  }
+  chips.innerHTML = out;
+}
+
+window.renderChips = function(arr) {
+  renderChipsLive(arr);
+};
+
+/* ===== 3. ТРИ МОДЕЛИ STELLAR ROCKET ИЗ ВИДЕО (RUBY SPARKLE, CLEVER BIRD, FISHING CAT) ===== */
+var ROCKET_VARIANTS = new Array("ruby", "bird", "cat");
+var activeVariant = ROCKET_VARIANTS[Math.floor(Math.random() * ROCKET_VARIANTS.length)];
+var lastPickedRound = -999999;
+
+function pickVariantForRound(rIdx) {
+  if (rIdx === lastPickedRound) return;
+  lastPickedRound = rIdx;
+  var next = ROCKET_VARIANTS[Math.floor(Math.random() * ROCKET_VARIANTS.length)];
+  if (next === activeVariant) {
+    next = ROCKET_VARIANTS[(ROCKET_VARIANTS.indexOf(activeVariant) + 1) % ROCKET_VARIANTS.length];
+  }
+  activeVariant = next;
+}
+
+/* 1) Ruby Sparkle — рубиново-малиновая гранёная ракета с непрерывным переливом и искрами */
+function drawRubySparkle(c, tSec) {
+  var wobble = Math.sin(tSec * 7.5) * 0.04;
+  var pulse = 0.85 + Math.sin(tSec * 14) * 0.15;
+  c.rotate(wobble);
+
+  var fl = (16 + Math.sin(tSec * 28) * 5) * pulse;
+  var fg = c.createLinearGradient(-26, 0, -26 - fl, 0);
+  fg.addColorStop(0, "#fff1f2");
+  fg.addColorStop(0.45, "#fb7185");
+  fg.addColorStop(1, "rgba(225, 29, 72, 0)");
+  c.fillStyle = fg;
+  c.beginPath();
+  c.moveTo(-25, -7);
+  c.quadraticCurveTo(-28 - fl * 0.7, Math.sin(tSec * 32) * 2.5, -26 - fl, 0);
+  c.quadraticCurveTo(-28 - fl * 0.7, -Math.sin(tSec * 32) * 2.5, -25, 7);
+  c.closePath();
+  c.fill();
+
+  c.fillStyle = "#e11d48";
+  c.beginPath();
+  c.moveTo(-8, -11);
+  c.quadraticCurveTo(-24, -27, -28, -15);
+  c.lineTo(-19, -7);
+  c.closePath();
+  c.fill();
+
+  c.beginPath();
+  c.moveTo(-8, 11);
+  c.quadraticCurveTo(-24, 27, -28, 15);
+  c.lineTo(-19, 7);
+  c.closePath();
+  c.fill();
+
+  var bg = c.createLinearGradient(-26, -18, 34, 18);
+  bg.addColorStop(0, "#9f1239");
+  bg.addColorStop(0.32, "#e11d48");
+  bg.addColorStop(0.62, "#fb7185");
+  bg.addColorStop(1, "#be123c");
+  c.fillStyle = bg;
+  c.beginPath();
+  c.moveTo(-26, -9);
+  c.quadraticCurveTo(4, -24, 34, 0);
+  c.quadraticCurveTo(4, 24, -26, 9);
+  c.closePath();
+  c.fill();
+
+  var shift = Math.sin(tSec * 3.8) * 5;
+  c.fillStyle = "rgba(255, 228, 230, 0.42)";
+  c.beginPath();
+  c.moveTo(-14 + shift * 0.4, -9);
+  c.lineTo(14 + shift * 0.5, -10);
+  c.lineTo(24, -1);
+  c.lineTo(-6 + shift * 0.3, -2);
+  c.closePath();
+  c.fill();
+
+  c.fillStyle = "#fda4af";
+  c.strokeStyle = "#881337";
+  c.lineWidth = 2;
+  c.beginPath();
+  c.arc(2, 0, 8.2, 0, Math.PI * 2);
+  c.fill();
+  c.stroke();
+
+  c.fillStyle = "#fff1f2";
+  c.beginPath();
+  c.arc(-0.8, -2.6, 2.7, 0, Math.PI * 2);
+  c.fill();
+
+  for (var i = 0; i < 3; i++) {
+    var ph = tSec * 4.5 + i * 2.1;
+    var sc = 0.4 + 0.6 * Math.abs(Math.sin(ph));
+    var sx = -10 + i * 16 + Math.cos(ph) * 4;
+    var sy = (i % 2 === 0 ? -16 : 16) + Math.sin(ph) * 3;
+    c.save();
+    c.translate(sx, sy);
+    c.scale(sc, sc);
+    c.fillStyle = "#fff1f2";
+    c.fillRect(-3.6, -0.7, 7.2, 1.4);
+    c.fillRect(-0.7, -3.6, 1.4, 7.2);
+    c.restore();
+  }
+}
+
+/* 2) Clever Bird — золотисто-оранжевая ракета-птица с машущим крылом и жёлтым клювом */
+function drawCleverBird(c, tSec) {
+  var flap = Math.sin(tSec * 12) * 3.5;
+
+  var fl = 15 + Math.sin(tSec * 26) * 4.5;
+  var fg = c.createLinearGradient(-27, 0, -27 - fl, 0);
+  fg.addColorStop(0, "#fef9c3");
+  fg.addColorStop(0.55, "#fb923c");
+  fg.addColorStop(1, "rgba(234, 88, 12, 0)");
+  c.fillStyle = fg;
+  c.beginPath();
+  c.moveTo(-26, -6);
+  c.quadraticCurveTo(-28 - fl * 0.7, 0, -27 - fl, 0);
+  c.quadraticCurveTo(-28 - fl * 0.7, 0, -26, 6);
+  c.closePath();
+  c.fill();
+
+  c.fillStyle = "#facc15";
+  c.beginPath();
+  c.moveTo(28, -5.5);
+  c.lineTo(39, 0);
+  c.lineTo(28, 5.5);
+  c.closePath();
+  c.fill();
+
+  var bg = c.createLinearGradient(0, -18, 0, 18);
+  bg.addColorStop(0, "#fde047");
+  bg.addColorStop(0.52, "#f97316");
+  bg.addColorStop(1, "#c2410c");
+  c.fillStyle = bg;
+  c.beginPath();
+  c.moveTo(-27, -8);
+  c.quadraticCurveTo(4, -22, 31, 0);
+  c.quadraticCurveTo(4, 22, -27, 8);
+  c.closePath();
+  c.fill();
+
+  c.fillStyle = "rgba(255, 251, 235, 0.85)";
+  c.beginPath();
+  c.moveTo(-20, 4);
+  c.quadraticCurveTo(5, 13, 24, 3);
+  c.quadraticCurveTo(5, 8, -20, 2);
+  c.closePath();
+  c.fill();
+
+  c.fillStyle = "#e0f2fe";
+  c.strokeStyle = "#0284c7";
+  c.lineWidth = 2;
+  c.beginPath();
+  c.arc(11, -3, 6.2, 0, Math.PI * 2);
+  c.fill();
+  c.stroke();
+
+  c.fillStyle = "#fde047";
+  c.strokeStyle = "#b45309";
+  c.lineWidth = 1.4;
+  c.beginPath();
+  c.moveTo(-16, 0);
+  c.quadraticCurveTo(-4, -15 - flap, 6, -1 - flap * 0.4);
+  c.quadraticCurveTo(-6, 7, -16, 0);
+  c.closePath();
+  c.fill();
+  c.stroke();
+}
+
+/* 3) Fishing Cat — небесно-голубая капсула с рыжим котом, удочкой и синей рыбкой */
+function drawFishingCat(c, tSec) {
+  var sway = Math.sin(tSec * 6.5) * 3.8;
+
+  var fl = 14 + Math.sin(tSec * 24) * 4;
+  var fg = c.createLinearGradient(-25, 0, -25 - fl, 0);
+  fg.addColorStop(0, "#f0f9ff");
+  fg.addColorStop(0.55, "#38bdf8");
+  fg.addColorStop(1, "rgba(14, 165, 233, 0)");
+  c.fillStyle = fg;
+  c.beginPath();
+  c.moveTo(-24, -6);
+  c.quadraticCurveTo(-26 - fl * 0.7, 0, -25 - fl, 0);
+  c.quadraticCurveTo(-26 - fl * 0.7, 0, -24, 6);
+  c.closePath();
+  c.fill();
+
+  c.fillStyle = "#f97316";
+  c.beginPath();
+  c.arc(-2, -13, 8.2, 0, Math.PI * 2);
+  c.fill();
+  c.beginPath();
+  c.moveTo(-9, -18);
+  c.lineTo(-6, -25);
+  c.lineTo(-2, -19);
+  c.fill();
+  c.beginPath();
+  c.moveTo(1, -19);
+  c.lineTo(5, -25);
+  c.lineTo(7, -17);
+  c.fill();
+  c.fillStyle = "#0f172a";
+  c.beginPath();
+  c.arc(-4.5, -13.5, 1.2, 0, Math.PI * 2);
+  c.arc(1, -13.5, 1.2, 0, Math.PI * 2);
+  c.fill();
+
+  c.strokeStyle = "#fde68a";
+  c.lineWidth = 1.6;
+  c.beginPath();
+  c.moveTo(4, -15);
+  c.quadraticCurveTo(18, -26, 29, -20 + sway * 0.35);
+  c.stroke();
+
+  c.strokeStyle = "rgba(226, 232, 240, 0.78)";
+  c.lineWidth = 1;
+  c.beginPath();
+  c.moveTo(29, -20 + sway * 0.35);
+  c.lineTo(29 + sway * 0.5, -9);
+  c.stroke();
+
+  c.fillStyle = "#38bdf8";
+  c.beginPath();
+  c.ellipse(29 + sway * 0.5, -7, 4.6, 2.7, 0.25, 0, Math.PI * 2);
+  c.fill();
+
+  var bg = c.createLinearGradient(0, -14, 0, 16);
+  bg.addColorStop(0, "#bae6fd");
+  bg.addColorStop(0.55, "#38bdf8");
+  bg.addColorStop(1, "#0284c7");
+  c.fillStyle = bg;
+  c.beginPath();
+  c.moveTo(-25, -7);
+  c.quadraticCurveTo(6, -18, 31, 1);
+  c.quadraticCurveTo(6, 20, -25, 9);
+  c.closePath();
+  c.fill();
+
+  c.fillStyle = "#e0f2fe";
+  c.beginPath();
+  c.arc(-6, 2, 3.6, 0, Math.PI * 2);
+  c.arc(6, 2, 3.6, 0, Math.PI * 2);
+  c.fill();
+}
+
+function drawActiveStellarRocket(c, x, y, angle, tSec) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(angle);
+  if (activeVariant === "ruby") drawRubySparkle(c, tSec);
+  else if (activeVariant === "bird") drawCleverBird(c, tSec);
+  else drawFishingCat(c, tSec);
+  c.restore();
+}
+
+/* ===== 4. НОВЫЙ ТЁМНО-СИНИЙ ФОН СОЗВЕЗДИЙ (БЕЗ ЛЕСА И СИЯНИЯ) ===== */
+var DUST = new Array();
+for (var di = 0; di < 46; di++) {
+  DUST.push({
+    x: ((di * 67 + 13) % 100) / 100,
+    y: ((di * 37 + 19) % 100) / 100,
+    r: di % 6 === 0 ? 1.9 : 0.95,
+    sp: 0.015 + (di % 5) * 0.008,
+    ph: di * 0.72
+  });
+}
+
+function drawConstellationBg(c, w, h, tSec, flying, mVal) {
+  var bg = c.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, "#060a14");
+  bg.addColorStop(0.5, "#0c1428");
+  bg.addColorStop(1, "#111833");
+  c.fillStyle = bg;
+  c.fillRect(-10, -10, w + 20, h + 20);
+
+  var drift = flying ? (0.4 + Math.min(1.6, (mVal - 1) * 0.14)) : 0.12;
+  for (var i = 0; i < DUST.length; i++) {
+    var d = DUST[i];
+    var px = ((d.x - tSec * d.sp * drift) % 1 + 1) % 1 * w;
+    var py = ((d.y + tSec * d.sp * drift * 0.35) % 1) * h;
+    var alpha = 0.22 + 0.58 * Math.abs(Math.sin(tSec * 2.1 + d.ph));
+    c.fillStyle = "rgba(226, 232, 240, " + alpha.toFixed(2) + ")";
+    c.beginPath();
+    c.arc(px, py, d.r, 0, Math.PI * 2);
+    c.fill();
+  }
+}
+
+/* ===== 5. ЧИСТАЯ ТОНКАЯ ДУГА БЕЗ ПАЛКИ И БЕЗ ПОДСВЕТКИ ПОД НЕЙ ===== */
+function drawCleanArc(c, sx, sy, ex, ey, mVal, boomed) {
+  var dist = Math.hypot(ex - sx, ey - sy);
+  if (dist < 16) return;
+  var col = tierPalette(mVal, boomed).fg;
+  var cx = sx + (ex - sx) * 0.62;
+  var cy = sy - (sy - ey) * 0.12;
+
+  c.save();
+  c.lineCap = "round";
+  c.strokeStyle = col;
+  c.lineWidth = 2.4;
+  c.beginPath();
+  c.moveTo(sx, sy);
+  c.quadraticCurveTo(cx, cy, ex, ey);
+  c.stroke();
+  c.restore();
+}
+
+/* ===== 6. ВЗРЫВ ===== */
+var SPARKS = new Array();
+
+function spawnBoom(x, y) {
+  SPARKS = new Array();
+  var cols = new Array("#ffffff", "#fde047", "#fb7185", "#38bdf8");
+  for (var i = 0; i < 30; i++) {
+    var a = (Math.PI * 2 * i) / 30 + (Math.random() - 0.5) * 0.2;
+    var sp = 70 + Math.random() * 175;
+    SPARKS.push({
+      x: x,
+      y: y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp - 20,
+      r: 1.8 + Math.random() * 2.4,
+      c: cols[i % cols.length]
+    });
+  }
+}
+
+function drawBoom(c, x, y, elSec) {
+  var p = Math.max(0, Math.min(1, elSec / 0.65));
+  var fade = 1 - Math.pow(p, 1.5);
+  c.save();
+  c.strokeStyle = "rgba(251, 113, 133, " + (fade * 0.78).toFixed(3) + ")";
+  c.lineWidth = (1 - p) * 4;
+  c.beginPath();
+  c.arc(x, y, 14 + p * 86, 0, Math.PI * 2);
+  c.stroke();
+
+  for (var i = 0; i < SPARKS.length; i++) {
+    var s = SPARKS[i];
+    var sx = s.x + s.vx * elSec;
+    var sy = s.y + s.vy * elSec + 135 * elSec * elSec;
+    c.globalAlpha = Math.max(0, fade);
+    c.fillStyle = s.c;
+    c.beginPath();
+    c.arc(sx, sy, s.r, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.restore();
+}
+
+function readCountdownSec() {
+  try {
+    if (typeof crSched !== "undefined" && Array.isArray(crSched) && typeof serverMs === "function") {
+      var ms = serverMs();
+      var betDur = (typeof BET_MS !== "undefined" && Number(BET_MS) > 0) ? Number(BET_MS) : 10000;
+      for (var i = 0; i < crSched.length; i++) {
+        var s = crSched[i];
+        if (ms >= s.start && ms < s.start + betDur) {
+          return Math.max(1, Math.min(10, Math.ceil((betDur - (ms - s.start)) / 1000)));
+        }
+      }
+    }
+  } catch (e) {}
+  var node = document.getElementById("cr-timer");
+  var m = node ? (node.textContent || "").match(/(\d+)\s*с/) : null;
+  return m ? Math.max(1, Math.min(10, parseInt(m[1], 10))) : 0;
+}
+
+var wasFlying = false;
+var wasBoomed = false;
+var boomAt = 0;
+var prevSec = -1;
+var swapAt = 0;
+var lastChipPaint = 0;
+
+window.drawCrash = function() {
+  var c = (typeof cctx !== "undefined") ? cctx : null;
+  if (!c) return;
+  var w = cW || 340;
+  var h = cH || 260;
+  var now = Date.now();
+  var tSec = performance.now() / 1000;
+
+  var activeScreen = (typeof isCrash !== "undefined" && isCrash);
+  var isBet = (typeof crPhase !== "undefined" && crPhase === "bet");
+  var boomed = (typeof crBoomAnim !== "undefined" && crBoomAnim > 0);
+  var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && !boomed);
+  var mVal = Math.max(1.01, Number(boomed ? crBoomX : (flying ? crMult : 1.01)) || 1.01);
+  var rIdx = (typeof crSeenIdx !== "undefined") ? Number(crSeenIdx) : 0;
+
+  pickVariantForRound(rIdx);
+
+  if (activeScreen && flying && !wasFlying) {
+    prevSec = -1;
+    playLaunch();
+  }
+  setFlightAudio(activeScreen && flying, mVal);
+
+  var padX = 36;
+  var padBot = 34;
+  var padTop = 44;
+  var startX = padX;
+  var startY = h - padBot;
+  var climb = (flying || boomed)
+    ? Math.min(1, Math.log(Math.max(1.01, mVal)) / Math.log(25))
+    : 0;
+  var curvedY = Math.pow(climb, 0.72);
+  var rx = startX + (w - padX * 2 - 22) * climb;
+  var ry = startY - (startY - padTop) * curvedY + (flying ? Math.sin(tSec * 5.2) * 2.5 : 0);
+  var angle = (flying || boomed) ? (-0.28 - curvedY * 0.24) : -0.25;
+
+  window.crRocketX = rx;
+  window.crRocketY = ry;
+
+  if (boomed && !wasBoomed) {
+    boomAt = now;
+    spawnBoom(rx, ry);
+    if (activeScreen) playBoom();
+  }
+  wasFlying = flying;
+  wasBoomed = boomed;
+
+  drawConstellationBg(c, w, h, tSec, flying, mVal);
+
+  if ((flying || boomed) && mVal > 1.03) {
+    var tailX = rx - Math.cos(angle) * 24;
+    var tailY = ry - Math.sin(angle) * 24;
+    drawCleanArc(c, startX, startY, tailX, tailY, mVal, boomed);
+  }
+
+  if (isBet && !boomed) {
+    var secLeft = readCountdownSec();
+    if (secLeft >= 1 && secLeft <= 10) {
+      if (secLeft !== prevSec) {
+        prevSec = secLeft;
+        swapAt = now;
+        if (activeScreen) playTick(secLeft);
+      }
+      var swapP = Math.min(1, (now - swapAt) / 220);
+      var sc = 1.12 - 0.12 * swapP;
+      c.save();
+      c.translate(w * 0.5, h * 0.46);
+      c.scale(sc, sc);
+      c.font = "900 " + Math.round(h * 0.34) + "px Segoe UI, sans-serif";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.globalAlpha = 0.45 + 0.55 * swapP;
+      c.fillStyle = "#ffffff";
+      c.fillText(String(secLeft), 0, 0);
+      c.restore();
+    }
+  } else if (flying) {
+    drawActiveStellarRocket(c, rx, ry, angle, tSec);
+
+    var numStr = mVal.toFixed(2);
+    var pal = tierPalette(mVal, false);
+    c.save();
+    c.font = "800 32px Segoe UI, sans-serif";
+    c.textBaseline = "middle";
+    var numW = c.measureText(numStr).width;
+    var xW = c.measureText("x").width;
+    var bx = w * 0.5 - (numW + xW) / 2;
+    var by = h * 0.22;
+    c.textAlign = "left";
+    c.fillStyle = "#ffffff";
+    c.fillText(numStr, bx, by);
+    c.fillStyle = pal.fg;
+    c.fillText("x", bx + numW + 1, by);
+    c.restore();
+  } else if (boomed) {
+    var elSec = Math.max(0, (now - (boomAt || now)) / 1000);
+    if (elSec < 0.65) {
+      drawBoom(c, rx, ry, elSec);
+    }
+    if (elSec >= 0.28) {
+      var a = Math.min(1, (elSec - 0.28) / 0.22);
+      c.save();
+      c.globalAlpha = a;
+      c.font = "900 40px Segoe UI, sans-serif";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillStyle = "#fb7185";
+      c.fillText(mVal.toFixed(2) + "x", w * 0.5, h * 0.48);
+      c.restore();
+    }
+  }
+
+  if (now - lastChipPaint >= 90) {
+    lastChipPaint = now;
+    renderChipsLive(null);
+  }
+};
+
+var origExit = window.exitCrash;
+if (typeof origExit === "function") {
+  window.exitCrash = function() {
+    prevSec = -1;
+    setFlightAudio(false, 1);
+    return origExit.apply(this, arguments);
+  };
+}
+document.addEventListener("visibilitychange", function() {
+  if (document.hidden) setFlightAudio(false, 1);
+});
+})();
+</script>
+<!-- ===== /ПАКЕТ 313 ===== -->
 </body>
 </html>
