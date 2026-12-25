@@ -198,7 +198,7 @@ def _sync_sticker_map(items):
 
 
 def _fetch_fragment_lottie(slug):
-    url = "https://" + "nft." + "https://fragment.com" + slug + ".lottie.json"
+    url = "https://" + "https://fragment.com" + slug + ".lottie.json"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=20) as resp:
         raw = resp.read()
