@@ -197,8 +197,51 @@ def _sync_sticker_map(items):
             GIFT_STICKER_MAP[gid] = sfid
 
 
+def _fetch_fragment_lottie(slug):
+    url = "https://fragment.com" + slug + ".lottie.json"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        raw = resp.read()
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    parsed = json.loads(raw.decode("utf-8"))
+    if isinstance(parsed, dict) and "layers" in parsed:
+        return json.dumps(parsed, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return None
+
+
 def get_gift_anim_bytes(gid):
-    clean_id = "".join(ch for ch in str(gid or "") if ch.isdigit())
+    raw_gid = str(gid or "").strip().lower()
+    if "-" in raw_gid and all(ch.isalnum() or ch == "-" for ch in raw_gid) and len(raw_gid) <= 48:
+        cache_path = os.path.join(GIFT_TGS_DIR, raw_gid + ".json")
+        if os.path.isfile(cache_path):
+            try:
+                with open(cache_path, "rb") as f:
+                    data = f.read()
+                if data:
+                    return data
+            except Exception:
+                pass
+        with GIFT_ANIM_LOCK:
+            if os.path.isfile(cache_path):
+                try:
+                    with open(cache_path, "rb") as f:
+                        return f.read()
+                except Exception:
+                    pass
+            try:
+                out = _fetch_fragment_lottie(raw_gid)
+                if out:
+                    tmp = cache_path + ".tmp"
+                    with open(tmp, "wb") as f:
+                        f.write(out)
+                    os.replace(tmp, cache_path)
+                return out
+            except Exception as e:
+                print("fragment lottie error:", raw_gid, e)
+                return None
+
+    clean_id = "".join(ch for ch in raw_gid if ch.isdigit())
     if not clean_id or len(clean_id) > 32:
         return None
     cache_path = os.path.join(GIFT_TGS_DIR, clean_id + ".json")
