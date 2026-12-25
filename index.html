@@ -32959,5 +32959,320 @@ setInterval(function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 306 ===== -->
+<!-- ===== ПАКЕТ 307 · ПЛАВНАЯ СТРЕЛКА АПГРЕЙДА, ДЕДУП LIVE, БЕЗ ПРЫЖКА #m288-today И ЗАЩИТА ОТ ДВОЙНОЙ ЗАЯВКИ ПОДАРКА ===== -->
+<style id="m307-video-fixes">
+/* 1. Плашка «Остался 1 шаг» поверх потока без сдвига карточек #m288-today вниз */
+#m290-one-step {
+  margin: 0 !important;
+  background: linear-gradient(125deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.2)) !important;
+}
+
+/* 2. Плавный GPU-поворот стрелки #u2-needle в Апгрейде */
+#u2-needle {
+  transform-box: view-box !important;
+  transform-origin: 110px 110px !important;
+  will-change: transform !important;
+}
+
+/* 3. Компактный счётчик дублей (×3) на карточках ленты LIVE */
+#m260-live-track .m307-live-x {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #06131f;
+  background: linear-gradient(125deg, #fde68a, #5eead4);
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p307VideoFixes) return;
+window.__p307VideoFixes = 1;
+
+var nativeRaf307 = window.requestAnimationFrame.bind(window);
+var nativeCancelRaf307 = window.cancelAnimationFrame.bind(window);
+
+/* 1. Плавная физика стрелки Апгрейда (разгон 1.1 с + длинное торможение 2.4 с через rAF)
+      поверх обрезанного обработчика Пакета 291 */
+var upgRolling307 = false;
+var upgRaf307 = 0;
+
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var goBtn = e.target.closest("#u2-go");
+  if (!goBtn) return;
+
+  e.stopImmediatePropagation();
+  e.preventDefault();
+  if (upgRolling307) return;
+
+  var selCard = document.querySelector("#u2-gifts .u2-g.sel") || document.querySelector("#u2-gifts .u2-g");
+  var gid = selCard ? (selCard.getAttribute("data-gid") || "5170233102089322756") : "5170233102089322756";
+  var betEl = document.getElementById("u2-bet");
+  var stake = Math.max(1, Math.min(100, parseInt((betEl && betEl.value) || "10", 10) || 10));
+  if (betEl) betEl.value = String(stake);
+
+  var bal = Math.floor((typeof state !== "undefined" && state && Number(state.stars)) || 0);
+  if (stake > bal) {
+    if (typeof toast === "function") toast("Не хватает звёзд", true);
+    return;
+  }
+
+  var scr = document.getElementById("upg2-screen");
+  var needle = document.getElementById("u2-needle");
+  upgRolling307 = true;
+  goBtn.disabled = true;
+  goBtn.textContent = "Крутим… 🌌";
+  if (scr) scr.classList.add("rolling");
+
+  var fastMode = document.body.classList.contains("m289-fast-ui");
+  var fastMs = fastMode ? 180 : 1050;
+  var slowMs = fastMode ? 280 : 2350;
+  var speedDegPerMs = 0.56;
+  var t0 = Date.now();
+  var ang = 0;
+  var serverRes = null;
+  var decelT0 = 0;
+  var decelStart = 0;
+  var decelSpan = 0;
+  var stopped = false;
+
+  function abort307(msg) {
+    if (stopped) return;
+    stopped = true;
+    nativeCancelRaf307(upgRaf307);
+    upgRolling307 = false;
+    if (scr) scr.classList.remove("rolling");
+    goBtn.disabled = false;
+    goBtn.textContent = "⬆️ Апгрейд за " + stake + " ⭐";
+    if (msg && typeof toast === "function") toast(msg, true);
+  }
+
+  apiPost("/api/upgrade/roll", {
+    initData: (typeof tg !== "undefined" && tg.initData) ? tg.initData : "",
+    stake: stake,
+    gift_id: gid
+  }).then(function(r) {
+    if (stopped) return;
+    if (!r || !r.ok) {
+      var errTxt = (r && r.error === "stars") ? "Не хватает звёзд (сервер)"
+        : (r && r.error === "range") ? "Ставка от 1 до 100 ⭐"
+        : (r && r.error === "gift") ? "Подарок не найден"
+        : "Сервер недоступен";
+      abort307(errTxt);
+      return;
+    }
+    serverRes = r;
+  }).catch(function() {
+    abort307("Ошибка сети — попробуй ещё раз");
+  });
+
+  function step307() {
+    if (stopped) return;
+    var now = Date.now();
+    var elapsed = now - t0;
+
+    if (!serverRes || elapsed < fastMs) {
+      if (elapsed > 8500 && !serverRes) {
+        abort307("Сервер не ответил — попробуй ещё раз");
+        return;
+      }
+      ang = elapsed * speedDegPerMs;
+      if (needle) {
+        needle.setAttribute("transform", "rotate(" + (ang % 360).toFixed(2) + " 110 110)");
+      }
+      upgRaf307 = nativeRaf307(step307);
+      return;
+    }
+
+    if (!decelT0) {
+      decelT0 = now;
+      decelStart = ang;
+      var ch = Math.min(95, Math.max(1, Number(serverRes.chance) || 10));
+      var sweep = ch * 3.6;
+      var pad = Math.min(3.2, sweep * 0.16);
+      var stopMod = serverRes.win
+        ? (-sweep / 2 + pad + Math.random() * Math.max(0.5, sweep - pad * 2))
+        : (sweep / 2 + 3.5 + Math.random() * Math.max(1, 360 - sweep - 7));
+      var curMod = ((decelStart % 360) + 360) % 360;
+      var align = ((stopMod - curMod) % 360 + 360) % 360;
+      var turns = fastMode ? 1 : 3;
+      decelSpan = turns * 360 + align;
+    }
+
+    var p = Math.min(1, (now - decelT0) / slowMs);
+    var ease = 1 - Math.pow(1 - p, 3.8);
+    ang = decelStart + decelSpan * ease;
+    if (needle) {
+      needle.setAttribute("transform", "rotate(" + (ang % 360).toFixed(2) + " 110 110)");
+    }
+
+    if (p < 1) {
+      upgRaf307 = nativeRaf307(step307);
+      return;
+    }
+
+    stopped = true;
+    upgRolling307 = false;
+    if (scr) scr.classList.remove("rolling");
+    goBtn.disabled = false;
+    goBtn.textContent = "⬆️ Апгрейд за " + stake + " ⭐";
+
+    if (typeof state !== "undefined" && state) {
+      state.stars = Number(serverRes.stars);
+      if (serverRes.win && serverRes.gift && serverRes.gift.id) {
+        if (!Array.isArray(state.inv)) state.inv = new Array();
+        state.inv.push(String(serverRes.gift.id));
+      }
+      if (typeof saveState === "function") saveState();
+      if (typeof updateHUD === "function") updateHUD();
+    }
+    var u2s = document.getElementById("u2-stars");
+    if (u2s && serverRes.stars != null) u2s.textContent = String(serverRes.stars);
+
+    if (serverRes.win && serverRes.gift) {
+      var wBox = document.getElementById("u2-win");
+      var wIc = document.getElementById("u2-wic");
+      var wTtl = document.getElementById("u2-wttl");
+      if (wIc) wIc.textContent = serverRes.gift.emoji || "🎁";
+      if (wTtl) wTtl.textContent = "🎉 Выигран подарок: " + (serverRes.gift.name || "Подарок") + "!";
+      if (wBox) wBox.style.display = "flex";
+      if (typeof toast === "function") toast("🎁 Выигран подарок: " + (serverRes.gift.name || "Подарок"));
+    } else if (typeof toast === "function") {
+      toast("Не повезло — ставка сгорела", true);
+    }
+  }
+
+  upgRaf307 = nativeRaf307(step307);
+}, true);
+
+/* 2. Схлопывание подряд идущих дублей в ленте LIVE (вместо 3 одинаковых «Торт» -> «Торт ×3») */
+function collapseLiveDupes307() {
+  var track = document.getElementById("m260-live-track");
+  if (!track) return;
+  var chips = track.querySelectorAll(".m260-live-chip");
+  if (chips.length < 2) return;
+
+  var seen = {};
+  for (var i = 0; i < chips.length; i++) {
+    var chip = chips[i];
+    chip.style.display = "";
+    var oldBadge = chip.querySelector(".m307-live-x");
+    if (oldBadge) oldBadge.remove();
+    var bEl = chip.querySelector("b");
+    var sEl = chip.querySelector("span:last-child");
+    var key = ((bEl && bEl.textContent) || "").trim() + "|" + ((sEl && sEl.textContent) || "").trim();
+    if (!seen[key]) {
+      seen[key] = {el: chip, count: 1};
+    } else {
+      seen[key].count++;
+      chip.style.display = "none";
+    }
+  }
+
+  Object.keys(seen).forEach(function(k) {
+    var entry = seen[k];
+    if (entry.count > 1) {
+      var b = entry.el.querySelector("b");
+      if (b) {
+        var tag = document.createElement("em");
+        tag.className = "m307-live-x";
+        tag.style.fontStyle = "normal";
+        tag.textContent = "×" + entry.count;
+        b.appendChild(tag);
+      }
+    }
+  });
+}
+
+/* 3. Переносим #m290-one-step ПОД #m288-today, чтобы его появление не сдвигало кнопки под пальцем */
+function pinOneStepBelowToday307() {
+  var banner = document.getElementById("m290-one-step");
+  var todayBox = document.getElementById("m288-today");
+  if (!banner || !todayBox || !todayBox.parentNode) return;
+  if (todayBox.nextElementSibling !== banner) {
+    todayBox.insertAdjacentElement("afterend", banner);
+  }
+}
+
+/* 4. Защита от двойной отправки заявки на вывод подарка (#u2-wbtn и .inv-btn-wd, 2000 мс) */
+var lastGiftReqTs307 = 0;
+window.addEventListener("click", function(e) {
+  if (!e.target || !e.target.closest) return;
+  var btn = e.target.closest("#u2-wbtn, #inv-sheet .inv-btn-wd, #m262-prof-inv .wd");
+  if (!btn) return;
+  var now = Date.now();
+  if (now - lastGiftReqTs307 < 2000) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    return;
+  }
+  lastGiftReqTs307 = now;
+}, true);
+
+collapseLiveDupes307();
+pinOneStepBelowToday307();
+setInterval(function() {
+  if (document.hidden) return;
+  collapseLiveDupes307();
+  pinOneStepBelowToday307();
+}, 350);
+})();
+</script>
+<!-- ===== /ПАКЕТ 307 ===== -->
+<!-- ===== ПАКЕТ 308 · ЧИСТЫЙ ВХОД В БОТА БЕЗ МИГАНИЯ ЦВЕТА ШАПКИ И СКАЧКА БЛОКОВ ===== -->
+<style id="m308-boot-smooth">
+html,
+body {
+  background-color: #070d19 !important;
+}
+
+#m260-shell {
+  transition: opacity 0.18s ease-out !important;
+}
+
+#m260-shell.m308-warming {
+  opacity: 0 !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p308BootSmooth) return;
+window.__p308BootSmooth = 1;
+
+/* 1. Сразу задаём единый полярный цвет шапки и фона окна Telegram WebApp */
+try {
+  var w = window.Telegram && window.Telegram.WebApp;
+  if (w) {
+    if (typeof w.setBackgroundColor === "function") w.setBackgroundColor("#070d19");
+    if (typeof w.setHeaderColor === "function") w.setHeaderColor("#070d19");
+    if (typeof w.setBottomBarColor === "function") w.setBottomBarColor("#070d19");
+    if (typeof w.expand === "function") w.expand();
+    if (typeof w.ready === "function") w.ready();
+  }
+} catch (e) {}
+
+/* 2. Прячем #m260-shell на 1 кадр, пока Пакеты 288–307 достроят #m288-today, фильтр и цель,
+      затем проявляем уже собранный экран без скачка вниз */
+var shell = document.getElementById("m260-shell");
+if (shell) {
+  shell.classList.add("m308-warming");
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      shell.classList.remove("m308-warming");
+    });
+  });
+  setTimeout(function() {
+    shell.classList.remove("m308-warming");
+  }, 220);
+}
+})();
+</script>
+<!-- ===== /ПАКЕТ 308 ===== -->
 </body>
 </html>
