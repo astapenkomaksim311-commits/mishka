@@ -37640,5 +37640,986 @@ warmup();
 })();
 </script>
 <!-- ===== /ПАКЕТ 316 ===== -->
+<!-- ===== ПАКЕТ 317 · ЧИСТЫЙ КРАШ: НЕЗАВИСИМЫЙ ЗВУК, СТЫК ДУГИ С РАКЕТОЙ, ВЗРЫВ И РОВНАЯ ВЁРСТКА ===== -->
+<style id="m317-crash-fix">
+#m316-clock-btn,
+#m313-clock-btn,
+#m312-clock-btn {
+  display: none !important;
+}
+
+#m316-chips-bar {
+  padding: 2px 0 !important;
+  gap: 0 !important;
+}
+
+#cr-chips {
+  padding: 2px 6px !important;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 14px), transparent 100%) !important;
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 14px), transparent 100%) !important;
+}
+
+#cr-pre {
+  min-height: 52px !important;
+  margin: 0 !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+}
+
+#m314-gift-layer {
+  width: 112px !important;
+  height: 112px !important;
+  transform-origin: 50% 50% !important;
+  pointer-events: none !important;
+  z-index: 4 !important;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p317CrashFix) return;
+window.__p317CrashFix = 1;
+
+/* ===== 1. НЕЗАВИСИМЫЙ ЗВУК КРАША (не глушится Пакетами 67 / 285 / 296) ===== */
+var ac = null;
+var bus = null;
+var hum = null;
+
+function audio() {
+  if (!ac) {
+    var Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    try {
+      ac = new Ctor();
+      bus = ac.createGain();
+      bus.gain.value = 0.78;
+      bus.connect(ac.destination);
+    } catch (e) {
+      return null;
+    }
+  }
+  if (ac.state === "suspended") {
+    try { ac.resume(); } catch (e) {}
+  }
+  return ac;
+}
+
+["pointerdown", "touchstart", "click"].forEach(function(ev) {
+  document.addEventListener(ev, audio, {passive: true, capture: true});
+});
+
+function whiteNoise(c, dur) {
+  var len = Math.max(1, Math.floor(c.sampleRate * dur));
+  var buf = c.createBuffer(1, len, c.sampleRate);
+  var data = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  return buf;
+}
+
+function sfxTick(sec) {
+  var c = audio();
+  if (!c || !bus || c.state !== "running") return;
+  try {
+    var t = c.currentTime;
+    var hot = sec <= 3;
+    var o = c.createOscillator();
+    var g = c.createGain();
+    o.type = hot ? "triangle" : "sine";
+    o.frequency.setValueAtTime(sec === 1 ? 1320 : (hot ? 988 : 740), t);
+    o.frequency.exponentialRampToValueAtTime(hot ? 620 : 480, t + 0.065);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(hot ? 0.25 : 0.16, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
+    o.connect(g);
+    g.connect(bus);
+    o.start(t);
+    o.stop(t + 0.095);
+  } catch (e) {}
+}
+
+function sfxLaunch() {
+  var c = audio();
+  if (!c || !bus || c.state !== "running") return;
+  try {
+    var t = c.currentTime;
+    var src = c.createBufferSource();
+    src.buffer = whiteNoise(c, 0.85);
+    var bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(280, t);
+    bp.frequency.exponentialRampToValueAtTime(1600, t + 0.65);
+    bp.Q.value = 1.3;
+    var ng = c.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.linearRampToValueAtTime(0.28, t + 0.06);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.82);
+    src.connect(bp);
+    bp.connect(ng);
+    ng.connect(bus);
+    src.start(t);
+
+    var o = c.createOscillator();
+    var og = c.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(110, t);
+    o.frequency.exponentialRampToValueAtTime(420, t + 0.58);
+    og.gain.setValueAtTime(0.0001, t);
+    og.gain.linearRampToValueAtTime(0.22, t + 0.04);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.66);
+    o.connect(og);
+    og.connect(bus);
+    o.start(t);
+    o.stop(t + 0.7);
+  } catch (e) {}
+}
+
+function setFlightHum(on, mult) {
+  if (!on) {
+    if (hum && ac) {
+      try {
+        var now = ac.currentTime;
+        hum.gain.gain.cancelScheduledValues(now);
+        hum.gain.gain.setTargetAtTime(0.0001, now, 0.05);
+        var oldO = hum.osc;
+        var oldN = hum.noise;
+        setTimeout(function() {
+          try { oldO.stop(); } catch (e) {}
+          try { oldN.stop(); } catch (e) {}
+        }, 180);
+      } catch (e) {}
+      hum = null;
+    }
+    return;
+  }
+  var c = audio();
+  if (!c || !bus || c.state !== "running") return;
+  if (!hum) {
+    try {
+      var n = c.createBufferSource();
+      n.buffer = whiteNoise(c, 2.0);
+      n.loop = true;
+      var flt = c.createBiquadFilter();
+      flt.type = "bandpass";
+      flt.frequency.value = 460;
+      flt.Q.value = 1.2;
+      var ng = c.createGain();
+      ng.gain.value = 0.22;
+
+      var o = c.createOscillator();
+      o.type = "sine";
+      o.frequency.value = 128;
+      var og = c.createGain();
+      og.gain.value = 0.18;
+
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, c.currentTime);
+      g.gain.setTargetAtTime(0.18, c.currentTime, 0.12);
+
+      n.connect(flt);
+      flt.connect(ng);
+      ng.connect(g);
+      o.connect(og);
+      og.connect(g);
+      g.connect(bus);
+      n.start();
+      o.start();
+      hum = {osc: o, noise: n, flt: flt, gain: g};
+    } catch (e) {
+      return;
+    }
+  }
+  try {
+    var k = Math.min(1, Math.log(Math.max(1, mult)) / Math.log(25));
+    var t = c.currentTime;
+    hum.flt.frequency.setTargetAtTime(460 + k * 1400, t, 0.08);
+    hum.osc.frequency.setTargetAtTime(125 + k * 290, t, 0.08);
+  } catch (e) {}
+}
+
+function sfxBoom() {
+  setFlightHum(false, 1);
+  var c = audio();
+  if (!c || !bus || c.state !== "running") return;
+  try {
+    var t = c.currentTime;
+    var sub = c.createOscillator();
+    var sg = c.createGain();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(145, t);
+    sub.frequency.exponentialRampToValueAtTime(32, t + 0.62);
+    sg.gain.setValueAtTime(0.0001, t);
+    sg.gain.linearRampToValueAtTime(0.54, t + 0.01);
+    sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+    sub.connect(sg);
+    sg.connect(bus);
+    sub.start(t);
+    sub.stop(t + 0.76);
+
+    var n = c.createBufferSource();
+    n.buffer = whiteNoise(c, 0.9);
+    var lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(1850, t);
+    lp.frequency.exponentialRampToValueAtTime(170, t + 0.85);
+    var bg = c.createGain();
+    bg.gain.setValueAtTime(0.0001, t);
+    bg.gain.linearRampToValueAtTime(0.45, t + 0.012);
+    bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.88);
+    n.connect(lp);
+    lp.connect(bg);
+    bg.connect(bus);
+    n.start(t);
+  } catch (e) {}
+}
+
+function sfxCash() {
+  var c = audio();
+  if (!c || !bus || c.state !== "running") return;
+  try {
+    var t = c.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach(function(freq, i) {
+      var o = c.createOscillator();
+      var g = c.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(freq, t + i * 0.055);
+      g.gain.setValueAtTime(0.0001, t + i * 0.055);
+      g.gain.linearRampToValueAtTime(0.2, t + i * 0.055 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.055 + 0.24);
+      o.connect(g);
+      g.connect(bus);
+      o.start(t + i * 0.055);
+      o.stop(t + i * 0.055 + 0.26);
+    });
+  } catch (e) {}
+}
+
+var prevCash = window.doCashout;
+if (typeof prevCash === "function") {
+  window.doCashout = async function() {
+    var res = await prevCash.apply(this, arguments);
+    if (typeof crCashed !== "undefined" && crCashed) sfxCash();
+    return res;
+  };
+}
+
+/* ===== 2. СЦЕНА КРАША: ТОЧНЫЙ СТЫК ДУГИ С РАКЕТОЙ И ПЛАВНЫЙ ВЗРЫВ ===== */
+var sparks = [];
+var prevSec = -1;
+var wasFly = false;
+var wasBoom = false;
+var boomTs = 0;
+
+function spawnSparks(x, y) {
+  sparks = [];
+  var palette = ["#fef08a", "#fb923c", "#fb7185", "#ffffff", "#38bdf8"];
+  for (var i = 0; i < 34; i++) {
+    var a = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.2;
+    var sp = 65 + Math.random() * 170;
+    sparks.push({
+      x: x,
+      y: y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp - 22,
+      r: 2 + Math.random() * 2.5,
+      c: palette[i % palette.length]
+    });
+  }
+}
+
+function accentFor(m, boomed) {
+  if (boomed) return "#fb7185";
+  if (m < 2) return "#38bdf8";
+  if (m < 5) return "#34d399";
+  if (m < 10) return "#fb923c";
+  return "#facc15";
+}
+
+var origDraw316 = window.drawCrash;
+window.drawCrash = function() {
+  if (typeof origDraw316 === "function") origDraw316.apply(this, arguments);
+
+  var c = (typeof cctx !== "undefined") ? cctx : null;
+  if (!c) return;
+  var wrap = document.getElementById("cr-cvwrap");
+  var w = (wrap && wrap.clientWidth) || (typeof cW !== "undefined" && cW) || 340;
+  var h = (wrap && wrap.clientHeight) || (typeof cH !== "undefined" && cH) || 260;
+  var now = Date.now();
+  var active = (typeof isCrash !== "undefined" && isCrash);
+  var isBet = (typeof crPhase !== "undefined" && crPhase === "bet");
+  var boomed = (typeof crBoomAnim !== "undefined" && crBoomAnim > 0);
+  var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && !boomed);
+  var mVal = Math.max(1.01, Number(boomed ? crBoomX : (flying ? crMult : 1.01)) || 1.01);
+
+  if (active && isBet && !boomed) {
+    var sec = 0;
+    try {
+      if (typeof crSched !== "undefined" && Array.isArray(crSched) && typeof serverMs === "function") {
+        var ms = serverMs();
+        var dur = (typeof BET_MS !== "undefined" && Number(BET_MS) > 0) ? Number(BET_MS) : 10000;
+        for (var i = 0; i < crSched.length; i++) {
+          var s = crSched[i];
+          if (ms >= s.start && ms < s.start + dur) {
+            sec = Math.max(1, Math.min(10, Math.ceil((dur - (ms - s.start)) / 1000)));
+            break;
+          }
+        }
+      }
+    } catch (e) {}
+    if (sec >= 1 && sec !== prevSec) {
+      prevSec = sec;
+      sfxTick(sec);
+    }
+  } else if (!isBet) {
+    prevSec = -1;
+  }
+
+  if (active && flying && !wasFly) sfxLaunch();
+  setFlightHum(active && flying, mVal);
+
+  var prog = (flying || boomed)
+    ? Math.min(1, Math.log(Math.max(1.01, mVal)) / Math.log(12))
+    : 0;
+  var startX = 24;
+  var startY = h - 22;
+  var endX = startX + (w - 88) * (0.14 + 0.78 * prog);
+  var endY = startY - (h - 92) * Math.pow(prog, 0.72) - 18;
+  var ctrlX = startX + (endX - startX) * 0.58;
+  var ctrlY = startY - (startY - endY) * 0.14;
+  var angle = Math.atan2(endY - ctrlY, endX - ctrlX);
+
+  window.crRocketX = endX;
+  window.crRocketY = endY;
+
+  if (boomed && !wasBoom) {
+    boomTs = now;
+    spawnSparks(endX, endY);
+    if (active) sfxBoom();
+  }
+  wasFly = flying;
+  wasBoom = boomed;
+
+  var giftLayer = document.getElementById("m314-gift-layer");
+  if (giftLayer && active && flying) {
+    var sz = 112;
+    giftLayer.style.width = sz + "px";
+    giftLayer.style.height = sz + "px";
+    giftLayer.style.visibility = "visible";
+    giftLayer.style.opacity = "1";
+    giftLayer.style.transform =
+      "translate3d(" + (endX - sz / 2).toFixed(1) + "px," +
+      (endY - sz / 2).toFixed(1) + "px,0) rotate(" +
+      (angle + 0.12).toFixed(4) + "rad)";
+  } else if (giftLayer && (boomed || !active)) {
+    giftLayer.style.opacity = "0";
+    giftLayer.style.visibility = "hidden";
+  }
+
+  if (flying) {
+    var col = accentFor(mVal, false);
+    c.save();
+    c.lineCap = "round";
+    var fillG = c.createLinearGradient(0, endY, 0, startY);
+    fillG.addColorStop(0, "rgba(56, 189, 248, 0.24)");
+    fillG.addColorStop(1, "rgba(56, 189, 248, 0)");
+    c.fillStyle = fillG;
+    c.beginPath();
+    c.moveTo(startX, startY);
+    c.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
+    c.lineTo(endX, startY);
+    c.closePath();
+    c.fill();
+
+    c.strokeStyle = col;
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(startX, startY);
+    c.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
+    c.stroke();
+    c.restore();
+  } else if (boomed) {
+    var el = Math.max(0, (now - boomTs) / 1000);
+    var p = Math.min(1, el / 0.85);
+    var fade = 1 - p;
+    if (fade > 0.01) {
+      c.save();
+      c.globalAlpha = fade;
+      var rg = c.createRadialGradient(endX, endY, 2, endX, endY, 22 + p * 74);
+      rg.addColorStop(0, "#ffffff");
+      rg.addColorStop(0.35, "#fde047");
+      rg.addColorStop(0.7, "rgba(251, 113, 133, 0.65)");
+      rg.addColorStop(1, "rgba(251, 113, 133, 0)");
+      c.fillStyle = rg;
+      c.beginPath();
+      c.arc(endX, endY, 22 + p * 74, 0, Math.PI * 2);
+      c.fill();
+
+      for (var k = 0; k < sparks.length; k++) {
+        var sp = sparks[k];
+        var sx = sp.x + sp.vx * el;
+        var sy = sp.y + sp.vy * el + 140 * el * el;
+        c.fillStyle = sp.c;
+        c.beginPath();
+        c.arc(sx, sy, sp.r * fade, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
+    }
+  }
+};
+
+var origExit = window.exitCrash;
+if (typeof origExit === "function") {
+  window.exitCrash = function() {
+    prevSec = -1;
+    setFlightHum(false, 1);
+    return origExit.apply(this, arguments);
+  };
+}
+document.addEventListener("visibilitychange", function() {
+  if (document.hidden) setFlightHum(false, 1);
+});
+})();
+</script>
+<!-- ===== /ПАКЕТ 317 ===== -->
+<!-- ===== ПАКЕТ 318 · ТОЧНОЕ СОПЛО ПОД КАЖДУЮ NFT-РАКЕТУ И РАЗДЕЛЬНАЯ ГРОМКОСТЬ ЗВУКОВ КРАША ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p318CrashTune) return;
+window.__p318CrashTune = 1;
+
+/* ===== НАСТРОЙКИ 1: СМЕЩЕНИЕ СОПЛА В ДОЛЯХ РАЗМЕРА NFT (sz = 112 px) =====
+   back — насколько сдвинуть точку назад вдоль оси полёта
+   drop — насколько опустить/поднять точку перпендикулярно оси полёта
+   tilt — дополнительный доворот конкретной модели (в радианах) */
+var NOZZLE_OFFSETS = {
+  "stellarrocket-10726":  {back: 0.34, drop: 0.06, tilt: 0.12},
+  "stellarrocket-117000": {back: 0.31, drop: 0.10, tilt: 0.10},
+  "stellarrocket-68951":  {back: 0.29, drop: 0.13, tilt: 0.14},
+  "default":              {back: 0.32, drop: 0.09, tilt: 0.12}
+};
+
+/* ===== НАСТРОЙКИ 2: РАЗДЕЛЬНАЯ ГРОМКОСТЬ ЗВУКОВ КРАША (0.0 .. 1.0) ===== */
+var SFX_VOL = {
+  master: 0.80,
+  tick:   0.13, // спокойные тики 10..4
+  tick3:  0.21, // финальные тики 3..1
+  launch: 0.24, // старт ракеты
+  hum:    0.14, // фоновый гул полёта
+  boom:   0.46, // низкий удар взрыва
+  cash:   0.20  // аккорд при кэшауте
+};
+
+function currentGiftSlug() {
+  var host = document.getElementById("m314-gift-layer");
+  if (!host) return "default";
+  var attr = host.getAttribute("data-gift") || "";
+  if (attr && NOZZLE_OFFSETS[attr]) return attr;
+  var html = host.innerHTML || "";
+  if (html.indexOf("10726") >= 0) return "stellarrocket-10726";
+  if (html.indexOf("117000") >= 0) return "stellarrocket-117000";
+  if (html.indexOf("68951") >= 0) return "stellarrocket-68951";
+  return "default";
+}
+
+function getNozzleCfg() {
+  var slug = currentGiftSlug();
+  return NOZZLE_OFFSETS[slug] || NOZZLE_OFFSETS["default"];
+}
+
+/* ===== НЕЗАВИСИМЫЙ ЗВУК С РАЗДЕЛЬНОЙ ГРОМКОСТЬЮ ===== */
+var ac = null;
+var master = null;
+var hum = null;
+
+function ensureAc() {
+  if (!ac) {
+    var Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    try {
+      ac = new Ctor();
+      master = ac.createGain();
+      master.gain.value = SFX_VOL.master;
+      master.connect(ac.destination);
+    } catch (e) {
+      return null;
+    }
+  }
+  if (ac.state === "suspended") {
+    try { ac.resume(); } catch (e) {}
+  }
+  return ac;
+}
+
+["pointerdown", "touchstart", "click"].forEach(function(ev) {
+  document.addEventListener(ev, ensureAc, {passive: true, capture: true});
+});
+
+function noiseBuffer(c, sec) {
+  var len = Math.max(1, Math.floor(c.sampleRate * sec));
+  var buf = c.createBuffer(1, len, c.sampleRate);
+  var ch = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+  return buf;
+}
+
+function playTick(sec) {
+  var c = ensureAc();
+  if (!c || !master || c.state !== "running") return;
+  try {
+    var t = c.currentTime;
+    var hot = sec <= 3;
+    var level = hot ? SFX_VOL.tick3 : SFX_VOL.tick;
+    var o = c.createOscillator();
+    var g = c.createGain();
+    o.type = hot ? "triangle" : "sine";
+    o.frequency.setValueAtTime(sec === 1 ? 1280 : (hot ? 960 : 720), t);
+    o.frequency.exponentialRampToValueAtTime(hot ? 580 : 460, t + 0.06);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(level, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    o.connect(g);
+    g.connect(master);
+    o.start(t);
+    o.stop(t + 0.09);
+  } catch (e) {}
+}
+
+function playLaunch() {
+  var c = ensureAc();
+  if (!c || !master || c.state !== "running") return;
+  try {
+    var t = c.currentTime;
+    var n = c.createBufferSource();
+    n.buffer = noiseBuffer(c, 0.8);
+    var bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(260, t);
+    bp.frequency.exponentialRampToValueAtTime(1500, t + 0.62);
+    bp.Q.value = 1.3;
+    var ng = c.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.linearRampToValueAtTime(SFX_VOL.launch, t + 0.06);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.78);
+    n.connect(bp);
+    bp.connect(ng);
+    ng.connect(master);
+    n.start(t);
+
+    var o = c.createOscillator();
+    var og = c.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(105, t);
+    o.frequency.exponentialRampToValueAtTime(390, t + 0.56);
+    og.gain.setValueAtTime(0.0001, t);
+    og.gain.linearRampToValueAtTime(SFX_VOL.launch * 0.78, t + 0.04);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.64);
+    o.connect(og);
+    og.connect(master);
+    o.start(t);
+    o.stop(t + 0.68);
+  } catch (e) {}
+}
+
+function setHum(on, mult) {
+  if (!on) {
+    if (hum && ac) {
+      try {
+        var now = ac.currentTime;
+        hum.bus.gain.cancelScheduledValues(now);
+        hum.bus.gain.setTargetAtTime(0.0001, now, 0.05);
+        var oOld = hum.o;
+        var nOld = hum.n;
+        setTimeout(function() {
+          try { oOld.stop(); } catch (e) {}
+          try { nOld.stop(); } catch (e) {}
+        }, 180);
+      } catch (e) {}
+      hum = null;
+    }
+    return;
+  }
+  var c = ensureAc();
+  if (!c || !master || c.state !== "running") return;
+  if (!hum) {
+    try {
+      var n = c.createBufferSource();
+      n.buffer = noiseBuffer(c, 2.0);
+      n.loop = true;
+      var flt = c.createBiquadFilter();
+      flt.type = "bandpass";
+      flt.frequency.value = 440;
+      flt.Q.value = 1.25;
+      var ng = c.createGain();
+      ng.gain.value = 0.22;
+
+      var o = c.createOscillator();
+      o.type = "sine";
+      o.frequency.value = 122;
+      var og = c.createGain();
+      og.gain.value = 0.2;
+
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, c.currentTime);
+      g.gain.setTargetAtTime(SFX_VOL.hum, c.currentTime, 0.14);
+
+      n.connect(flt);
+      flt.connect(ng);
+      ng.connect(g);
+      o.connect(og);
+      og.connect(g);
+      g.connect(master);
+      n.start();
+      o.start();
+      hum = {o: o, n: n, flt: flt, bus: g};
+    } catch (e) {
+      return;
+    }
+  }
+  try {
+    var k = Math.min(1, Math.log(Math.max(1, mult)) / Math.log(25));
+    var t = c.currentTime;
+    hum.flt.frequency.setTargetAtTime(440 + k * 1350, t, 0.08);
+    hum.o.frequency.setTargetAtTime(122 + k * 270, t, 0.08);
+    hum.bus.gain.setTargetAtTime(SFX_VOL.hum * (0.85 + k * 0.35), t, 0.1);
+  } catch (e) {}
+}
+
+function playBoom() {
+  setHum(false, 1);
+  var c = ensureAc();
+  if (!c || !master || c.state !== "running") return;
+  try {
+    var t = c.currentTime;
+    var sub = c.createOscillator();
+    var sg = c.createGain();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(140, t);
+    sub.frequency.exponentialRampToValueAtTime(30, t + 0.65);
+    sg.gain.setValueAtTime(0.0001, t);
+    sg.gain.linearRampToValueAtTime(SFX_VOL.boom, t + 0.01);
+    sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.74);
+    sub.connect(sg);
+    sg.connect(master);
+    sub.start(t);
+    sub.stop(t + 0.78);
+
+    var n = c.createBufferSource();
+    n.buffer = noiseBuffer(c, 0.9);
+    var lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(1750, t);
+    lp.frequency.exponentialRampToValueAtTime(160, t + 0.85);
+    var bg = c.createGain();
+    bg.gain.setValueAtTime(0.0001, t);
+    bg.gain.linearRampToValueAtTime(SFX_VOL.boom * 0.82, t + 0.012);
+    bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.88);
+    n.connect(lp);
+    lp.connect(bg);
+    bg.connect(master);
+    n.start(t);
+  } catch (e) {}
+}
+
+function playCash() {
+  var c = ensureAc();
+  if (!c || !master || c.state !== "running") return;
+  try {
+    var t = c.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach(function(freq, i) {
+      var o = c.createOscillator();
+      var g = c.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(freq, t + i * 0.055);
+      g.gain.setValueAtTime(0.0001, t + i * 0.055);
+      g.gain.linearRampToValueAtTime(SFX_VOL.cash, t + i * 0.055 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.055 + 0.24);
+      o.connect(g);
+      g.connect(master);
+      o.start(t + i * 0.055);
+      o.stop(t + i * 0.055 + 0.26);
+    });
+  } catch (e) {}
+}
+
+/* Позволяет менять громкость прямо из консоли или настроек: window.setCrashSfxVol({tick: 0.08, boom: 0.55}) */
+window.setCrashSfxVol = function(patch) {
+  if (!patch || typeof patch !== "object") return SFX_VOL;
+  Object.keys(patch).forEach(function(k) {
+    if (k in SFX_VOL && typeof patch[k] === "number" && isFinite(patch[k])) {
+      SFX_VOL[k] = Math.max(0, Math.min(1, patch[k]));
+    }
+  });
+  if (master && ac) {
+    master.gain.setTargetAtTime(SFX_VOL.master, ac.currentTime, 0.04);
+  }
+  return SFX_VOL;
+};
+
+var prevCash = window.doCashout;
+if (typeof prevCash === "function") {
+  window.doCashout = async function() {
+    var res = await prevCash.apply(this, arguments);
+    if (typeof crCashed !== "undefined" && crCashed) playCash();
+    return res;
+  };
+}
+
+/* ===== ПЕРЕРИСОВКА СТЫКА ДУГИ СТРОГО В СОПЛО ВЫБРАННОЙ NFT-РАКЕТЫ ===== */
+var prevDraw = window.drawCrash;
+var lastSec = -1;
+var wasFly = false;
+var wasBoom = false;
+
+window.drawCrash = function() {
+  if (typeof prevDraw === "function") prevDraw.apply(this, arguments);
+
+  var c = (typeof cctx !== "undefined") ? cctx : null;
+  if (!c) return;
+  var wrap = document.getElementById("cr-cvwrap");
+  var w = (wrap && wrap.clientWidth) || (typeof cW !== "undefined" && cW) || 340;
+  var h = (wrap && wrap.clientHeight) || (typeof cH !== "undefined" && cH) || 260;
+  var active = (typeof isCrash !== "undefined" && isCrash);
+  var isBet = (typeof crPhase !== "undefined" && crPhase === "bet");
+  var boomed = (typeof crBoomAnim !== "undefined" && crBoomAnim > 0);
+  var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && !boomed);
+  var mVal = Math.max(1.01, Number(boomed ? crBoomX : (flying ? crMult : 1.01)) || 1.01);
+
+  if (active && isBet && !boomed) {
+    var sec = 0;
+    try {
+      if (typeof crSched !== "undefined" && Array.isArray(crSched) && typeof serverMs === "function") {
+        var ms = serverMs();
+        var dur = (typeof BET_MS !== "undefined" && Number(BET_MS) > 0) ? Number(BET_MS) : 10000;
+        for (var i = 0; i < crSched.length; i++) {
+          var s = crSched[i];
+          if (ms >= s.start && ms < s.start + dur) {
+            sec = Math.max(1, Math.min(10, Math.ceil((dur - (ms - s.start)) / 1000)));
+            break;
+          }
+        }
+      }
+    } catch (e) {}
+    if (sec >= 1 && sec !== lastSec) {
+      lastSec = sec;
+      playTick(sec);
+    }
+  } else if (!isBet) {
+    lastSec = -1;
+  }
+
+  if (active && flying && !wasFly) playLaunch();
+  if (active && boomed && !wasBoom) playBoom();
+  setHum(active && flying, mVal);
+  wasFly = flying;
+  wasBoom = boomed;
+
+  if (!active || !flying) return;
+
+  var sz = 112;
+  var prog = Math.min(1, Math.log(Math.max(1.01, mVal)) / Math.log(12));
+  var startX = 24;
+  var startY = h - 22;
+  var rx = startX + (w - 88) * (0.14 + 0.78 * prog);
+  var ry = startY - (h - 92) * Math.pow(prog, 0.72) - 18;
+  var ctrlBaseX = startX + (rx - startX) * 0.58;
+  var ctrlBaseY = startY - (startY - ry) * 0.14;
+  var baseAngle = Math.atan2(ry - ctrlBaseY, rx - ctrlBaseX);
+
+  var cfg = getNozzleCfg();
+  var drawAngle = baseAngle + cfg.tilt;
+  var cosA = Math.cos(drawAngle);
+  var sinA = Math.sin(drawAngle);
+  var backPx = sz * cfg.back;
+  var dropPx = sz * cfg.drop;
+
+  var nozX = rx - cosA * backPx - sinA * dropPx;
+  var nozY = ry - sinA * backPx + cosA * dropPx;
+  var ctrlX = startX + (nozX - startX) * 0.58;
+  var ctrlY = startY - (startY - nozY) * 0.14;
+  var col = mVal < 2 ? "#38bdf8" : (mVal < 5 ? "#34d399" : (mVal < 10 ? "#fb923c" : "#facc15"));
+
+  c.save();
+  c.lineCap = "round";
+  c.strokeStyle = col;
+  c.lineWidth = 4;
+  c.beginPath();
+  c.moveTo(startX, startY);
+  c.quadraticCurveTo(ctrlX, ctrlY, nozX, nozY);
+  c.stroke();
+
+  var glow = c.createRadialGradient(nozX, nozY, 1, nozX, nozY, 12);
+  glow.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+  glow.addColorStop(0.5, col);
+  glow.addColorStop(1, "rgba(56, 189, 248, 0)");
+  c.fillStyle = glow;
+  c.beginPath();
+  c.arc(nozX, nozY, 12, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+
+  var giftLayer = document.getElementById("m314-gift-layer");
+  if (giftLayer) {
+    giftLayer.style.transform =
+      "translate3d(" + (rx - sz / 2).toFixed(1) + "px," +
+      (ry - sz / 2).toFixed(1) + "px,0) rotate(" +
+      drawAngle.toFixed(4) + "rad)";
+  }
+};
+
+var origExit = window.exitCrash;
+if (typeof origExit === "function") {
+  window.exitCrash = function() {
+    lastSec = -1;
+    setHum(false, 1);
+    return origExit.apply(this, arguments);
+  };
+}
+document.addEventListener("visibilitychange", function() {
+  if (document.hidden) setHum(false, 1);
+});
+})();
+</script>
+<!-- ===== /ПАКЕТ 318 ===== -->
+<!-- ===== ПАКЕТ 319 · ФИЗИЧЕСКАЯ КАЛИБРОВКА СОПЛА (10726 / 117000 / 68951) И КАСАТЕЛЬНАЯ ДУГА ===== -->
+<script>
+(function(){
+"use strict";
+if (window.__p319NozzlePhysics) return;
+window.__p319NozzlePhysics = 1;
+
+var SZ = 112;
+var NOZZLE_CALIBRATED = {
+  "stellarrocket-10726":  {back: 0.30, drop: 0.14, tilt: 0.08},
+  "stellarrocket-117000": {back: 0.27, drop: 0.17, tilt: 0.07},
+  "stellarrocket-68951":  {back: 0.25, drop: 0.19, tilt: 0.09},
+  "default":              {back: 0.27, drop: 0.17, tilt: 0.08}
+};
+
+var detectedSlug = "default";
+
+/* Запоминаем реальный slug модели из запроса /api/giftanim?g=... */
+if (typeof window.fetch === "function" && !window.fetch.__p319Tag) {
+  var origFetch = window.fetch;
+  var wrappedFetch = function(input) {
+    try {
+      var url = typeof input === "string" ? input : (input && input.url) || "";
+      var match = url.match(/\/api\/giftanim\?[^#]*\bg=([a-z0-9-]+)/i);
+      if (match && NOZZLE_CALIBRATED[match[1].toLowerCase()]) {
+        detectedSlug = match[1].toLowerCase();
+        var layer = document.getElementById("m314-gift-layer");
+        if (layer) layer.setAttribute("data-gift", detectedSlug);
+      }
+    } catch (e) {}
+    return origFetch.apply(this, arguments);
+  };
+  wrappedFetch.__p319Tag = 1;
+  window.fetch = wrappedFetch;
+}
+
+function activeCfg() {
+  var layer = document.getElementById("m314-gift-layer");
+  var attr = layer ? (layer.getAttribute("data-gift") || "") : "";
+  var key = NOZZLE_CALIBRATED[attr] ? attr : detectedSlug;
+  return NOZZLE_CALIBRATED[key] || NOZZLE_CALIBRATED["default"];
+}
+
+function beamColor(m) {
+  if (m < 2) return "#38bdf8";
+  if (m < 5) return "#34d399";
+  if (m < 10) return "#fb923c";
+  return "#facc15";
+}
+
+var prevDraw = window.drawCrash;
+window.drawCrash = function() {
+  if (typeof prevDraw === "function") prevDraw.apply(this, arguments);
+
+  var active = (typeof isCrash !== "undefined" && isCrash);
+  var boomed = (typeof crBoomAnim !== "undefined" && crBoomAnim > 0);
+  var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && !boomed);
+  if (!active || !flying) return;
+
+  var c = (typeof cctx !== "undefined") ? cctx : null;
+  var wrap = document.getElementById("cr-cvwrap");
+  if (!c || !wrap) return;
+
+  var w = wrap.clientWidth || (typeof cW !== "undefined" && cW) || 340;
+  var h = wrap.clientHeight || (typeof cH !== "undefined" && cH) || 260;
+  var mVal = Math.max(1.01, Number(crMult) || 1.01);
+
+  var prog = Math.min(1, Math.log(mVal) / Math.log(12));
+  var startX = 24;
+  var startY = h - 22;
+  var rx = startX + (w - 88) * (0.14 + 0.78 * prog);
+  var ry = startY - (h - 92) * Math.pow(prog, 0.72) - 18;
+
+  var rawCtrlX = startX + (rx - startX) * 0.58;
+  var rawCtrlY = startY - (startY - ry) * 0.14;
+  var flightAngle = Math.atan2(ry - rawCtrlY, rx - rawCtrlX);
+
+  var cfg = activeCfg();
+  var drawAngle = flightAngle + cfg.tilt;
+  var cosA = Math.cos(drawAngle);
+  var sinA = Math.sin(drawAngle);
+
+  var backPx = SZ * cfg.back;
+  var dropPx = SZ * cfg.drop;
+  var nozX = rx - cosA * backPx - sinA * dropPx;
+  var nozY = ry - sinA * backPx + cosA * dropPx;
+
+  /* Контрольная точка Безье строго на обратной касательной сопла */
+  var span = Math.hypot(nozX - startX, nozY - startY);
+  var tangentLen = Math.min(span * 0.46, 130);
+  var ctrlX = nozX - cosA * tangentLen;
+  var ctrlY = nozY - sinA * tangentLen;
+  var col = beamColor(mVal);
+
+  c.save();
+  /* Перекрываем след старой смещённой линии в зоне сопла */
+  var mask = c.createRadialGradient(nozX, nozY, 2, nozX, nozY, 26);
+  mask.addColorStop(0, "rgba(7, 13, 20, 0.92)");
+  mask.addColorStop(1, "rgba(7, 13, 20, 0)");
+  c.fillStyle = mask;
+  c.beginPath();
+  c.arc(nozX, nozY, 26, 0, Math.PI * 2);
+  c.fill();
+
+  /* Касательная дуга точно в центр сопла */
+  c.lineCap = "round";
+  c.strokeStyle = col;
+  c.lineWidth = 4;
+  c.beginPath();
+  c.moveTo(startX, startY);
+  c.quadraticCurveTo(ctrlX, ctrlY, nozX, nozY);
+  c.stroke();
+
+  /* Ядро факела на срезе сопла */
+  var core = c.createRadialGradient(nozX, nozY, 0.8, nozX, nozY, 11);
+  core.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+  core.addColorStop(0.5, col);
+  core.addColorStop(1, "rgba(56, 189, 248, 0)");
+  c.fillStyle = core;
+  c.beginPath();
+  c.arc(nozX, nozY, 11, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+
+  var layer = document.getElementById("m314-gift-layer");
+  if (layer) {
+    layer.setAttribute("data-gift", detectedSlug);
+    layer.style.width = SZ + "px";
+    layer.style.height = SZ + "px";
+    layer.style.transform =
+      "translate3d(" + (rx - SZ / 2).toFixed(1) + "px," +
+      (ry - SZ / 2).toFixed(1) + "px,0) rotate(" +
+      drawAngle.toFixed(4) + "rad)";
+  }
+};
+})();
+</script>
+<!-- ===== /ПАКЕТ 319 ===== -->
 </body>
 </html>
