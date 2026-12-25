@@ -35610,5 +35610,498 @@ document.addEventListener("visibilitychange", function() {
 })();
 </script>
 <!-- ===== /ПАКЕТ 313 ===== -->
+<!-- ===== ПАКЕТ 314 · НАСТОЯЩИЕ TGS/LOTTIE АНИМАЦИИ ПОДАРКОВ TELEGRAM В КРАШЕ ===== -->
+<style id="m314-tgs-style">
+#m314-gift-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 74px;
+  height: 74px;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+#m314-gift-layer svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if (window.__p314TgsCrash) return;
+window.__p314TgsCrash = 1;
+
+var GIFT_IDS = ["5170564780938756245"];
+var SIZE = 74;
+var TILT = 0.25;
+var SHOW_ON_PAD = true;
+
+var LOTTIE_CDNS = [
+  "https://cloudflare.com",
+  "https://jsdelivr.net"
+];
+
+var lottiePromise = null;
+var animJsonCache = {};
+var animFetchInflight = {};
+var layerEl = null;
+var lottieInst = null;
+var mountedGiftId = "";
+var activeGiftId = GIFT_IDS[0];
+var lastRoundIdx = -999999;
+var prevSec314 = -1;
+var swapAt314 = 0;
+var wasFlying314 = false;
+var wasBoomed314 = false;
+var boomAt314 = 0;
+var lastChipPaint314 = 0;
+var sparks314 = [];
+var dust314 = [];
+
+for (var di = 0; di < 46; di++) {
+  dust314.push({
+    x: ((di * 67 + 13) % 100) / 100,
+    y: ((di * 37 + 19) % 100) / 100,
+    r: di % 6 === 0 ? 1.9 : 0.95,
+    sp: 0.015 + (di % 5) * 0.008,
+    ph: di * 0.72
+  });
+}
+
+function loadLottieLib() {
+  if (window.lottie && typeof window.lottie.loadAnimation === "function") {
+    return Promise.resolve(window.lottie);
+  }
+  if (lottiePromise) return lottiePromise;
+  lottiePromise = new Promise(function(resolve) {
+    function tryLoad(idx) {
+      if (idx >= LOTTIE_CDNS.length) {
+        resolve(null);
+        return;
+      }
+      var s = document.createElement("script");
+      s.src = LOTTIE_CDNS[idx];
+      s.async = true;
+      s.onload = function() {
+        if (window.lottie && typeof window.lottie.loadAnimation === "function") {
+          resolve(window.lottie);
+        } else {
+          tryLoad(idx + 1);
+        }
+      };
+      s.onerror = function() {
+        tryLoad(idx + 1);
+      };
+      document.head.appendChild(s);
+    }
+    tryLoad(0);
+  });
+  return lottiePromise;
+}
+
+function preloadGiftJson(gid) {
+  var id = String(gid || "").trim();
+  if (!id) return Promise.resolve(null);
+  if (Object.prototype.hasOwnProperty.call(animJsonCache, id)) {
+    return Promise.resolve(animJsonCache[id]);
+  }
+  if (animFetchInflight[id]) return animFetchInflight[id];
+
+  var base = (typeof API !== "undefined" && API) ? API : "";
+  animFetchInflight[id] = fetch(base + "/api/giftanim?g=" + encodeURIComponent(id))
+    .then(function(resp) {
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      return resp.json();
+    })
+    .then(function(data) {
+      delete animFetchInflight[id];
+      if (!data || typeof data !== "object" || !Array.isArray(data.layers)) {
+        throw new Error("Invalid Lottie JSON");
+      }
+      animJsonCache[id] = data;
+      return data;
+    })
+    .catch(function(err) {
+      delete animFetchInflight[id];
+      animJsonCache[id] = null;
+      console.error("[P314] giftanim failed for", id, err);
+      return null;
+    });
+  return animFetchInflight[id];
+}
+
+function warmupAllGifts() {
+  loadLottieLib();
+  for (var i = 0; i < GIFT_IDS.length; i++) {
+    preloadGiftJson(GIFT_IDS[i]);
+  }
+}
+
+function ensureLayer() {
+  var wrap = document.getElementById("cr-cvwrap");
+  if (!wrap) return null;
+  if (!layerEl || layerEl.parentNode !== wrap) {
+    var existing = document.getElementById("m314-gift-layer");
+    if (existing) {
+      layerEl = existing;
+    } else {
+      layerEl = document.createElement("div");
+      layerEl.id = "m314-gift-layer";
+      wrap.appendChild(layerEl);
+    }
+  }
+  return layerEl;
+}
+
+function hideGiftLayer() {
+  if (!layerEl) return;
+  layerEl.style.opacity = "0";
+  layerEl.style.visibility = "hidden";
+}
+
+function mountGiftLottie(gid) {
+  var id = String(gid || "");
+  if (!id || (mountedGiftId === id && lottieInst)) return;
+  mountedGiftId = id;
+  if (lottieInst) {
+    try { lottieInst.destroy(); } catch (e) {}
+    lottieInst = null;
+  }
+  var host = ensureLayer();
+  if (host) host.innerHTML = "";
+
+  Promise.all([loadLottieLib(), preloadGiftJson(id)]).then(function(res) {
+    var lib = res[0];
+    var data = res[1];
+    if (mountedGiftId !== id || !lib || !data) return;
+    var el = ensureLayer();
+    if (!el) return;
+    el.innerHTML = "";
+    try {
+      var cloned = JSON.parse(JSON.stringify(data));
+      lottieInst = lib.loadAnimation({
+        container: el,
+        renderer: "svg",
+        loop: true,
+        autoplay: true,
+        animationData: cloned
+      });
+    } catch (err) {
+      console.error("[P314] lottie mount failed:", err);
+      lottieInst = null;
+    }
+  });
+}
+
+function pickGiftForRound(rIdx) {
+  if (!GIFT_IDS.length) return;
+  if (rIdx === lastRoundIdx && activeGiftId) return;
+  lastRoundIdx = rIdx;
+  if (GIFT_IDS.length === 1) {
+    activeGiftId = GIFT_IDS[0];
+  } else {
+    var next = GIFT_IDS[Math.floor(Math.random() * GIFT_IDS.length)];
+    if (next === activeGiftId) {
+      next = GIFT_IDS[(GIFT_IDS.indexOf(activeGiftId) + 1) % GIFT_IDS.length];
+    }
+    activeGiftId = next;
+  }
+  mountGiftLottie(activeGiftId);
+}
+
+function colorForMult(m, boomed) {
+  if (boomed) return "#fb7185";
+  var v = Number(m) || 1.0;
+  if (v < 2.0) return "#38bdf8";
+  if (v < 5.0) return "#34d399";
+  if (v < 10.0) return "#fb923c";
+  return "#facc15";
+}
+
+function spawnBoom314(x, y) {
+  sparks314 = [];
+  var cols = ["#ffffff", "#fde047", "#fb7185", "#38bdf8"];
+  for (var i = 0; i < 30; i++) {
+    var a = (Math.PI * 2 * i) / 30 + (Math.random() - 0.5) * 0.2;
+    var sp = 70 + Math.random() * 175;
+    sparks314.push({
+      x: x,
+      y: y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp - 20,
+      r: 1.8 + Math.random() * 2.4,
+      c: cols[i % cols.length]
+    });
+  }
+}
+
+function drawBoom314(c, x, y, elSec) {
+  var p = Math.max(0, Math.min(1, elSec / 0.65));
+  var fade = 1 - Math.pow(p, 1.5);
+  c.save();
+  c.strokeStyle = "rgba(251, 113, 133, " + (fade * 0.78).toFixed(3) + ")";
+  c.lineWidth = (1 - p) * 4;
+  c.beginPath();
+  c.arc(x, y, 14 + p * 86, 0, Math.PI * 2);
+  c.stroke();
+
+  for (var i = 0; i < sparks314.length; i++) {
+    var s = sparks314[i];
+    var sx = s.x + s.vx * elSec;
+    var sy = s.y + s.vy * elSec + 135 * elSec * elSec;
+    c.globalAlpha = Math.max(0, fade);
+    c.fillStyle = s.c;
+    c.beginPath();
+    c.arc(sx, sy, s.r, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.restore();
+}
+
+function readCountdown314() {
+  try {
+    if (typeof crSched !== "undefined" && Array.isArray(crSched) && typeof serverMs === "function") {
+      var ms = serverMs();
+      var betDur = (typeof BET_MS !== "undefined" && Number(BET_MS) > 0) ? Number(BET_MS) : 10000;
+      for (var i = 0; i < crSched.length; i++) {
+        var s = crSched[i];
+        if (ms >= s.start && ms < s.start + betDur) {
+          return Math.max(1, Math.min(10, Math.ceil((betDur - (ms - s.start)) / 1000)));
+        }
+      }
+    }
+  } catch (e) {}
+  var node = document.getElementById("cr-timer");
+  var match = node ? (node.textContent || "").match(/(\d+)\s*с/) : null;
+  return match ? Math.max(1, Math.min(10, parseInt(match[1], 10))) : 0;
+}
+
+window.drawCrash = function() {
+  var c = (typeof cctx !== "undefined") ? cctx : null;
+  if (!c) return;
+  var wrap = document.getElementById("cr-cvwrap");
+  var w = (wrap && wrap.clientWidth) || (typeof cW !== "undefined" && cW) || 340;
+  var h = (wrap && wrap.clientHeight) || (typeof cH !== "undefined" && cH) || 260;
+  var now = Date.now();
+  var tSec = performance.now() / 1000;
+
+  var activeScreen = (typeof isCrash !== "undefined" && isCrash);
+  var isBet = (typeof crPhase !== "undefined" && crPhase === "bet");
+  var boomed = (typeof crBoomAnim !== "undefined" && crBoomAnim > 0);
+  var flying = (typeof crPhase !== "undefined" && crPhase === "fly" && !boomed);
+  var mVal = Math.max(1.01, Number(boomed ? crBoomX : (flying ? crMult : 1.01)) || 1.01);
+  var rIdx = (typeof crSeenIdx !== "undefined") ? Number(crSeenIdx) : 0;
+
+  pickGiftForRound(rIdx);
+
+  if (activeScreen && flying && !wasFlying314) {
+    prevSec314 = -1;
+    if (typeof sfx === "function") sfx("launch");
+  }
+
+  var padX = Math.max(28, w * 0.105);
+  var padBot = Math.max(30, h * 0.13);
+  var padTop = Math.max(38, h * 0.16);
+  var startX = padX;
+  var startY = h - padBot;
+  var climb = (flying || boomed)
+    ? Math.min(1, Math.log(Math.max(1.01, mVal)) / Math.log(25))
+    : 0;
+  var curvedY = Math.pow(climb, 0.72);
+  var rx = startX + (w - padX * 2 - 22) * climb;
+  var ry = startY - (startY - padTop) * curvedY + (flying ? Math.sin(tSec * 5.2) * 2.5 : 0);
+  var angle = (flying || boomed) ? (-0.28 - curvedY * 0.24) : -0.25;
+
+  window.crRocketX = rx;
+  window.crRocketY = ry;
+
+  if (boomed && !wasBoomed314) {
+    boomAt314 = now;
+    spawnBoom314(rx, ry);
+  }
+  wasFlying314 = flying;
+  wasBoomed314 = boomed;
+
+  c.save();
+  if (typeof crShake !== "undefined" && crShake > 0.4) {
+    c.translate((Math.random() - 0.5) * crShake, (Math.random() - 0.5) * crShake);
+  }
+
+  var bg = c.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, "#060a14");
+  bg.addColorStop(0.5, "#0c1428");
+  bg.addColorStop(1, "#111833");
+  c.fillStyle = bg;
+  c.fillRect(-10, -10, w + 20, h + 20);
+
+  var drift = flying ? (0.4 + Math.min(1.6, (mVal - 1) * 0.14)) : 0.12;
+  for (var i = 0; i < dust314.length; i++) {
+    var d = dust314[i];
+    var px = (((d.x - tSec * d.sp * drift) % 1) + 1) % 1 * w;
+    var py = ((d.y + tSec * d.sp * drift * 0.35) % 1) * h;
+    var alpha = 0.22 + 0.58 * Math.abs(Math.sin(tSec * 2.1 + d.ph));
+    c.fillStyle = "rgba(226, 232, 240, " + alpha.toFixed(2) + ")";
+    c.beginPath();
+    c.arc(px, py, d.r, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  if (isBet && !boomed) {
+    var padPulse = 0.5 + 0.5 * Math.sin(tSec * 4.2);
+    var pg = c.createRadialGradient(startX, startY + 12, 2, startX, startY + 12, 28 + padPulse * 10);
+    pg.addColorStop(0, "rgba(56, 189, 248, " + (0.28 + padPulse * 0.18).toFixed(3) + ")");
+    pg.addColorStop(1, "rgba(56, 189, 248, 0)");
+    c.fillStyle = pg;
+    c.beginPath();
+    c.ellipse(startX, startY + 12, 28 + padPulse * 10, 10 + padPulse * 3, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  if ((flying || boomed) && mVal > 1.03) {
+    var tailX = rx - Math.cos(angle) * 24;
+    var tailY = ry - Math.sin(angle) * 24;
+    if (Math.hypot(tailX - startX, tailY - startY) >= 16) {
+      var cx = startX + (tailX - startX) * 0.62;
+      var cy = startY - (startY - tailY) * 0.12;
+      c.save();
+      c.lineCap = "round";
+      c.strokeStyle = colorForMult(mVal, boomed);
+      c.lineWidth = 2.4;
+      c.beginPath();
+      c.moveTo(startX, startY);
+      c.quadraticCurveTo(cx, cy, tailX, tailY);
+      c.stroke();
+      c.restore();
+    }
+  }
+
+  var shouldShowGift = activeScreen && !boomed && (flying || (isBet && SHOW_ON_PAD));
+  var scaledSize = Math.round(SIZE * Math.max(0.82, Math.min(1.18, w / 350)));
+
+  if (shouldShowGift && lottieInst) {
+    var el = ensureLayer();
+    if (el) {
+      el.style.width = scaledSize + "px";
+      el.style.height = scaledSize + "px";
+      el.style.visibility = "visible";
+      el.style.opacity = "1";
+      el.style.transform =
+        "translate3d(" + (rx - scaledSize / 2).toFixed(1) + "px," +
+        (ry - scaledSize / 2).toFixed(1) + "px,0) rotate(" +
+        (angle + TILT).toFixed(4) + "rad)";
+    }
+  } else {
+    hideGiftLayer();
+    if (shouldShowGift && !lottieInst) {
+      c.save();
+      c.translate(rx, ry);
+      c.rotate(angle + TILT);
+      c.font = Math.round(scaledSize * 0.68) + "px serif";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText("🚀", 0, 0);
+      c.restore();
+    }
+  }
+
+  if (isBet && !boomed) {
+    var secLeft = readCountdown314();
+    if (secLeft >= 1 && secLeft <= 10) {
+      if (secLeft !== prevSec314) {
+        prevSec314 = secLeft;
+        swapAt314 = now;
+        if (activeScreen && typeof sfx === "function") sfx("tick");
+      }
+      var swapP = Math.min(1, (now - swapAt314) / 220);
+      var sc = 1.12 - 0.12 * swapP;
+      c.save();
+      c.translate(w * 0.5, h * 0.46);
+      c.scale(sc, sc);
+      c.font = "900 " + Math.round(h * 0.34) + "px Segoe UI, sans-serif";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.globalAlpha = 0.45 + 0.55 * swapP;
+      c.fillStyle = "#ffffff";
+      c.fillText(String(secLeft), 0, 0);
+      c.restore();
+    }
+  } else if (flying) {
+    var numStr = mVal.toFixed(2);
+    var col = colorForMult(mVal, false);
+    c.save();
+    c.font = "800 32px Segoe UI, sans-serif";
+    c.textBaseline = "middle";
+    var numW = c.measureText(numStr).width;
+    var xW = c.measureText("x").width;
+    var bx = w * 0.5 - (numW + xW) / 2;
+    var by = h * 0.22;
+    c.textAlign = "left";
+    c.fillStyle = "#ffffff";
+    c.fillText(numStr, bx, by);
+    c.fillStyle = col;
+    c.fillText("x", bx + numW + 1, by);
+    c.restore();
+  } else if (boomed) {
+    var elSec = Math.max(0, (now - (boomAt314 || now)) / 1000);
+    if (elSec < 0.65) {
+      drawBoom314(c, rx, ry, elSec);
+    }
+    if (elSec >= 0.28) {
+      var alpha = Math.min(1, (elSec - 0.28) / 0.22);
+      c.save();
+      c.globalAlpha = alpha;
+      c.font = "900 40px Segoe UI, sans-serif";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillStyle = "#fb7185";
+      c.fillText(mVal.toFixed(2) + "x", w * 0.5, h * 0.48);
+      c.restore();
+    }
+  }
+
+  if (typeof crFlash !== "undefined" && crFlash > 0.02) {
+    c.fillStyle = "rgba(255, 240, 210, " + crFlash + ")";
+    c.fillRect(-10, -10, w + 20, h + 20);
+  }
+
+  c.restore();
+
+  if (now - lastChipPaint314 >= 90 && typeof window.renderChips === "function") {
+    lastChipPaint314 = now;
+    window.renderChips(null);
+  }
+};
+
+var origOpen314 = window.openCrash;
+if (typeof origOpen314 === "function") {
+  window.openCrash = function() {
+    warmupAllGifts();
+    var out = origOpen314.apply(this, arguments);
+    mountGiftLottie(activeGiftId);
+    return out;
+  };
+}
+
+var origExit314 = window.exitCrash;
+if (typeof origExit314 === "function") {
+  window.exitCrash = function() {
+    prevSec314 = -1;
+    hideGiftLayer();
+    return origExit314.apply(this, arguments);
+  };
+}
+
+warmupAllGifts();
+})();
+</script>
+<!-- ===== /ПАКЕТ 314 ===== -->
 </body>
 </html>
