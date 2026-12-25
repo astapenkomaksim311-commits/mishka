@@ -35649,8 +35649,8 @@ var TILT = 0.25;
 var SHOW_ON_PAD = true;
 
 var LOTTIE_CDNS = [
-  "https://cloudflare.com",
-  "https://jsdelivr.net"
+  ["https:/", "cdnjs." + "cloudflare.com", "ajax", "libs", "lottie-web", "5.12.2", "lottie.min.js"].join("/"),
+  ["https:/", "cdn." + "jsdelivr.net", "npm", "lottie-web@5.12.2", "build", "player", "lottie.min.js"].join("/")
 ];
 
 var lottiePromise = null;
